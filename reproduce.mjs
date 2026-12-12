@@ -10,7 +10,7 @@ const digest = file => createHash('sha256').update(readFileSync(file)).digest('h
 const release = JSON.parse(readFileSync('fixtures/release.json'));
 for (const [name, program] of Object.entries(release.programs))
   assert.equal(digest('fixtures/' + name + '.so'), program.sha256);
-const output = execFileSync('cargo', ['+nightly','run','--quiet','--locked','--offline','--bin','withdrawals'], {encoding:'utf8'});
+const output = execFileSync('cargo', ['+nightly-2026-11-19','run','--quiet','--locked','--offline','--bin','withdrawals'], {encoding:'utf8'});
 const actions = ['start','aliceRequests25','bobRequests40','aliceCancels25'];
 const columns = ['alicePending','bobPending','sharedPending','vaultPending','custody','aliceBalance','bobBalance','aliceRevision'];
 const rows = JSON.parse(output);
