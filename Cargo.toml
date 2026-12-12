@@ -1,4 +1,6 @@
+# Adapted by PerpUp from the Percolator Lean svm-runner. See NOTICE.md.
 [package]
+license = "Apache-2.0"
 name = "perpup-labs"
 version = "0.1.0"
 edition = "2021"

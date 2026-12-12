@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Run from the extracted source package. Read-only Devnet RPC via the Solana CLI.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';

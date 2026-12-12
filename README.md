@@ -24,3 +24,8 @@ Alice reserves 25 units. Bob reserves 40. An attempt by Alice to cancel against 
 These are raw integer LP units. The outcome describes one execution in LiteSVM. It makes no claim about current Devnet state, liquidity, settlement timing or all possible order sequences.
 
 The package omits compiled programs. If Devnet has upgraded since the recorded release, supply the matching archived executables in fixtures/. Never change the pinned hashes to accept a newer build.
+
+## License
+
+Original PerpUp source code in this package is licensed under the [Apache License, Version 2.0](LICENSE).
+See [NOTICE.md](NOTICE.md) for upstream sources, changes and third-party attribution.
