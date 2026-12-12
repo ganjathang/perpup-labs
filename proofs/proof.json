@@ -1,0 +1,31 @@
+{
+  "level": "model",
+  "checker": "148332da1cbdf44c31bf00677afaafb038bf62a0",
+  "environment": "lean-4.36.0-kit-0.2.0",
+  "lean": "4.36.0",
+  "statementHash": "4868003bc7c7cecf37a29a846f02ea6a7659c123a1ef29e1c9cfcaabf5929e91",
+  "archives": {
+    "statement": "0d9b2fb043ce7b62ab9d8eb478decbb49596aef3735a6e9ab394b3dc00b9d9a2",
+    "solution": "0d34aa3e3f28b7e260789f727a542610e3e2b26678f3421b885aa2fec9927c7b"
+  },
+  "nativeChecks": [
+    "package",
+    "lint",
+    "leanchecker",
+    "nanoda",
+    "Compare.lean",
+    "Bridge",
+    "Cases"
+  ],
+  "traceSha256": "808dd735d56fd1316772beee97bad8a2ee21996091f920c0f5f56b4cfdb41f52",
+  "cases": 16,
+  "accepted": 9,
+  "historicalBalanceTransitions": 8,
+  "release": "8b17ebc624cfa87203f80e9bf97de523aca59d0b",
+  "programs": {
+    "launch": "3e4fe1b817401ea85d16215a31068a495d7e5d007e15e0600236cdc5e74da19d",
+    "vault": "152fb503ac88dfe21622cb7d5a9c0dc3386f7edbf1c29f9136a716efb7073320"
+  },
+  "hostedVerdict": null,
+  "bytecodeProof": false
+}

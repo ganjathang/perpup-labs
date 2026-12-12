@@ -1,0 +1,56 @@
+{
+  "SOL": [
+    {
+      "action": "buy",
+      "availableLpRaw": "1000000000000",
+      "pendingLpRaw": "0"
+    },
+    {
+      "action": "withdrawal-request",
+      "availableLpRaw": "500000000000",
+      "pendingLpRaw": "500000000000"
+    },
+    {
+      "action": "withdrawal-cancel",
+      "availableLpRaw": "1000000000000",
+      "pendingLpRaw": "0"
+    },
+    {
+      "action": "withdrawal-request",
+      "availableLpRaw": "0",
+      "pendingLpRaw": "1000000000000"
+    },
+    {
+      "action": "withdrawal-settle",
+      "availableLpRaw": "0",
+      "pendingLpRaw": "0"
+    }
+  ],
+  "TRUMP": [
+    {
+      "action": "buy",
+      "availableLpRaw": "1000000000000",
+      "pendingLpRaw": "0"
+    },
+    {
+      "action": "withdrawal-request",
+      "availableLpRaw": "500000000000",
+      "pendingLpRaw": "500000000000"
+    },
+    {
+      "action": "withdrawal-cancel",
+      "availableLpRaw": "1000000000000",
+      "pendingLpRaw": "0"
+    },
+    {
+      "action": "withdrawal-request",
+      "availableLpRaw": "0",
+      "pendingLpRaw": "1000000000000"
+    },
+    {
+      "action": "withdrawal-settle",
+      "availableLpRaw": "0",
+      "pendingLpRaw": "0"
+    }
+  ]
+}
