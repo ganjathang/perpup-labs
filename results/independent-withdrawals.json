@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "experiment": "independent-withdrawals",
+  "environment": "LiteSVM 0.18.2",
+  "units": "raw LP token units",
+  "accounts": "synthetic",
+  "release": {
+    "cluster": "devnet",
+    "sourceCommit": "8b17ebc624cfa87203f80e9bf97de523aca59d0b",
+    "compiler": "0a4ed4d6cadd6152663a6fed441214e83908bf89",
+    "programs": {
+      "launch": {
+        "program": "5vvcCmLVkTcgM8PK3njF3tH5pMHJXKNMNa3MBkZe81vu",
+        "sha256": "3e4fe1b817401ea85d16215a31068a495d7e5d007e15e0600236cdc5e74da19d",
+        "deployedSlot": "532058743"
+      },
+      "vault": {
+        "program": "EiFGnvo41yT4fY1oJt5pipsJAPaojta3ZVNQWPc42RuA",
+        "sha256": "152fb503ac88dfe21622cb7d5a9c0dc3386f7edbf1c29f9136a716efb7073320",
+        "deployedSlot": "532058743"
+      }
+    }
+  },
+  "runnerSha256": "7875946012ddb68b5714782779d288c7106f523684ed3ab1d0f5ebed78c4ed9f",
+  "lockSha256": "3549b07fef8d79b87d93ea4ca885e2665ac861d3021b344265086a27748528c4",
+  "checks": {
+    "bobOrderBytesUnchanged": true,
+    "foreignCancellationRejected": true,
+    "balancesConserved": true
+  },
+  "steps": [
+    {
+      "action": "start",
+      "alicePending": 0,
+      "bobPending": 0,
+      "sharedPending": 0,
+      "vaultPending": 0,
+      "custody": 500,
+      "aliceBalance": 1000,
+      "bobBalance": 1000,
+      "aliceRevision": 0
+    },
+    {
+      "action": "aliceRequests25",
+      "alicePending": 25,
+      "bobPending": 0,
+      "sharedPending": 25,
+      "vaultPending": 25,
+      "custody": 525,
+      "aliceBalance": 975,
+      "bobBalance": 1000,
+      "aliceRevision": 1
+    },
+    {
+      "action": "bobRequests40",
+      "alicePending": 25,
+      "bobPending": 40,
+      "sharedPending": 65,
+      "vaultPending": 65,
+      "custody": 565,
+      "aliceBalance": 975,
+      "bobBalance": 960,
+      "aliceRevision": 1
+    },
+    {
+      "action": "aliceCancels25",
+      "alicePending": 0,
+      "bobPending": 40,
+      "sharedPending": 40,
+      "vaultPending": 40,
+      "custody": 540,
+      "aliceBalance": 1000,
+      "bobBalance": 960,
+      "aliceRevision": 2
+    }
+  ]
+}

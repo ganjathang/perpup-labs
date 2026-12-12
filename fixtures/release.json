@@ -1,0 +1,17 @@
+{
+  "cluster": "devnet",
+  "sourceCommit": "8b17ebc624cfa87203f80e9bf97de523aca59d0b",
+  "compiler": "0a4ed4d6cadd6152663a6fed441214e83908bf89",
+  "programs": {
+    "launch": {
+      "program": "5vvcCmLVkTcgM8PK3njF3tH5pMHJXKNMNa3MBkZe81vu",
+      "sha256": "3e4fe1b817401ea85d16215a31068a495d7e5d007e15e0600236cdc5e74da19d",
+      "deployedSlot": "532058743"
+    },
+    "vault": {
+      "program": "EiFGnvo41yT4fY1oJt5pipsJAPaojta3ZVNQWPc42RuA",
+      "sha256": "152fb503ac88dfe21622cb7d5a9c0dc3386f7edbf1c29f9136a716efb7073320",
+      "deployedSlot": "532058743"
+    }
+  }
+}
