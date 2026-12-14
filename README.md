@@ -1,5 +1,7 @@
 # PerpUp Labs
 
+[Devnet Lean proofs](proofs/devnet/) · [Historical wallet reservation proof](proofs/)
+
 Reproduce the accounting of two LPs using one vault receipt. The experiment runs locally with disposable signers, synthetic accounts and the Launch and Vault executables pinned in [the release record](fixtures/release.json). The simulation runs offline. Initial setup reads public Devnet data using the Solana CLI. No user signature is required.
 
 ## Input availability
