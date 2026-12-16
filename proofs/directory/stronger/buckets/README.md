@@ -1,0 +1,7 @@
+# Can capital payments and fee collections together exceed starting capital plus starting fees and deposits?
+
+Across any finite sequence of the four modeled transitions, combined payments and fee collections stay within starting capital plus starting fees and deposits. Insurance, residuals and buffer remain intact. Each trade fee, assumed already held in capital, moves 25% (rounded up) into the fee bucket. With 100 atoms of starting capital, zero starting fees, two atoms deposited and a trade fee of 95, paying 78 and collecting 24 is possible. With the same two atoms deposited and 24 in fees accrued and collected, paying 79 is impossible.
+
+Assumes an initially balanced five-bucket ledger in quote atoms, fully funded amounts, atomic exact transfers and arithmetic within machine bounds. LP backing is already in capital. The ledger tracks aggregate totals for deposits, funded payments, trade fees and fee collections only. This does not prove the initial balance, individual entitlement, collectibility of PnL, handling of debt, liquidation, insurance draws, resolution or global solvency.
+
+Solana Devnet · Core model. Immutable-B / SOL500 V3 (d2b4fb57), immutable · 7MS896DExJy52rCAdgZDe4uVG6ZwwabLzkoAd7ThLCmz. Reference ELF SHA-256 bf5628dbf3e0d11fc1daabcbbcc9469040464c99dc43e53087555862b78274ba. This Lean 4 proof applies exclusively to the model described above. The ELF hash identifies the reference build.
