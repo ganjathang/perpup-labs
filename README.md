@@ -1,6 +1,6 @@
 # PerpUp Labs
 
-Experiments, benchmarks and proof models around the [PerpUp](https://perpup.fun) programs on Solana Devnet. Everything here runs locally and can be reproduced from this repository.
+Experiments, benchmarks and proof models around the [PerpUp](https://perpup.fun) programs on Solana Devnet. The experiments and models run locally. Each entry below states what it needs to be reproduced.
 
 > [!NOTE]
 > This repository holds research on earlier Devnet generations. Each experiment names the exact programs it used. It makes no statement about the current deployment or about Mainnet.
@@ -20,10 +20,10 @@ Pinned commits are listed with each experiment and in [NOTICE.md](NOTICE.md).
 
 | Directory | What it is | Reproduce |
 | --- | --- | --- |
-| [`experiments/independent-withdrawals/`](experiments/independent-withdrawals/main.rs) | Two LPs share one vault receipt. One cancels; the other's order must stay byte-identical. Runs the pinned Launch and Vault executables in LiteSVM | `node reproduce.mjs` |
-| [`benchmarks/`](benchmarks/README.md) | Compute units, transaction size and fees of vault and trade flows across 31 Percolator Lean commits, with every cost increase flagged ([comparison](benchmarks/comparison.md)) | [benchmarks/README.md](benchmarks/README.md) |
-| [`proofs/devnet/`](proofs/devnet/README.md) | Eleven Lean models of curve, vault and margin arithmetic, each with statement and proof, plus hashed excerpts of the program-level theorems | `python3 proofs/devnet/verify.py` |
-| [`proofs/`](proofs/README.md) | Lean model of wallet reservations: a cancellation leaves other wallets' orders and the custody totals unchanged | `python3 proofs/verify.py` |
+| [`experiments/independent-withdrawals/`](experiments/independent-withdrawals/main.rs) | Two LPs share one vault receipt. One cancels; the other's order must stay byte-identical. Runs the pinned Launch and Vault executables in LiteSVM. Needs the two historical binaries (see below) | `node reproduce.mjs` |
+| [`benchmarks/`](benchmarks/README.md) | Archived series (closed 12 December 2026): compute units, transaction size and fees of vault and trade flows across 31 Percolator Lean commits, with every cost increase flagged ([comparison](benchmarks/comparison.md)) | [benchmarks/README.md](benchmarks/README.md) |
+| [`proofs/devnet/`](proofs/devnet/README.md) | Eleven runnable Lean models of curve, vault and margin arithmetic, each with statement and proof. The excerpts of program-level theorems are historical evidence: only their hashes can be checked here | `python3 proofs/devnet/verify.py` |
+| [`proofs/`](proofs/README.md) | Lean model of wallet reservations: a cancellation leaves other wallets' orders unchanged and conserves custody plus wallet balances | [proofs/README.md](proofs/README.md), needs a checkout of the proof checker |
 
 ## Quick start
 
