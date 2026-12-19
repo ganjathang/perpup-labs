@@ -3,6 +3,8 @@
 Experiments, benchmarks and proof models around the [PerpUp](https://perpup.fun) programs on Solana Devnet. The experiments and models run locally. Each entry below states what it needs to be reproduced.
 
 > [!NOTE]
+> Looking for the active protocol? **Generation 1 (`v0.2.0-alpha`, five immutable Solana Devnet programs, Lean 4 proofs and Rattle/AnTT fixture checks)** lives in **[ganjathang/perpup-protocol](https://github.com/ganjathang/perpup-protocol)** (live app: [perpup.fun](https://perpup.fun)).
+>
 > This repository holds research on earlier Devnet generations. Each experiment names the exact programs it used. It makes no statement about the current deployment or about Mainnet.
 
 ## Built on
