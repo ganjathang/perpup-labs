@@ -79,7 +79,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: /tmp/percolator-lean/.lake
-          key: percolator-lean-32532530dbee-be6aa017592a-v4.36.0-v1
+          key: percolator-lean-32532530dbee-be6aa017592a-v4.36.0-v2
 
       - name: Fetch and build pinned percolator-lean dependencies
         run: |
@@ -92,9 +92,10 @@ jobs:
           fi
           test "$(git -C /tmp/percolator-lean rev-parse HEAD)" = "${PERCOLATOR_LEAN_REV}"
           cd /tmp/percolator-lean
-          lake build Percolator.OracleAdapter
+          lake build Percolator.OracleAdapter lean-svm:LeanSVM
           test "$(git -C .lake/packages/lean-svm rev-parse HEAD)" = "${LEAN_SVM_REV}"
           test -f .lake/build/lib/lean/Percolator/OracleAdapter.olean
+          test -f .lake/packages/lean-svm/.lake/build/lib/lean/LeanSVM.olean
 
       - name: Cache pinned AnTT binary
         id: antt-cache
