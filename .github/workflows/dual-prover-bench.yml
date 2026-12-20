@@ -1,0 +1,371 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 The PerpUp Authors
+name: dual-prover-bench
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: 'Number of sequential timing runs per prover'
+        required: false
+        default: '5'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dual-prover-bench-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    name: Dual-prover benchmark (Lean 4.36.0 vs Rattle/AnTT)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PROTOCOL_REV: 'c1f2babe27953b7300fffb8822441d249f35e1e6'
+      LEAN_VERSION: 'v4.36.0'
+      LEAN_COMMIT: '611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9'
+      LEAN_ARCHIVE_SHA256: '2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb'
+      PERCOLATOR_LEAN_REV: '32532530dbee5b96c6a50c11729ad4c57f9c7412'
+      LEAN_SVM_REV: 'be6aa017592af6034a825c413d400ad4cb792c9a'
+      RATTLE_REV: '3237c1496bb7566637d2bacf51c67d8c984d4e56'
+      SVM_ANTT_REV: 'c2e6cc17554550dbc2bcf3d65459b849867623d9'
+      RUST_NIGHTLY: 'nightly-2026-08-15'
+    steps:
+      - name: Checkout perpup-protocol at v0.2.1-alpha
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ganjathang/perpup-protocol
+          ref: c1f2babe27953b7300fffb8822441d249f35e1e6
+          path: protocol-src
+          persist-credentials: false
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Record runner hardware
+        run: |
+          uname -a
+          lscpu | grep -E "Model name|CPU\(s\):|Architecture" || true
+          free -h
+          uptime
+
+      - name: Cache Lean 4.36.0 toolchain
+        id: lean-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/lean-4.36.0
+          key: lean-4.36.0-linux-x86_64-2b7ab1ed
+
+      - name: Install pinned Lean 4.36.0
+        run: |
+          if [ ! -x /tmp/lean-4.36.0/bin/lean ]; then
+            archive="$(mktemp)"
+            curl --retry 3 -fsSL "https://github.com/leanprover/lean4/releases/download/${LEAN_VERSION}/lean-4.36.0-linux.tar.zst" -o "$archive"
+            echo "${LEAN_ARCHIVE_SHA256}  $archive" | sha256sum -c -
+            mkdir -p /tmp/lean-4.36.0
+            tar --zstd -xf "$archive" --strip-components=1 -C /tmp/lean-4.36.0
+            rm -f "$archive"
+          fi
+          echo "/tmp/lean-4.36.0/bin" >> "$GITHUB_PATH"
+          /tmp/lean-4.36.0/bin/lean --version | grep -q "commit ${LEAN_COMMIT},"
+
+      - name: Cache pinned percolator-lean build
+        id: percolator-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/percolator-lean/.lake
+          key: percolator-lean-32532530dbee-be6aa017592a-v4.36.0-v1
+
+      - name: Fetch and build pinned percolator-lean dependencies
+        run: |
+          mkdir -p /tmp/percolator-lean
+          if [ ! -e /tmp/percolator-lean/.git ]; then
+            git -C /tmp/percolator-lean init -q
+            git -C /tmp/percolator-lean remote add origin https://github.com/aeyakovenko/percolator-lean.git
+            git -C /tmp/percolator-lean fetch -q --depth 1 origin "${PERCOLATOR_LEAN_REV}"
+            git -C /tmp/percolator-lean checkout -q --detach FETCH_HEAD
+          fi
+          test "$(git -C /tmp/percolator-lean rev-parse HEAD)" = "${PERCOLATOR_LEAN_REV}"
+          cd /tmp/percolator-lean
+          lake build Percolator.OracleAdapter
+          test "$(git -C .lake/packages/lean-svm rev-parse HEAD)" = "${LEAN_SVM_REV}"
+          test -f .lake/build/lib/lean/Percolator/OracleAdapter.olean
+
+      - name: Cache pinned AnTT binary
+        id: antt-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/antt-cache/antt
+          key: antt-3237c1496bb7566637d2bacf51c67d8c984d4e56-ubuntu-24.04-X64-v1
+
+      - name: Fetch pinned rattle and svm-antt and build antt if uncached
+        run: |
+          mkdir -p /tmp/antt-work/rattle-src/rattle /tmp/antt-work/svm-antt /tmp/antt-cache
+          if [ ! -e /tmp/antt-work/rattle-src/rattle/.git ]; then
+            git -C /tmp/antt-work/rattle-src/rattle init -q
+            git -C /tmp/antt-work/rattle-src/rattle remote add origin https://github.com/anthropics/rattle.git
+            git -C /tmp/antt-work/rattle-src/rattle fetch -q --depth 1 origin "${RATTLE_REV}"
+            git -C /tmp/antt-work/rattle-src/rattle checkout -q --detach FETCH_HEAD
+          fi
+          if [ ! -e /tmp/antt-work/svm-antt/.git ]; then
+            git -C /tmp/antt-work/svm-antt init -q
+            git -C /tmp/antt-work/svm-antt remote add origin https://github.com/aeyakovenko/svm-antt.git
+            git -C /tmp/antt-work/svm-antt fetch -q --depth 1 origin "${SVM_ANTT_REV}"
+            git -C /tmp/antt-work/svm-antt checkout -q --detach FETCH_HEAD
+          fi
+          test "$(git -C /tmp/antt-work/rattle-src/rattle rev-parse HEAD)" = "${RATTLE_REV}"
+          test "$(git -C /tmp/antt-work/svm-antt rev-parse HEAD)" = "${SVM_ANTT_REV}"
+          if [ ! -x /tmp/antt-cache/antt ]; then
+            rustup toolchain install "${RUST_NIGHTLY}" --profile minimal
+            python3 - <<'PY'
+          import subprocess, time
+          t0 = time.perf_counter()
+          subprocess.run(
+              ["cargo", "build", "--locked", "--release", "-p", "antt", "-p", "antt-core"],
+              cwd="/tmp/antt-work/rattle-src/rattle/antt",
+              check=True,
+          )
+          dt = time.perf_counter() - t0
+          print(f"Linux cold AnTT build duration: {dt:.2f} s")
+          PY
+            cp /tmp/antt-work/rattle-src/rattle/antt/target/release/antt /tmp/antt-cache/antt
+            chmod +x /tmp/antt-cache/antt
+          else
+            echo "AnTT binary restored from cache (skipping cold build)."
+          fi
+
+      - name: Run sequential dual-prover benchmark
+        env:
+          BENCH_RUNS: ${{ inputs.runs || '5' }}
+        run: |
+          set -euo pipefail
+          PROTOCOL_ROOT="$(pwd)/protocol-src"
+          ANTT_BIN="/tmp/antt-cache/antt"
+          RATTLE_SRC="/tmp/antt-work/rattle-src/rattle"
+          SVM_ANTT_SRC="/tmp/antt-work/svm-antt"
+          LEAN_BIN="/tmp/lean-4.36.0/bin/lean"
+          UPSTREAM_LEAN="/tmp/percolator-lean"
+
+          WORK="$(mktemp -d)"
+          trap 'rm -rf "$WORK"' EXIT
+
+          # Stage AnTT project matching conformance/antt/check.sh
+          ANTT_PROJ="$WORK/antt-proj"
+          mkdir -p "$ANTT_PROJ/src"
+          MODULES=(ReopenModel ReopenSuccess ReopenRefusal CollectModel CollectFixtures G2SettlePositionedModel G2ForwardPricingModel G2TwoHopAggregateModel G2UnderfundedResetModel)
+          : > "$ANTT_PROJ/src/Lib.antt"
+          for mod in "${MODULES[@]}"; do
+            cp "$PROTOCOL_ROOT/conformance/antt/$mod.antt" "$ANTT_PROJ/src/$mod.antt"
+            printf 'pub mod %s\n' "$mod" >> "$ANTT_PROJ/src/Lib.antt"
+          done
+          node -e '
+          const fs = require("node:fs");
+          const [out, std, native, svm] = process.argv.slice(1);
+          fs.writeFileSync(out, JSON.stringify({
+            name: "perpup",
+            mounts: { std, native, svm },
+            "native-extensions": ["nat"],
+          }, null, 2) + "\n");
+          ' "$ANTT_PROJ/antt-project.json" "$RATTLE_SRC/antt/lib" "$RATTLE_SRC/antt/lib/native" "$SVM_ANTT_SRC"
+
+          # Stage Feed and Launch matching build-feed.sh / build-launch.sh
+          FEED_STAGE="$WORK/feed-stage"
+          mkdir -p "$FEED_STAGE"
+          node "$PROTOCOL_ROOT/protocol/generations/g0002/sources/feed/feed-constants.mjs" draft "$FEED_STAGE"
+          cp "$PROTOCOL_ROOT/protocol/generations/g0002/sources/feed/Feed.lean" \
+             "$PROTOCOL_ROOT/protocol/generations/g0002/sources/feed/FeedProofs.lean" \
+             "$FEED_STAGE/PerpUpG0002/"
+
+          LAUNCH_STAGE="$WORK/launch-stage"
+          mkdir -p "$LAUNCH_STAGE"
+          node "$PROTOCOL_ROOT/protocol/generations/g0002/sources/launch/generate.mjs" draft "$LAUNCH_STAGE"
+          cp "$PROTOCOL_ROOT/protocol/generations/g0002/sources/launch/"{PoolMath,AssertPosition,Common,Pre,Graduate,Launch,LaunchProofs}.lean \
+             "$LAUNCH_STAGE/PerpUpG0002/Launch/"
+
+          python3 - "$BENCH_RUNS" "$ANTT_BIN" "$ANTT_PROJ" "$LEAN_BIN" "$UPSTREAM_LEAN" "$FEED_STAGE" "$LAUNCH_STAGE" <<'PY'
+          import json, os, platform, re, resource, statistics, subprocess, sys, time
+
+          runs_s, antt_bin, antt_proj, lean_bin, upstream_lean, feed_stage, launch_stage = sys.argv[1:]
+          runs = max(1, min(10, int(runs_s)))
+
+          def run_timed(cmd, cwd, env=None):
+              r0 = resource.getrusage(resource.RUSAGE_CHILDREN)
+              t0 = time.perf_counter()
+              proc = subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+              real = time.perf_counter() - t0
+              r1 = resource.getrusage(resource.RUSAGE_CHILDREN)
+              return proc.returncode, proc.stdout, proc.stderr, real, r1.ru_utime - r0.ru_utime, r1.ru_stime - r0.ru_stime
+
+          def run_seq_timed(cmds, cwd, env=None):
+              r0 = resource.getrusage(resource.RUSAGE_CHILDREN)
+              t0 = time.perf_counter()
+              for cmd in cmds:
+                  proc = subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                  if proc.returncode != 0:
+                      raise RuntimeError(f"Command failed ({proc.returncode}): {cmd}\n{proc.stdout}\n{proc.stderr}")
+              real = time.perf_counter() - t0
+              r1 = resource.getrusage(resource.RUSAGE_CHILDREN)
+              return real, r1.ru_utime - r0.ru_utime, r1.ru_stime - r0.ru_stime
+
+          def verify_axioms(lean_file, output_text, label):
+              with open(lean_file, "r", encoding="utf-8") as f:
+                  proofs = sum(1 for line in f if line.startswith("#print axioms"))
+              allowed = r"(propext|Classical[.]choice|Quot[.]sound)"
+              report_re = re.compile(rf"^'[^']+' (does not depend on any axioms|depends on axioms: \[{allowed}(, {allowed})*\])$", re.M)
+              found = len(report_re.findall(output_text))
+              if found != proofs:
+                  raise RuntimeError(f"{label}: expected {proofs} axiom reports, found {found}\n{output_text}")
+              if re.search(r"declaration uses 'sorry'|sorryAx", output_text):
+                  raise RuntimeError(f"{label}: sorryAx found!\n{output_text}")
+
+          def summarize(vals):
+              return {
+                  "samples": [round(v, 4) for v in vals],
+                  "median": round(statistics.median(vals), 4),
+                  "min": round(min(vals), 4),
+                  "max": round(max(vals), 4),
+              }
+
+          def summarize_phase(records):
+              return {
+                  "real": summarize([r["real"] for r in records]),
+                  "user": summarize([r["user"] for r in records]),
+                  "sys": summarize([r["sys"] for r in records]),
+                  "cpuTotal": summarize([r["user"] + r["sys"] for r in records]),
+              }
+
+          summary_re = re.compile(r"^antt-project\.json:\s+1\s+library\s+checked\s+together:\s+10\s+module\(s\),\s+279\s+declaration\(s\)\s+admitted,\s+0\s+not,\s+in\s+([0-9.]+)\s+s$", re.M)
+
+          antt_env = os.environ.copy()
+          antt_env["TERM"] = "dumb"
+          antt_env["NO_COLOR"] = "1"
+          antt_records, antt_internal = [], []
+          print(f"=== AnTT ({runs} sequential runs) ===")
+          for i in range(1, runs + 1):
+              rc, out, err, real, user, sys_t = run_timed([antt_bin, "check", "--no-cache", "src"], cwd=antt_proj, env=antt_env)
+              combined = out + "\n" + err
+              if rc != 0:
+                  raise RuntimeError(f"AnTT run {i} failed ({rc}):\n{combined}")
+              m = summary_re.search(re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", combined))
+              if not m:
+                  raise RuntimeError(f"AnTT run {i} missing summary line:\n{combined}")
+              internal = float(m.group(1))
+              antt_internal.append(internal)
+              antt_records.append({"real": real, "user": user, "sys": sys_t})
+              print(f"  run {i}: internal={internal:.2f}s  real={real:.3f}s  user={user:.3f}s  sys={sys_t:.3f}s")
+
+          base_lean_path = f"{upstream_lean}/.lake/build/lib/lean:{upstream_lean}/.lake/packages/lean-svm/.lake/build/lib/lean"
+          feed_env = os.environ.copy()
+          feed_env["LEAN_PATH"] = f"{base_lean_path}:{feed_stage}"
+          launch_env = os.environ.copy()
+          launch_env["LEAN_PATH"] = f"{base_lean_path}:{launch_stage}"
+
+          feed_deps_rec, feed_proofs_rec, launch_deps_rec, launch_proofs_rec = [], [], [], []
+          proof_files_total, deps_total, grand_total = [], [], []
+          print(f"\n=== Lean 4.36.0 ({runs} sequential runs) ===")
+          for i in range(1, runs + 1):
+              for name in os.listdir(os.path.join(feed_stage, "PerpUpG0002")):
+                  if name.endswith(".olean"):
+                      os.remove(os.path.join(feed_stage, "PerpUpG0002", name))
+              fd_real, fd_user, fd_sys = run_seq_timed([
+                  [lean_bin, "--root=.", "-o", f"PerpUpG0002/{m}.olean", f"PerpUpG0002/{m}.lean"]
+                  for m in ["FeedConfig", "Feed"]
+              ], cwd=feed_stage, env=feed_env)
+              feed_deps_rec.append({"real": fd_real, "user": fd_user, "sys": fd_sys})
+
+              rc, out, err, fp_real, fp_user, fp_sys = run_timed([lean_bin, "--root=.", "PerpUpG0002/FeedProofs.lean"], cwd=feed_stage, env=feed_env)
+              if rc != 0:
+                  raise RuntimeError(f"FeedProofs run {i} failed:\n{out}\n{err}")
+              verify_axioms(os.path.join(feed_stage, "PerpUpG0002/FeedProofs.lean"), out + "\n" + err, "FeedProofs")
+              feed_proofs_rec.append({"real": fp_real, "user": fp_user, "sys": fp_sys})
+
+              for name in os.listdir(os.path.join(launch_stage, "PerpUpG0002/Launch")):
+                  if name.endswith(".olean"):
+                      os.remove(os.path.join(launch_stage, "PerpUpG0002/Launch", name))
+              ld_real, ld_user, ld_sys = run_seq_timed([
+                  [lean_bin, "--root=.", "-o", f"PerpUpG0002/Launch/{m}.olean", f"PerpUpG0002/Launch/{m}.lean"]
+                  for m in ["Terms", "Accounts", "PoolMath", "AssertPosition", "Common", "Pre", "Graduate", "Launch"]
+              ], cwd=launch_stage, env=launch_env)
+              launch_deps_rec.append({"real": ld_real, "user": ld_user, "sys": ld_sys})
+
+              rc, out, err, lp_real, lp_user, lp_sys = run_timed([lean_bin, "--root=.", "PerpUpG0002/Launch/LaunchProofs.lean"], cwd=launch_stage, env=launch_env)
+              if rc != 0:
+                  raise RuntimeError(f"LaunchProofs run {i} failed:\n{out}\n{err}")
+              verify_axioms(os.path.join(launch_stage, "PerpUpG0002/Launch/LaunchProofs.lean"), out + "\n" + err, "LaunchProofs")
+              launch_proofs_rec.append({"real": lp_real, "user": lp_user, "sys": lp_sys})
+
+              proof_files_total.append({"real": fp_real + lp_real, "user": fp_user + lp_user, "sys": fp_sys + lp_sys})
+              deps_total.append({"real": fd_real + ld_real, "user": fd_user + ld_user, "sys": fd_sys + ld_sys})
+              grand_total.append({"real": fd_real + ld_real + fp_real + lp_real, "user": fd_user + ld_user + fp_user + lp_user, "sys": fd_sys + ld_sys + fp_sys + lp_sys})
+
+              print(
+                  f"  run {i}: feedDeps={fd_real:.2f}s  feedProofs={fp_real:.2f}s  "
+                  f"launchDeps={ld_real:.2f}s  launchProofs={lp_real:.2f}s  |  "
+                  f"proofs={fp_real+lp_real:.2f}s  deps={fd_real+ld_real:.2f}s  total={fd_real+ld_real+fp_real+lp_real:.2f}s "
+                  f"(cpu={fd_user+fd_sys+ld_user+ld_sys+fp_user+fp_sys+lp_user+lp_sys:.2f}s)"
+              )
+
+          cpu_model = "unknown"
+          try:
+              with open("/proc/cpuinfo", "r", encoding="utf-8") as f:
+                  for line in f:
+                      if line.startswith("model name"):
+                          cpu_model = line.split(":", 1)[1].strip()
+                          break
+          except Exception:
+              pass
+
+          result = {
+              "platform": "ubuntu-24.04-x86_64",
+              "host": {
+                  "cpuModel": cpu_model,
+                  "cpus": os.cpu_count(),
+                  "arch": platform.machine(),
+              },
+              "runs": runs,
+              "antt": {
+                  "internalSeconds": summarize(antt_internal),
+                  **summarize_phase(antt_records),
+              },
+              "lean4": {
+                  "feedDeps": summarize_phase(feed_deps_rec),
+                  "feedProofs": summarize_phase(feed_proofs_rec),
+                  "launchDeps": summarize_phase(launch_deps_rec),
+                  "launchProofs": summarize_phase(launch_proofs_rec),
+                  "proofFilesTotal": summarize_phase(proof_files_total),
+                  "depsTotal": summarize_phase(deps_total),
+                  "totalWithDeps": summarize_phase(grand_total),
+              },
+          }
+
+          print("\n=== BENCH_JSON_START ===")
+          print(json.dumps(result, indent=2))
+          print("=== BENCH_JSON_END ===")
+
+          md = [
+              f"## Dual-prover benchmark (`ubuntu-24.04`, {cpu_model}, {os.cpu_count()} vCPUs, n={runs})",
+              "",
+              "| Metric | Median real | Min–Max real | Median CPU (`user+sys`) |",
+              "| --- | ---: | ---: | ---: |",
+              f"| AnTT internal (`check --no-cache`) | {result['antt']['internalSeconds']['median']:.2f} s | {result['antt']['internalSeconds']['min']:.2f}–{result['antt']['internalSeconds']['max']:.2f} s | — |",
+              f"| AnTT wall (`real`) | {result['antt']['real']['median']:.2f} s | {result['antt']['real']['min']:.2f}–{result['antt']['real']['max']:.2f} s | {result['antt']['cpuTotal']['median']:.2f} s |",
+              f"| Lean 4 `Feed` deps | {result['lean4']['feedDeps']['real']['median']:.2f} s | {result['lean4']['feedDeps']['real']['min']:.2f}–{result['lean4']['feedDeps']['real']['max']:.2f} s | {result['lean4']['feedDeps']['cpuTotal']['median']:.2f} s |",
+              f"| Lean 4 `FeedProofs.lean` | {result['lean4']['feedProofs']['real']['median']:.2f} s | {result['lean4']['feedProofs']['real']['min']:.2f}–{result['lean4']['feedProofs']['real']['max']:.2f} s | {result['lean4']['feedProofs']['cpuTotal']['median']:.2f} s |",
+              f"| Lean 4 `Launch` deps | {result['lean4']['launchDeps']['real']['median']:.2f} s | {result['lean4']['launchDeps']['real']['min']:.2f}–{result['lean4']['launchDeps']['real']['max']:.2f} s | {result['lean4']['launchDeps']['cpuTotal']['median']:.2f} s |",
+              f"| Lean 4 `LaunchProofs.lean` | {result['lean4']['launchProofs']['real']['median']:.2f} s | {result['lean4']['launchProofs']['real']['min']:.2f}–{result['lean4']['launchProofs']['real']['max']:.2f} s | {result['lean4']['launchProofs']['cpuTotal']['median']:.2f} s |",
+              f"| Lean 4 proof files total | {result['lean4']['proofFilesTotal']['real']['median']:.2f} s | {result['lean4']['proofFilesTotal']['real']['min']:.2f}–{result['lean4']['proofFilesTotal']['real']['max']:.2f} s | {result['lean4']['proofFilesTotal']['cpuTotal']['median']:.2f} s |",
+              f"| Lean 4 deps total | {result['lean4']['depsTotal']['real']['median']:.2f} s | {result['lean4']['depsTotal']['real']['min']:.2f}–{result['lean4']['depsTotal']['real']['max']:.2f} s | {result['lean4']['depsTotal']['cpuTotal']['median']:.2f} s |",
+              f"| Lean 4 total with deps | {result['lean4']['totalWithDeps']['real']['median']:.2f} s | {result['lean4']['totalWithDeps']['real']['min']:.2f}–{result['lean4']['totalWithDeps']['real']['max']:.2f} s | {result['lean4']['totalWithDeps']['cpuTotal']['median']:.2f} s |",
+              "",
+          ]
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as f:
+                  f.write("\n".join(md) + "\n")
+          print("\n" + "\n".join(md))
+          PY
