@@ -3,7 +3,7 @@
 Experiments, benchmarks and proof models around the [PerpUp](https://perpup.fun) programs on Solana Devnet. The experiments and models run locally. Each entry below states what it needs to be reproduced.
 
 > [!NOTE]
-> Looking for the active protocol? **Generation 1 (`v0.2.0-alpha`, five immutable Solana Devnet programs, Lean 4 proofs and Rattle/AnTT fixture checks)** lives in **[ganjathang/perpup-protocol](https://github.com/ganjathang/perpup-protocol)** (live app: [perpup.fun](https://perpup.fun)).
+> Looking for the active protocol? **Generation 2 (`v0.2.1-alpha`, five immutable Solana Devnet programs, Lean 4 proofs and 9-module Rattle/AnTT suite)** lives in **[ganjathang/perpup-protocol](https://github.com/ganjathang/perpup-protocol)** (Generation 1 `v0.2.0-alpha` remains live for existing holders) (live app: [perpup.fun](https://perpup.fun)).
 >
 > This repository holds research on earlier Devnet generations. Each experiment names the exact programs it used. It makes no statement about the current deployment or about Mainnet.
 
@@ -22,6 +22,7 @@ Pinned commits are listed with each experiment and in [NOTICE.md](NOTICE.md).
 
 | Directory | What it is | Reproduce |
 | --- | --- | --- |
+| [`experiments/dual-prover/`](experiments/dual-prover/README.md) | Side-by-side empirical comparison of **Lean 4.36.0** vs **Rattle/AnTT** on Generation 2 (`v0.2.1-alpha`) DeFi invariants ([web report](https://perpup.fun/labs/dual-prover/), [CI](https://github.com/ganjathang/perpup-protocol/actions/runs/50631672151/job/156231640017)) | `bash conformance/antt/check.sh` in `perpup-protocol` |
 | [`experiments/independent-withdrawals/`](experiments/independent-withdrawals/main.rs) | Two LPs share one vault receipt. One cancels; the other's order must stay byte-identical. Runs the pinned Launch and Vault executables in LiteSVM. Needs the two historical binaries (see below) | `node reproduce.mjs` |
 | [`benchmarks/`](benchmarks/README.md) | Archived series (closed 12 December 2026): compute units, transaction size and fees of vault and trade flows across 31 Percolator Lean commits, with every cost increase flagged ([comparison](benchmarks/comparison.md)) | [benchmarks/README.md](benchmarks/README.md) |
 | [`proofs/devnet/`](proofs/devnet/README.md) | Eleven runnable Lean models of curve, vault and margin arithmetic, each with statement and proof. The excerpts of program-level theorems are historical evidence: only their hashes can be checked here | `python3 proofs/devnet/verify.py` |

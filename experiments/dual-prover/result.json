@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "experiment": "dual-prover",
+  "title": "Lean 4.36.0 vs Rattle/AnTT on Generation 2 DeFi invariants",
+  "measuredAt": "2026-12-20",
+  "host": "Apple Silicon macOS (arm64)",
+  "release": {
+    "label": "v0.2.1-alpha",
+    "generation": "g0002",
+    "protocolRepo": "https://github.com/ganjathang/perpup-protocol",
+    "comparisonDoc": "https://github.com/ganjathang/perpup-protocol/blob/v0.2.1-alpha/docs/DUAL-PROVER-COMPARISON.md",
+    "ciJobUrl": "https://github.com/ganjathang/perpup-protocol/actions/runs/50631672151/job/156231640017",
+    "ciRunUrl": "https://github.com/ganjathang/perpup-protocol/actions/runs/50631672151"
+  },
+  "toolchains": {
+    "lean4": {
+      "release": "v4.36.0",
+      "commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+      "percolatorLean": "32532530dbee5b96c6a50c11729ad4c57f9c7412",
+      "leanSvm": "be6aa017592af6034a825c413d400ad4cb792c9a"
+    },
+    "antt": {
+      "repo": "https://github.com/anthropics/rattle",
+      "commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+      "rustToolchain": "nightly-2026-08-15",
+      "svmAntt": "c2e6cc17554550dbc2bcf3d65459b849867623d9"
+    }
+  },
+  "metrics": {
+    "lean4": {
+      "setupNote": "Prebuilt release archive (seconds to unpack)",
+      "g2CommittedSourceLoc": 4022,
+      "g2GeneratedSourceLoc": 4622,
+      "g2ProofLoc": 712,
+      "feedTheorems": 16,
+      "launchTheorems": 12,
+      "feedDepsSeconds": 8.71,
+      "feedProofsSeconds": 1.48,
+      "launchDepsSeconds": 8.58,
+      "launchProofsSeconds": 1.12,
+      "proofFilesSeconds": 2.6,
+      "totalWithDepsSeconds": 19.89,
+      "axioms": "propext, Quot.sound; Classical.choice on 6 theorems; 0 axioms on 4 decide theorems; 0 sorryAx",
+      "sbpfCompilation": true,
+      "draftElfBytes": {
+        "feed": 27648,
+        "launch": 134360
+      },
+      "refinement": "CERTIFIED"
+    },
+    "antt": {
+      "coldBuildSeconds": 589,
+      "coldBuildLabel": "9m 49s",
+      "g2ModelLoc": 588,
+      "allModulesLoc": 1467,
+      "sourceModulesChecked": 9,
+      "modulesIncludingLib": 10,
+      "dependencyModulesElaborated": 51,
+      "g2Declarations": 106,
+      "g2ReflChecks": 35,
+      "g2UniversalTheorems": 31,
+      "totalDeclarations": 279,
+      "rejected": 0,
+      "holes": 0,
+      "g2Warnings": 0,
+      "nativeComputationItems": 1181,
+      "checkSecondsSamples": [
+        0.66,
+        0.66,
+        0.71
+      ],
+      "checkSecondsMedian": 0.66,
+      "trustBase": "native-extensions: [\"nat\"]; 0 project axioms",
+      "sbpfCompilation": false
+    }
+  },
+  "sharedTheorems": [
+    {
+      "invariant": "Positioned SettleLocked non-dilution",
+      "leanName": "settleLocked_non_dilutive",
+      "leanLines": 17,
+      "anttName": "G2SettlePositionedModel.settleLocked_non_dilutive",
+      "anttLines": 20,
+      "note": "Both unbounded naturals (Nat / ℕ)"
+    },
+    {
+      "invariant": "5x IM reserve preservation",
+      "leanName": "settleLocked_preserves_reserve",
+      "leanLines": 6,
+      "anttName": "G2SettlePositionedModel.settleLocked_preserves_reserve",
+      "anttLines": 6,
+      "note": "AnTT takes pay <= availableQuote; Lean takes pay <= min f (E - 5 * I)"
+    },
+    {
+      "invariant": "availableQuote specification",
+      "leanName": "availableQuote_spec (UInt64)",
+      "leanLines": 27,
+      "anttName": "3 availableQuote_* properties (ℕ)",
+      "anttLines": 16,
+      "note": "Lean proves stronger UInt64 wrap-free equality"
+    },
+    {
+      "invariant": "Two-hop WSOL interval containment",
+      "leanName": "twoHop_interval_containment",
+      "leanLines": 38,
+      "anttName": "G2TwoHopAggregateModel.twoHop_interval_containment",
+      "anttLines": 24,
+      "note": "Both unbounded naturals; AnTT uses satSub"
+    },
+    {
+      "invariant": "Two-hop WSOL depth monotonicity",
+      "leanName": "twoHop_depth_monotone",
+      "leanLines": 6,
+      "anttName": "G2TwoHopAggregateModel.twoHop_depth_monotone",
+      "anttLines": 6,
+      "note": "Both unbounded naturals"
+    },
+    {
+      "invariant": "Circuit breaker allowed bps [500, 3500]",
+      "leanName": "circuitAllowedBps_bounded (UInt64)",
+      "leanLines": 28,
+      "anttName": "G2TwoHopAggregateModel.circuitAllowedBps_bounded (ℕ)",
+      "anttLines": 5,
+      "note": "Lean discharges UInt64 wrap obligations; AnTT is 1-line grind_qf over ℕ"
+    },
+    {
+      "invariant": "Zero-dust reset refund conservation",
+      "leanName": "resetRefund_bounded",
+      "leanLines": 12,
+      "anttName": "refundDue_final_holder_exact + refundDue_bounded",
+      "anttLines": 17,
+      "note": "Both unbounded naturals; Pre.lean rejects shares == 0"
+    }
+  ],
+  "limits": [
+    "AnTT models are standalone transcriptions over unbounded naturals, not machine-checked refinements of the Lean program sources.",
+    "Neither prover verifies compiled sBPF binaries, Agave runtime syscalls, or the single trusted Devnet price publisher.",
+    "AnTT ran with its normal checker kernel and native-extensions: [\"nat\"], not a slow-kernel replay.",
+    "All timings were measured on a single Apple Silicon macOS host; CI proves admission and count reproduction, not identical wall-clock speed."
+  ]
+}
