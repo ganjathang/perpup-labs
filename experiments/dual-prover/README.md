@@ -1,61 +1,58 @@
-<!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 The PerpUp Authors -->
-# Experiment 02 · Lean 4.36.0 vs Rattle/AnTT on Generation 2
+# Experiment 05: Lean 4.36.0 vs AnTT on Generation 2 Arithmetic Lemmas
 
-Empirical side-by-side comparison of **Lean 4.36.0 + `lean-svm`** and
-**Rattle/AnTT + `svm-antt`** on overlapping **PerpUp Generation 2 (`v0.2.1-alpha`)**
-DeFi invariants: positioned `SettleLocked`, forward-priced LP requests and
-cancellation floors, two-hop WSOL conversion with a time-scaled circuit breaker,
-and permissionless underfunded curve resets.
+**Retrospective downstream data point.** Upstream [`aeyakovenko/percolator-antt`](https://github.com/aeyakovenko/percolator-antt) froze its AnTT comparison on 2026-12-19. Here **AnTT** means the proof checker from [`anthropics/rattle`](https://github.com/anthropics/rattle) (no Rattle language code and no sBPF backend are used).
 
-- **Web report:** [perpup.fun/labs/dual-prover/](https://perpup.fun/labs/dual-prover/)
-- **Machine-readable data:** [`result.json`](result.json)
-- **Full comparison doc:** [`DUAL-PROVER-COMPARISON.md`](https://github.com/ganjathang/perpup-protocol/blob/v0.2.1-alpha/docs/DUAL-PROVER-COMPARISON.md)
-- **Verified CI job (`antt-check`):** [GitHub Actions job 156279813103](https://github.com/ganjathang/perpup-protocol/actions/runs/50647017041/job/156279813103)
+- **Live report:** https://perpup.fun/labs/dual-prover/
+- **Machine-readable summary:** [`result.json`](result.json)
+- **Raw `n=5` samples:** [`raw-samples/macos-m2-max-5runs.json`](raw-samples/macos-m2-max-5runs.json) · [`raw-samples/ubuntu-24.04-epyc-5runs.json`](raw-samples/ubuntu-24.04-epyc-5runs.json)
+- **Public `v0.2.1-alpha` CI (8/8 green):** [`50647017041`](https://github.com/ganjathang/perpup-protocol/actions/runs/50647017041) (`antt-check` job [`156279813103`](https://github.com/ganjathang/perpup-protocol/actions/runs/50647017041/job/156279813103))
+- **`ubuntu-24.04` `n=5` benchmark workflow:** [`50649157175`](https://github.com/ganjathang/perpup-labs/actions/runs/50649157175)
 
-## Side-by-side summary
+## What this does not show
 
-| Metric | Lean 4.36.0 + `lean-svm` | Rattle/AnTT (`--no-cache`) |
-| --- | --- | --- |
-| Cold toolchain setup | Prebuilt archive (seconds) | `9m 49s` (`cargo build --locked --release`, `nightly-2026-08-15`) |
-| G2 source / models | `4,022` committed LoC (`4,622` incl. generated) | `588` LoC (4 G2 models), `1,467` LoC (all 9 `.antt` modules) |
-| Proofs / checks | `712` LoC · `28` theorems (`16` FEED + `12` Launch) | `106` G2 decls (`35` `refl` + `31` universal) · **`279` total** (`10` modules incl. `Lib`, `1,181` native-computation items) |
-| Check time (Apple Silicon) | `17.29 s` deps + `2.60 s` proofs (`19.89 s` real) | **`0.66 s` median** (`0.66 / 0.66 / 0.71 s`) |
-| Trust base | `propext`, `Quot.sound` (+ `Classical.choice` on 6 theorems; 0 `sorryAx`) | `native-extensions: ["nat"]`; 0 project axioms, 0 holes, 0 rejections, 0 G2 warnings |
-| sBPF compilation | Yes (`perpup_feed.so` 27,648 B, `perpup_launch.so` 134,360 B, `CERTIFIED`) | No sBPF backend |
+- **No speed ranking.** The two sides check different statements, arithmetic domains, dependency sets, and trust bases. No speedup ratio is claimed.
+- **No TRACE-level proofs.** Both sides cover **STEP-scope** model/helper arithmetic lemmas only, without multi-step user-promise traces or non-vacuity witnesses.
+- **No AnTT-to-bytecode link.** Our AnTT models are standalone transcriptions over unbounded naturals (`ℕ`) with no machine-checked refinement to Lean program sources or compiled sBPF binaries.
+- **No slow-kernel AnTT replay.** AnTT ran with its normal checker kernel and `native-extensions: ["nat"]` (`1,181` admitted items used trusted native computation).
+- **Lean lowering trusts the runtime stack.** Our Lean side links proved source to sBPF v3 ELFs via `lean-svm` refinement certificates (`refinement: CERTIFIED`); we trust `lean-svm`'s sBPF semantics, the Solana loader, Agave runtime syscalls, and the single trusted Devnet price publisher.
 
-## Key takeaways
+## Reproduce in one command
 
-1. **Rattle/AnTT does not shorten pure `ℕ` proofs automatically.** `twoHop_depth_monotone` is 6 lines in both systems; `settleLocked_non_dilutive` is 17 lines in Lean vs 20 in AnTT. Where AnTT is much shorter (`circuitAllowedBps_bounded`: 5 vs 28 lines), it works over unbounded `ℕ` while Lean discharges `UInt64` wrap obligations.
-2. **Sub-second iteration once cached.** After the `9m 49s` cold build, `antt check --no-cache src` checks all 9 modules (`279` declarations, `51` dependencies) in **`0.66 s`**, making it a fast secondary checker for state-machine logic (`grind_qf`).
-3. **Real checkers catch silent bugs.** Running `antt check` immediately rejected syntax errors across all four initial G2 `.antt` models that regex-based JS checks had missed.
-4. **Lean 4 + `lean-svm` remains required for shipping programs.** Rattle has no sBPF backend; `UInt64` overflow safety, bit-level IEEE-754 rent rounding, PDA tag distinctness, and certified sBPF v3 compilation are Lean-only today.
-
-## Shared theorem line counts
-
-| Invariant | Lean 4 | AnTT | Lines (Lean vs AnTT) | Note |
-| --- | --- | --- | ---: | --- |
-| Positioned `SettleLocked` non-dilution | `settleLocked_non_dilutive` | `G2SettlePositionedModel.settleLocked_non_dilutive` | 17 vs 20 | Both unbounded naturals (`Nat` / `ℕ`) |
-| `5× IM` reserve preservation | `settleLocked_preserves_reserve` | `G2SettlePositionedModel.settleLocked_preserves_reserve` | 6 vs 6 | Equivalent reserve bound |
-| `availableQuote` specification | `availableQuote_spec` (`UInt64`) | 3 `availableQuote_*` properties (`ℕ`) | 27 vs 16 | Lean proves stronger `UInt64` wrap-free equality |
-| Two-hop WSOL interval containment | `twoHop_interval_containment` | `G2TwoHopAggregateModel.twoHop_interval_containment` | 38 vs 24 | Both unbounded naturals; AnTT uses `satSub` |
-| Two-hop WSOL depth monotonicity | `twoHop_depth_monotone` | `G2TwoHopAggregateModel.twoHop_depth_monotone` | 6 vs 6 | Both unbounded naturals |
-| Circuit breaker allowed bps `[500, 3500]` | `circuitAllowedBps_bounded` (`UInt64`) | `G2TwoHopAggregateModel.circuitAllowedBps_bounded` (`ℕ`) | 28 vs 5 | Lean discharges `UInt64` wrap; AnTT is 1-line `grind_qf` |
-| Zero-dust reset refund conservation | `resetRefund_bounded` | `refundDue_final_holder_exact` + `refundDue_bounded` | 12 vs 17 | `Pre.lean` additionally rejects `shares == 0` |
-
-## Reproduce
-
-```sh
+```bash
 git clone --branch v0.2.1-alpha https://github.com/ganjathang/perpup-protocol.git
 cd perpup-protocol
 bash conformance/antt/check.sh
 ```
 
-See [`DUAL-PROVER-COMPARISON.md`](https://github.com/ganjathang/perpup-protocol/blob/v0.2.1-alpha/docs/DUAL-PROVER-COMPARISON.md) for Lean 4.36.0 replay commands and exact pinned commits.
+The GitHub Actions workflow [`.github/workflows/dual-prover-bench.yml`](../../.github/workflows/dual-prover-bench.yml) reproduces the full sequential `n=5` comparison for both provers on `ubuntu-24.04`.
 
-## Limits
+## Dual-host `n=5` timings (absolute values, not a ranking)
 
-- The AnTT models are standalone transcriptions over unbounded naturals, not machine-checked refinements of the Lean program sources.
-- Neither prover verifies compiled sBPF binaries, Agave runtime syscalls, or the single trusted Devnet price publisher.
-- AnTT ran with its normal checker kernel and `native-extensions: ["nat"]`, not a slow-kernel replay.
-- All timings were measured on a single Apple Silicon macOS host; CI proves admission and count reproduction, not identical wall-clock speed.
+| Metric | Apple M2 Max (12-core, `n=5`) | GitHub Actions `ubuntu-24.04` AMD EPYC 9V45 (4 vCPU, `n=5`) |
+| --- | ---: | ---: |
+| AnTT cold build (`cargo --release`, `nightly-2026-08-15`) | `9m 49s` (`589 s`) | `10m 14s` (`614.17 s`) |
+| AnTT internal (`--no-cache`, 279 decls) | `0.63 s` (`0.63–0.74 s`) | `0.91 s` (`0.89–0.92 s`) |
+| AnTT wall / CPU (`user+sys`) | `0.65 s` / `0.93 s` | `0.92 s` / `1.46 s` |
+| Lean 4 `FEED` deps (warm) | `2.16 s` (runs 2–5: `2.08–2.22 s`; cold run 1: `10.70 s`) | `1.87 s` (`1.84–1.88 s`) |
+| Lean 4 `Launch` deps | `8.77 s` (`8.66–8.87 s`) | `7.60 s` (`7.55–7.63 s`) |
+| Lean 4 proof files (`FeedProofs` + `LaunchProofs`) | `2.68 s` (`2.64–2.73 s`; CPU `4.09 s`) | `2.59 s` (`2.55–2.66 s`; CPU `4.26 s`) |
+| Lean 4 total w/ deps (warm) | `13.66 s` (runs 2–5: `13.45–13.72 s`; all-5 median `13.68 s`; cold run 1: `22.04 s`) | `12.06 s` (`11.96–12.12 s`; CPU `15.56 s`) |
+
+## Dated erratum (2026-12-20)
+
+- **Superseded:** Earlier single-run Lean observation `19.89 s` (`FEED` deps `8.71 s`, `n=1`) and AnTT `0.66 s` (`n=3`).
+- **Replacement:** Dual-host `n=5` sequential medians above. The original `8.71 s` `FEED` deps time is consistent with cold OS page-cache effects (reproduced on M2 Max cold run 1 at `10.70 s` vs warm `2.08–2.22 s`); proof-file checking stayed ~`2.6–2.7 s` on both hosts.
+
+## Proof size & specification strength
+
+- **5 shared unbounded-natural (`ℕ`) lemmas:** `79` Lean lines vs `73` AnTT lines (AnTT shorter once, tied twice, longer twice — no consistent winner; formatting-dependent).
+- **2 mixed-domain (`UInt64 / ℕ`) lemmas:** `55` Lean lines vs `21` AnTT lines — Lean's extra `34` lines discharge `UInt64` wrap-safety obligations AnTT never stated.
+- **Specification-strength note (`availableQuote(600, 600, 10)`):** Both implementations compute `550`. Lean (`LaunchProofs.lean:47-73`) proves exact equality (`550`), whereas our three AnTT bound properties (`G2SettlePositionedModel.antt:58-73`) also admit `549`. Line counts alone do not imply equal specification strength.
+
+## Pinned commits
+
+- Lean 4: `v4.36.0` (`611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`)
+- `percolator-lean`: `32532530dbee5b96c6a50c11729ad4c57f9c7412`
+- `lean-svm`: `be6aa017592af6034a825c413d400ad4cb792c9a`
+- `anthropics/rattle`: `3237c1496bb7566637d2bacf51c67d8c984d4e56` (Rust `nightly-2026-08-15`)
+- `aeyakovenko/svm-antt`: `c2e6cc17554550dbc2bcf3d65459b849867623d9`

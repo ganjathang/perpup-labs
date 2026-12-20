@@ -1,16 +1,19 @@
 {
   "schemaVersion": 1,
   "experiment": "dual-prover",
-  "title": "Lean 4.36.0 vs Rattle/AnTT on Generation 2 DeFi invariants",
+  "title": "Lean 4.36.0 vs AnTT on Generation 2 DeFi arithmetic lemmas",
   "measuredAt": "2026-12-20",
-  "host": "Apple Silicon macOS (arm64)",
+  "host": "Apple M2 Max (12-core arm64) & GitHub Actions ubuntu-24.04 (AMD EPYC 9V45, 4 vCPU)",
   "release": {
     "label": "v0.2.1-alpha",
     "generation": "g0002",
     "protocolRepo": "https://github.com/ganjathang/perpup-protocol",
     "comparisonDoc": "https://github.com/ganjathang/perpup-protocol/blob/v0.2.1-alpha/docs/DUAL-PROVER-COMPARISON.md",
     "ciJobUrl": "https://github.com/ganjathang/perpup-protocol/actions/runs/50647017041/job/156279813103",
-    "ciRunUrl": "https://github.com/ganjathang/perpup-protocol/actions/runs/50647017041"
+    "ciRunUrl": "https://github.com/ganjathang/perpup-protocol/actions/runs/50647017041",
+    "benchmarkRunUrl": "https://github.com/ganjathang/perpup-labs/actions/runs/50649157175",
+    "upstreamAnttUrl": "https://github.com/aeyakovenko/percolator-antt",
+    "upstreamAnttStatus": "Frozen 2026-12-19 upstream (NO-GO); retrospective downstream data point"
   },
   "toolchains": {
     "lean4": {
@@ -34,12 +37,13 @@
       "g2ProofLoc": 712,
       "feedTheorems": 16,
       "launchTheorems": 12,
-      "feedDepsSeconds": 8.71,
-      "feedProofsSeconds": 1.48,
-      "launchDepsSeconds": 8.58,
-      "launchProofsSeconds": 1.12,
-      "proofFilesSeconds": 2.6,
-      "totalWithDepsSeconds": 19.89,
+      "feedDepsSeconds": 2.16,
+      "feedProofsSeconds": 1.52,
+      "launchDepsSeconds": 8.77,
+      "launchProofsSeconds": 1.15,
+      "proofFilesSeconds": 2.68,
+      "totalWithDepsSeconds": 13.66,
+      "coldFirstRunSeconds": 22.04,
       "axioms": "propext, Quot.sound; Classical.choice on 6 theorems; 0 axioms on 4 decide theorems; 0 sorryAx",
       "sbpfCompilation": true,
       "draftElfBytes": {
@@ -65,14 +69,121 @@
       "g2Warnings": 0,
       "nativeComputationItems": 1181,
       "checkSecondsSamples": [
-        0.66,
-        0.66,
-        0.71
+        0.74,
+        0.63,
+        0.64,
+        0.63,
+        0.63
       ],
-      "checkSecondsMedian": 0.66,
+      "checkSecondsMedian": 0.63,
+      "wallSecondsMedian": 0.65,
+      "cpuSecondsMedian": 0.93,
       "trustBase": "native-extensions: [\"nat\"]; 0 project axioms",
       "sbpfCompilation": false
     }
+  },
+  "hosts": {
+    "macosM2Max": {
+      "label": "Apple M2 Max (12-core, arm64)",
+      "runs": 5,
+      "antt": {
+        "coldBuildSeconds": 589,
+        "coldBuildLabel": "9m 49s",
+        "internalSamples": [0.74, 0.63, 0.64, 0.63, 0.63],
+        "internalMedian": 0.63,
+        "internalMin": 0.63,
+        "internalMax": 0.74,
+        "wallMedian": 0.65,
+        "wallMin": 0.65,
+        "wallMax": 0.77,
+        "cpuMedian": 0.93
+      },
+      "lean4": {
+        "feedDepsMedian": 2.16,
+        "feedDepsAll5Median": 2.21,
+        "feedDepsColdRun1": 10.70,
+        "feedDepsWarmMin": 2.08,
+        "feedDepsWarmMax": 2.22,
+        "feedProofsMedian": 1.52,
+        "feedProofsMin": 1.50,
+        "feedProofsMax": 1.58,
+        "launchDepsMedian": 8.77,
+        "launchDepsMin": 8.66,
+        "launchDepsMax": 8.87,
+        "launchProofsMedian": 1.15,
+        "launchProofsMin": 1.13,
+        "launchProofsMax": 1.19,
+        "proofFilesMedian": 2.68,
+        "proofFilesMin": 2.64,
+        "proofFilesMax": 2.73,
+        "proofFilesCpuMedian": 4.09,
+        "depsMedian": 10.97,
+        "totalWarmMedian": 13.66,
+        "totalAll5Median": 13.68,
+        "totalWarmMin": 13.45,
+        "totalWarmMax": 13.72,
+        "totalColdRun1": 22.04,
+        "totalCpuMedian": 16.49,
+        "totalSamples": [22.04, 13.64, 13.45, 13.72, 13.68],
+        "warmMedianNote": "M2 Max warm medians exclude cold run 1 (runs 2–5); all-5 medians are 2.21 s FEED deps and 13.68 s total."
+      }
+    },
+    "ubuntu2404Epyc": {
+      "label": "GitHub Actions ubuntu-24.04 (AMD EPYC 9V45, 4 vCPU, 15 GiB)",
+      "runUrl": "https://github.com/ganjathang/perpup-labs/actions/runs/50649157175",
+      "runs": 5,
+      "antt": {
+        "coldBuildSeconds": 614.17,
+        "coldBuildLabel": "10m 14s",
+        "internalSamples": [0.89, 0.92, 0.90, 0.91, 0.91],
+        "internalMedian": 0.91,
+        "internalMin": 0.89,
+        "internalMax": 0.92,
+        "wallMedian": 0.92,
+        "wallMin": 0.91,
+        "wallMax": 0.93,
+        "cpuMedian": 1.46
+      },
+      "lean4": {
+        "feedDepsMedian": 1.87,
+        "feedDepsMin": 1.84,
+        "feedDepsMax": 1.88,
+        "feedProofsMedian": 1.50,
+        "feedProofsMin": 1.48,
+        "feedProofsMax": 1.51,
+        "launchDepsMedian": 7.60,
+        "launchDepsMin": 7.55,
+        "launchDepsMax": 7.63,
+        "launchProofsMedian": 1.08,
+        "launchProofsMin": 1.07,
+        "launchProofsMax": 1.16,
+        "proofFilesMedian": 2.59,
+        "proofFilesMin": 2.55,
+        "proofFilesMax": 2.66,
+        "proofFilesCpuMedian": 4.26,
+        "depsMedian": 9.47,
+        "totalWarmMedian": 12.06,
+        "totalWarmMin": 11.96,
+        "totalWarmMax": 12.12,
+        "totalCpuMedian": 15.56,
+        "totalSamples": [11.96, 12.06, 12.09, 12.00, 12.12]
+      }
+    }
+  },
+  "errata": [
+    {
+      "date": "2026-12-20",
+      "superseded": "Lean 4 total 19.89 s (FEED deps 8.71 s), n=1; AnTT 0.66 s median, n=3",
+      "replacement": "n=5 sequential runs on two hosts: Apple M2 Max (AnTT 0.63 s internal / 0.65 s wall; Lean proof files 2.68 s; Lean w/ deps 13.66 s warm runs 2–5, all-5 median 13.68 s, cold run 1: 22.04 s) and GitHub Actions ubuntu-24.04 AMD EPYC 9V45 (AnTT 0.91 s internal / 0.92 s wall after 10m 14s cold build; Lean proof files 2.59 s; Lean w/ deps 12.06 s warm).",
+      "reason": "The original single-run FEED deps time (8.71 s) is consistent with cold OS page-cache effects rather than CPU load; proof-file checking stayed ~2.6–2.7 s on both hosts."
+    }
+  ],
+  "specStrengthNote": {
+    "function": "availableQuote(600, 600, 10)",
+    "correctResult": 550,
+    "leanGuarantee": "Exact equality (550) plus UInt64 wrap-free proof (LaunchProofs.lean:47-73).",
+    "anttGuarantee": "Three inequality/bound properties (G2SettlePositionedModel.antt:58-73) that also admit 549.",
+    "takeaway": "Both implementations compute 550, but line counts alone do not reflect equal specification strength."
   },
   "sharedTheorems": [
     {
@@ -97,7 +208,7 @@
       "leanLines": 27,
       "anttName": "3 availableQuote_* properties (ℕ)",
       "anttLines": 16,
-      "note": "Lean proves stronger UInt64 wrap-free equality"
+      "note": "Lean proves exact UInt64 wrap-free equality (550 at (600, 600, 10)); the three AnTT bounds also admit 549."
     },
     {
       "invariant": "Two-hop WSOL interval containment",
@@ -133,9 +244,10 @@
     }
   ],
   "limits": [
-    "AnTT models are standalone transcriptions over unbounded naturals, not machine-checked refinements of the Lean program sources.",
-    "Neither prover verifies compiled sBPF binaries, Agave runtime syscalls, or the single trusted Devnet price publisher.",
-    "AnTT ran with its normal checker kernel and native-extensions: [\"nat\"], not a slow-kernel replay.",
-    "All timings were measured on a single Apple Silicon macOS host; CI proves admission and count reproduction, not identical wall-clock speed."
+    "Scope is model-level arithmetic lemmas (STEP scope), not TRACE-level multi-step user-promise theorems or non-vacuity witnesses.",
+    "Our AnTT models are standalone transcriptions over unbounded naturals (ℕ) with no machine-checked refinement to Lean program sources or compiled bytecode.",
+    "The Lean side links proved source to sBPF v3 ELFs via lean-svm refinement certificates (refinement: CERTIFIED); we trust lean-svm's sBPF semantics, the Solana loader, Agave runtime syscalls, and the single trusted Devnet price publisher.",
+    "AnTT ran with its normal checker kernel and native-extensions: [\"nat\"] (1,181 admitted items used trusted native computation), not a slow-kernel replay.",
+    "Upstream aeyakovenko/percolator-antt froze its AnTT comparison on 2026-12-19; this page is a retrospective downstream data point on PerpUp Generation 2."
   ]
 }
