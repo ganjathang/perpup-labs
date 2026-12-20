@@ -22,7 +22,7 @@ jobs:
   benchmark:
     name: Dual-prover benchmark (Lean 4.36.0 vs Rattle/AnTT)
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       PROTOCOL_REV: 'c1f2babe27953b7300fffb8822441d249f35e1e6'
       LEAN_VERSION: 'v4.36.0'
@@ -92,7 +92,7 @@ jobs:
           fi
           test "$(git -C /tmp/percolator-lean rev-parse HEAD)" = "${PERCOLATOR_LEAN_REV}"
           cd /tmp/percolator-lean
-          lake build Percolator.OracleAdapter lean-svm:LeanSVM
+          lake build Percolator.OracleAdapter LeanSVM
           test "$(git -C .lake/packages/lean-svm rev-parse HEAD)" = "${LEAN_SVM_REV}"
           test -f .lake/build/lib/lean/Percolator/OracleAdapter.olean
           test -f .lake/packages/lean-svm/.lake/build/lib/lean/LeanSVM.olean
