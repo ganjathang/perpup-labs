@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      PROTOCOL_REV: 'c1f2babe27953b7300fffb8822441d249f35e1e6'
+      PROTOCOL_REV: '01d943cab308d9270d41830542fd9671c6155ebf'
       LEAN_VERSION: 'v4.36.0'
       LEAN_COMMIT: '611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9'
       LEAN_ARCHIVE_SHA256: '2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb'
@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ganjathang/perpup-protocol
-          ref: c1f2babe27953b7300fffb8822441d249f35e1e6
+          ref: 01d943cab308d9270d41830542fd9671c6155ebf
           path: protocol-src
           persist-credentials: false
 

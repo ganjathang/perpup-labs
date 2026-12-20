@@ -9,8 +9,8 @@
     "generation": "g0002",
     "protocolRepo": "https://github.com/ganjathang/perpup-protocol",
     "comparisonDoc": "https://github.com/ganjathang/perpup-protocol/blob/v0.2.1-alpha/docs/DUAL-PROVER-COMPARISON.md",
-    "ciJobUrl": "https://github.com/ganjathang/perpup-protocol/actions/runs/50631672151/job/156231640017",
-    "ciRunUrl": "https://github.com/ganjathang/perpup-protocol/actions/runs/50631672151"
+    "ciJobUrl": "https://github.com/ganjathang/perpup-protocol/actions/runs/50647017041/job/156279813103",
+    "ciRunUrl": "https://github.com/ganjathang/perpup-protocol/actions/runs/50647017041"
   },
   "toolchains": {
     "lean4": {

@@ -11,7 +11,7 @@ and permissionless underfunded curve resets.
 - **Web report:** [perpup.fun/labs/dual-prover/](https://perpup.fun/labs/dual-prover/)
 - **Machine-readable data:** [`result.json`](result.json)
 - **Full comparison doc:** [`DUAL-PROVER-COMPARISON.md`](https://github.com/ganjathang/perpup-protocol/blob/v0.2.1-alpha/docs/DUAL-PROVER-COMPARISON.md)
-- **Verified CI job (`antt-check`):** [GitHub Actions job 156231640017](https://github.com/ganjathang/perpup-protocol/actions/runs/50631672151/job/156231640017)
+- **Verified CI job (`antt-check`):** [GitHub Actions job 156279813103](https://github.com/ganjathang/perpup-protocol/actions/runs/50647017041/job/156279813103)
 
 ## Side-by-side summary
 
