@@ -1,6 +1,7 @@
 // The programs on Devnet: address, size and hash, from the record of their deployment.
 export const DEPLOYED = {
   "cluster": "devnet",
+  "endpoint": "https://api.devnet.solana.com",
   "sourceCommit": "39b7c3de5049875e42bb155da5bb22c7060711b0",
   "programs": [
     {

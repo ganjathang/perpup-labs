@@ -1,9 +1,10 @@
-import { DEVNET_GENESIS_HASH, publicKey } from "./solana.js";
+import { DEVNET_GENESIS_HASH, MAINNET_GENESIS_HASH, publicKey } from "./solana.js";
 
 const DEFAULT_TIMEOUT_MS = 5000;
 const DEFAULT_MAX_RESPONSE_BYTES = 1024 * 1024;
 const MAX_RETRIES = 2;
 const GENESIS_FORMAT = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const GENESIS = new Map([["devnet", DEVNET_GENESIS_HASH], ["mainnet", MAINNET_GENESIS_HASH]]);
 
 const MESSAGES = {
   "wrong-node-chain": "The Solana node is on a different network.",
@@ -144,9 +145,9 @@ async function withAbort(signal, work) {
 }
 
 /**
- * A finalized Solana Devnet reader for one check or group of checks:
+ * A finalized Solana reader for one check or group of checks. The caller supplies the endpoint.
  * `(addresses, { cluster, commitment, minContextSlot }) => { slot, accounts }`. One call is one request, so all accounts of an
- * answer are from the same slot. Taken from the program check of perpup.fun, changed to read several accounts.
+ * answer are from the same slot. The node's genesis hash must match `devnet` (the default) or `mainnet`.
  */
 export function createRpcReader({
   endpoint,
@@ -229,9 +230,10 @@ export function createRpcReader({
 
   return async (addresses, { cluster = "devnet", commitment = "finalized", minContextSlot } = {}) => {
     if (signal?.aborted) throw new RpcReaderError("cancelled");
-    if (!Array.isArray(addresses) || addresses.length === 0 || !addresses.every(publicKey) || cluster !== "devnet" || commitment !== "finalized" ||
+    const expectedGenesis = GENESIS.get(cluster);
+    if (!Array.isArray(addresses) || addresses.length === 0 || !addresses.every(publicKey) || !expectedGenesis || commitment !== "finalized" ||
         (minContextSlot !== undefined && !isNonnegativeInteger(minContextSlot))) {
-      throw new TypeError("Use valid Solana addresses and a finalized Devnet read.");
+      throw new TypeError("Use valid Solana addresses and a finalized Devnet or Mainnet read.");
     }
     genesisCheck ??= request("getGenesisHash", []).then((genesis) => {
       if (typeof genesis !== "string" || !GENESIS_FORMAT.test(genesis)) {
@@ -242,7 +244,7 @@ export function createRpcReader({
       genesisCheck = undefined;
       throw error;
     });
-    if (await genesisCheck !== DEVNET_GENESIS_HASH) throw new RpcReaderError("wrong-node-chain");
+    if (await genesisCheck !== expectedGenesis) throw new RpcReaderError("wrong-node-chain");
     return readAccounts(await request("getMultipleAccounts", [addresses, { encoding: "base64", commitment, ...(minContextSlot !== undefined && { minContextSlot }) }]), addresses.length);
   };
 }

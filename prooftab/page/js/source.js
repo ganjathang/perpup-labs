@@ -2,11 +2,16 @@
 // `start` checks the proof, `compare` reads Solana. The visitor starts each of the two.
 import { CLAIMS } from "./claims.js";
 import { PROOFS } from "./copy.js";
+import { DEPLOYED } from "./deployed.js";
 
 export const WORKERS = 4;
 const KIT = (file) => new URL(`../kit/${file}`, import.meta.url).href;
-const DEVNET = "https://api.devnet.solana.com";
 const onChain = (event) => event.type.startsWith("chain.") || event.stage === "chain";
+
+function chainReader(createRpcReader, { cluster, endpoint }, options) {
+  if (typeof cluster !== "string" || !cluster) throw new TypeError("The deployment record needs a cluster.");
+  return { cluster, readAccounts: createRpcReader({ endpoint, ...options }) };
+}
 
 /** Bytes the checker itself took from the network on this visit: every file of the kit once, proofs not counted. Nothing if the browser had them. */
 export function checkerBytes() {
@@ -55,7 +60,7 @@ export async function openLive() {
         onEvent({ t: Math.round(performance.now() - began), ...event });
       };
       published(expected)
-        .then((file) => checkChain({ address, published: { ...expected, file }, readAccounts: createRpcReader({ endpoint: DEVNET, signal: stop.signal }), onEvent: tell }))
+        .then((file) => checkChain({ address, published: { ...expected, file }, ...chainReader(createRpcReader, DEPLOYED, { signal: stop.signal }), onEvent: tell }))
         .catch((error) => reportError(error)) // a mistake in the page or the kit: whatever was not reached counts as not compared
         .finally(() => tell({ type: "result" }));
       return { stop: () => stop.abort(), cancel: () => { over = true; stop.abort(); } };
@@ -63,11 +68,11 @@ export async function openLive() {
   };
 }
 
-/** Reads programs from Solana's public Devnet node for comparison with our build: `({ address, bytes, sha256 })`. */
-export async function openChain() {
+/** Reads programs from the deployment record's Solana node for comparison with our build. */
+export async function openChain(deployment) {
   const [{ checkChain }, { createRpcReader }] = await Promise.all([import(KIT("kit.js")), import(KIT("rpc-reader.js"))]);
-  const readAccounts = createRpcReader({ endpoint: DEVNET, timeoutMs: 20_000 });
-  return ({ address, bytes, sha256 }) => checkChain({ address, published: { bytes, sha256 }, readAccounts });
+  const reader = chainReader(createRpcReader, deployment, { timeoutMs: 20_000 });
+  return ({ address, bytes, sha256 }) => checkChain({ address, published: { bytes, sha256 }, ...reader });
 }
 
 /** Plays recordings. Nothing is checked. */

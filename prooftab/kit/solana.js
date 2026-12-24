@@ -9,6 +9,7 @@ export const LOADERS = {
   LoaderV411111111111111111111111111111111111: "v4",
 };
 export const DEVNET_GENESIS_HASH = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+export const MAINNET_GENESIS_HASH = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
 
 // Loader v3 accounts: u32 tag, then for a program the address of its data account; for a data
 // account u64 slot, one byte "has a key", 32 bytes key. The bytes of the program start at 45.

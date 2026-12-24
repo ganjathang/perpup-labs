@@ -62,7 +62,7 @@ export type Claim = {
 export type Proof = {
   parts: Part[];
   files: ListedFile[];
-  /** Downloads all parts and starts the checkers, so that a later `start` needs no network. */
+  /** Downloads all parts and starts the checkers, so only an optional chain comparison needs the network. */
   download(onProgress?: (received: number, total: number) => void, options?: { signal?: AbortSignal; onWait?: (wait: Wait) => void }): Promise<void>;
   /** How many declarations all parts check, for the picture before the start. */
   statements: number;
@@ -80,5 +80,8 @@ export type Proof = {
   };
 };
 
-/** Rejects when files are missing or the manifest is damaged or about another theorem. That says nothing about the proof. */
+/**
+ * Rejects when files are missing or the manifest is damaged or about another theorem. That says nothing about the proof.
+ * The optional chain comparison uses Devnet. `rpc` overrides its Devnet endpoint.
+ */
 export function openProof(claim: Claim, options?: { rpc?: string; onFile?: (file: FileEvent) => void; onWait?: (wait: Wait) => void; signal?: AbortSignal }): Promise<Proof>;

@@ -123,5 +123,6 @@ export function check(options: {
   bytesAreProved: boolean;
 }>;
 
+/** With `createRpcReader` from rpc-reader.js, use `devnet` (the default) or `mainnet` and supply the reader's endpoint. */
 export function checkChain(options: { address: string; cluster?: string; readAccounts: ReadAccounts; onEvent?: (event: CheckEvent) => void }
   & ({ file: Uint8Array } | { published: Published })): Promise<ChainResult>;

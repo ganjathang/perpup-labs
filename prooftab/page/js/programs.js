@@ -38,7 +38,7 @@ export function drawPrograms(root, announce) {
     button.disabled = true;
     for (const state of items) { state.textContent = ""; delete state.dataset.state; }
     status.textContent = PROGRAMS.reading(0, items.length);
-    const read = await openChain().catch(() => async () => ({ outcome: "unavailable" }));
+    const read = await openChain(DEPLOYED).catch(() => async () => ({ outcome: "unavailable" }));
     const states = await compareAll(DEPLOYED.programs, read, (i, state) => {
       items[i].textContent = PROGRAMS.row[state];
       items[i].dataset.state = state;

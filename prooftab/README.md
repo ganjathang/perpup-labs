@@ -91,7 +91,7 @@ const { proof: result } = await proof.start(onEvent).done;
 result.outcome;     // "proved", "refused", "other" (a different statement), "unavailable" or "stopped"
 ```
 
-`kit/live.d.ts` describes this entry point and `kit/kit.d.ts` the events. `proof.download()` fetches everything ahead, so the check then runs without a connection.
+`kit/live.d.ts` describes this entry point and `kit/kit.d.ts` the events. `proof.download()` fetches everything the proof check needs ahead of time. An optional chain comparison still needs an RPC connection.
 
 Three rules keep the answer yours:
 
@@ -139,7 +139,8 @@ A download that breaks off, a browser that runs out of memory or a server that s
 - A single declaration cannot be split, so a very large one makes a large piece.
 - Large proofs need time and memory: our largest questions load about 25 MB and are better on a computer.
 - Where a browser forbids the compilation of WebAssembly, or runs without it, as in some hardened modes, the answer is "could not be checked".
-- Comparing programs on Solana works with Devnet.
+- The PerpUp page compares programs on Devnet. Its deployment record specifies both the cluster and the RPC endpoint.
+- For a separate program comparison, pass `readAccounts: createRpcReader({ endpoint })` and an explicit `cluster` to `checkChain`. Import `createRpcReader` from `kit/rpc-reader.js` and `checkChain` from `kit/kit.js`. The reader supports `devnet` and `mainnet` and checks the node's genesis hash before reading accounts. Supply your own endpoint for the chosen cluster.
 
 ## What is whose
 

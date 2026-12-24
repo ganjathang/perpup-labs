@@ -1,6 +1,6 @@
 // Every sentence of the page. English is the source; other languages get the same keys.
 // The guided run has the wording of the guided spec. Technical words stand only under "See the math" (MATH).
-import { CHAIN_STATUS } from "./chain-status.js";
+import { CHAIN_STATUS, CLUSTER_NAME } from "./chain-status.js";
 import { CLAIMS } from "./claims.js";
 
 const EARLIER = "Example · an earlier PerpUp program on Devnet";
@@ -122,7 +122,7 @@ export const MATH = {
   open: "What is not proved yet",
   gaps: [
     ["Our programs down to their bytes", "Not possible today. The tool that links source code and bytes does not support our programs yet. So this page shows two separate checks and does not add them up."],
-    ["The newest program", "The withdrawal proof on this page is about an earlier PerpUp program on Devnet and covers one rule of it. The ten questions are about the source code of the newer programs, not their bytes on Devnet."],
+    ["The newest program", `The withdrawal proof on this page is about an earlier PerpUp program on Devnet and covers one rule of it. The ten questions are about the source code of the newer programs, not their bytes on ${CLUSTER_NAME}.`],
     ["Prices and losses", "No proof here shows that a price is right or that you will not lose money."],
     ["What you still have to trust", "The checker itself, our small program that joins the parts, your browser, and Solana."],
   ],
@@ -187,7 +187,7 @@ export const TEN = {
   lost: { title: "The last check stopped.", text: "Carry on here.", button: "Continue" },
   phone: { title: "About a minute on a recent phone.", text: (size) => `This is the biggest proof here: ${size} and about 1 GB of memory. Keep this tab open.`, start: (size) => `Check it here · ${size}`, line: "About a minute", send: "Send it to my computer", copied: "Link copied.", slow: "About a minute on a recent phone. Keep this tab open." },
   unsupported: { title: "This browser can't run the checker.", text: "Everything here reads the same. To check for yourself, open the page in a current Chrome, Safari or Firefox." },
-  solana: { title: "Now on Solana Devnet.", text: CHAIN_STATUS.solana, link: "Try the Solana step on an earlier program" },
+  solana: { title: `Now on Solana ${CLUSTER_NAME}.`, text: CHAIN_STATUS.solana, link: "Try the Solana step on an earlier program" },
   guidedBack: "Back to the ten questions",
   ends: [
     ["What you checked", "Rules of the source code. Prices still move, and pools win and lose with their traders."],
@@ -212,7 +212,7 @@ export const TEN = {
 /** The list of the programs on Devnet and the comparison with our build (js/programs.js). */
 export const PROGRAMS = {
   title: "The eight programs",
-  text: "Compare reads each program from Solana's public Devnet node and checks its SHA-256 against our build from the published source.",
+  text: `Compare reads each program from Solana's public ${CLUSTER_NAME} node and checks its SHA-256 against our build from the published source.`,
   compare: "Compare with Solana", again: "Compare again",
   hash: (sha256) => `SHA-256 ${sha256}`,
   explorer: (name, address) => `${name}, ${address}, on Solana Explorer (opens in a new tab)`,
@@ -221,7 +221,7 @@ export const PROGRAMS = {
   result: (states, of) => {
     const wrong = states.filter((state) => state !== "same").length;
     if (wrong) return `${wrong} of ${of} ${wrong === 1 ? "doesn't" : "don't"} match what we say here. See below.`;
-    if (states.length < of) return `Solana's Devnet node didn't answer, so ${states.length ? `only ${states.length} of ${of} were` : "nothing was"} compared. Try again in a moment.`;
+    if (states.length < of) return `Solana's ${CLUSTER_NAME} node didn't answer, so ${states.length ? `only ${states.length} of ${of} were` : "nothing was"} compared. Try again in a moment.`;
     return `All ${of} are the same as our build, and none can be changed.`;
   },
 };
