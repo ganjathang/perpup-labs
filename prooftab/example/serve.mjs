@@ -1,5 +1,6 @@
 // node example/serve.mjs [port] [folder], then open the address it prints. Local only. The folder holds the page
-// (index.html, claim.js and the packed proofs); it is this one unless another is named. The kit is ../kit.
+// (index.html, claim.js and the packed proofs); it is this one unless another is named. The kit is ../kit. Keep only
+// files meant to be served in the folder: the server hands them to whoever asks for them.
 import { createServer } from "node:http";
 import { existsSync, realpathSync } from "node:fs";
 import { readFile, realpath } from "node:fs/promises";

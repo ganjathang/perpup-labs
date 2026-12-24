@@ -121,6 +121,8 @@ manifest.json: 5 parts, 0.1 MB to download
 
 ## 6. Open the page and see it pass
 
+The server hands out the files of the folder you name, so keep only files meant to be served in it.
+
 ```sh
 node example/serve.mjs 8849 demo/site
 ```
