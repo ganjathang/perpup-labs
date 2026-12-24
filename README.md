@@ -1,14 +1,16 @@
 # PerpUp Labs
 
+**[perpup.fun](https://perpup.fun) · [ProofTab](https://prooftab.perpup.fun/) · [PerpUp Protocol](https://github.com/ganjathang/perpup-protocol)**
+
 Can one liquidity provider cancel a withdrawal without changing another provider's order? Try the [two-wallet experiment](#quick-start) in LiteSVM, or read the [Lean proof](proofs/README.md) for the reservation model.
 
-For the current markets, go to [PerpUp Protocol](https://github.com/ganjathang/perpup-protocol). You can [try PerpUp on Solana Devnet](https://perpup.fun) with test USDC. The [protocol proofs](https://github.com/ganjathang/perpup-protocol/blob/main/docs/PROOFS.md) answer ten questions about your money, and [ProofTab](prooftab/README.md) checks them in your browser.
+For the current markets, go to [PerpUp Protocol](https://github.com/ganjathang/perpup-protocol). You can [try PerpUp on Solana Devnet](https://perpup.fun) with test USDC. The [protocol proofs](https://github.com/ganjathang/perpup-protocol/blob/main/docs/PROOFS.md) answer ten questions about your money, and [ProofTab](https://prooftab.perpup.fun/) checks them in your browser.
 
 ## Contents
 
 | Project | What to check |
 | --- | --- |
-| [ProofTab](prooftab/README.md) | Pick a question about your money and let your own browser check the proof. |
+| [ProofTab](prooftab/README.md) | Pick a question about your money and let your own browser check the proof. [Open the page](https://prooftab.perpup.fun/) or [use it for your own proofs](prooftab/WALKTHROUGH.md). |
 | [Devnet proof models](proofs/devnet/README.md) | Run Lean models and examples covering curve, vault and margin arithmetic. The checker verifies historical source excerpts by hash. |
 | [Wallet reservations](proofs/README.md) | See why a successful cancellation in the model preserves other wallets' orders. |
 | [Independent withdrawals](experiments/independent-withdrawals/main.rs) | Run two historical programs against synthetic accounts and compare the other wallet's order byte for byte. |

@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 The PerpUp Authors -->
 # ProofTab
 
-Don't take our word for it. ProofTab checks PerpUp's Lean proofs on your own device, in a browser tab. You need no wallet and no account, and you install nothing.
+Don't take our word for it. ProofTab checks the Lean proofs of [PerpUp](https://perpup.fun) on your own device, in a browser tab. You need no wallet and no account, and you install nothing.
 
 **[Open ProofTab](https://prooftab.perpup.fun/)**
 
