@@ -5,15 +5,28 @@
 import { readHead } from "./join.js";
 
 const STORE = "reports";
+/** How long the browser's storage may take to open. */
+const OPEN_LIMIT_MS = 3000;
 
 function request(r) {
   return new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
 }
 
+/** An open that waits behind another tab's connection gets no answer at all, so it has a limit. */
+function opened(opening) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      opening.onsuccess = () => opening.result.close();
+      reject(new Error("the browser's storage does not answer"));
+    }, OPEN_LIMIT_MS);
+    request(opening).finally(() => clearTimeout(timer)).then(resolve, reject);
+  });
+}
+
 export async function openMemory(name = "prooftab") {
   const opening = indexedDB.open(name, 1);
   opening.onupgradeneeded = () => opening.result.createObjectStore(STORE);
-  const db = await request(opening);
+  const db = await opened(opening);
   const store = (mode) => db.transaction(STORE, mode).objectStore(STORE);
   return {
     get: (key) => request(store("readonly").get(key)),
