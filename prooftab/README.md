@@ -71,6 +71,8 @@ node example/serve.mjs      # open the address it prints
 sh test.sh                  # all tests
 ```
 
+[WALKTHROUGH.md](WALKTHROUGH.md) goes the whole way with a theorem of your own: export, pieces, fingerprint, page, and one altered piece that is refused.
+
 The example page shows two results: the published proof of `Nat.add_comm` passes, and the one with an altered piece is refused by the checker.
 
 ## Use it on your own page

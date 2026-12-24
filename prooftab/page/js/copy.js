@@ -133,6 +133,7 @@ export const MATH = {
  *  list of downloads and sources. */
 export const FOOTER = {
   line: "Built by [PerpUp Labs]. Checked by [nanoda], an independent open-source Lean checker by [Chris Bailey].",
+  guide: "Want to check your own Lean proofs this way? [Read the guide].",
   more: "What ProofTab is built on",
   licenses: "Licenses",
   licensesFailed: "The license texts could not be loaded. Open this again to retry.",

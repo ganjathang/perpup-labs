@@ -23,6 +23,11 @@ test("every named project or person in the footer carries its link", () => {
   assert.doesNotMatch([FOOTER.line, ...FOOTER.about].join(" "), /\d\.\d|[0-9a-f]{7}|example/i);
 });
 
+test("the footer links the guide to using ProofTab", () => {
+  assert.deepEqual(FOOTER.guide.split(/[[\]]/).length, 3);
+  assert.deepEqual(segments(FOOTER.guide).filter(([, url]) => url), [["Read the guide", "https://github.com/ganjathang/perpup-labs/tree/main/prooftab"]]);
+});
+
 test("the paragraphs stand in the footer only", () => {
   assert.equal(MATH.credit, undefined);
   const users = readdirSync(new URL("../js/", import.meta.url)).filter((file) => /FOOTER\.about/.test(readFileSync(new URL(`../js/${file}`, import.meta.url), "utf8")));
@@ -31,5 +36,5 @@ test("the paragraphs stand in the footer only", () => {
 
 test("the addresses are those of the list of sources", () => {
   const listed = JSON.stringify(PINS.origin);
-  for (const [name, url] of Object.entries(CREDIT_LINKS)) if (name !== "PerpUp Labs") assert.ok(listed.includes(url), name);
+  for (const [name, url] of Object.entries(CREDIT_LINKS)) if (!url.startsWith(CREDIT_LINKS["PerpUp Labs"])) assert.ok(listed.includes(url), name);
 });

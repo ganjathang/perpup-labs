@@ -8,7 +8,7 @@
 </head>
 <body>
 <h1>ProofTab example</h1>
-<p>One small theorem, <code>Nat.add_comm</code>, checked by your browser. The second run gets one altered piece from the publisher.</p>
+<p>One small theorem, <code id="theorem"></code>, checked by your browser. The second run gets one altered piece from the publisher.</p>
 <h2>The published proof</h2>
 <p id="proof" role="status">Checking…</p>
 <h2>The same with one altered piece</h2>
@@ -16,6 +16,8 @@
 <script type="module">
 import { openProof } from "/kit/live.js";
 import { claim } from "./claim.js";
+
+document.getElementById("theorem").textContent = claim("proof").theorem;
 
 for (const folder of ["proof", "altered"]) {
   const line = document.getElementById(folder);

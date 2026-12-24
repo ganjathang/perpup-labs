@@ -17,6 +17,7 @@ export const CREDIT_LINKS = {
   "Anatoly Yakovenko": owner(leanSvm),
   "percolator-lean": repository(PINS.origin.proof.upstream[0].url),
   "PerpUp Labs": "https://github.com/ganjathang/perpup-labs",
+  "Read the guide": "https://github.com/ganjathang/perpup-labs/tree/main/prooftab",
 };
 
 /** `words [name] words` as `[[words], [name, address], [words]]`. A name without an address is a mistake. */
@@ -53,5 +54,5 @@ function licences() {
 
 /** One line that is always there, and the two paragraphs behind a button that starts closed. */
 export function drawFooter(root) {
-  root.replaceChildren(words("line", FOOTER.line), node("details", "", node("summary", "link", FOOTER.more), ...FOOTER.about.map((text) => words("", text))), licences());
+  root.replaceChildren(words("line", FOOTER.line), words("guide", FOOTER.guide), node("details", "", node("summary", "link", FOOTER.more), ...FOOTER.about.map((text) => words("", text))), licences());
 }
