@@ -91,7 +91,7 @@ result.outcome;     // "proved", "refused", "other" (a different statement), "un
 
 `kit/live.d.ts` describes this entry point and `kit/kit.d.ts` the events. `proof.download()` fetches everything ahead, so the check then runs without a connection.
 
-Two rules keep the answer yours:
+Three rules keep the answer yours:
 
 - **Give ProofTab its own origin**, for example its own subdomain. The browser remembers checked pieces, and any script on the same origin could write a false entry there.
 - **Pin the statement fingerprint in your page.** It covers the statement and everything behind its constants, with one limit: of a theorem or an `opaque` constant it takes in the statement only, not the body. Never take it, or the checker, from whoever publishes the proof. A publisher supplies pieces and a part list, nothing else. The same holds for the whole of `kit/`, with `known.json`: a piece that passes the checker on its own proves nothing, and the joiner with that list decides.
