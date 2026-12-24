@@ -64,6 +64,7 @@ export function scene(input) {
   if (step === "picture") {
     // An earlier verdict is told as one, never with the words of a check that has just run.
     if (saved) return { ...result(input), title: TEN.result.earlier(saved.when), text: earlier(question.result) };
+    if (input.pressed) return { moment: "picture", ...head, small: TEN.starting };
     if (question.heavy && phone && !tryHere && kept(proof.parts, known) < n) {
       return { moment: "heavy-phone", ...head, small: `${TEN.phone.title} ${TEN.phone.text(sizeText(missingBytes(proof.parts, known, checker.cost)))}`, button: button(TEN.phone.start(sizeText(missingBytes(proof.parts, known, checker.cost))), "anyway"), link: button(TEN.phone.send, "send") };
     }

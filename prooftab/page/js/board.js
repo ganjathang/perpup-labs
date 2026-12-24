@@ -45,3 +45,10 @@ export function nextUnchecked(id, canCheck, checked) {
   }
   return undefined;
 }
+
+/**
+ * Whether a press on the main button counts. A button that has only just changed is not the one that was meant,
+ * so presses wait out `gap`. A check is the exception: it is held back only when this button was itself just
+ * pressed, which is the second press of a double press.
+ */
+export const takesPress = ({ action, now, pressable, pressedAt, repeated, gap }) => now >= pressable || (action === "check" && !repeated && now - pressedAt >= gap);

@@ -2,7 +2,7 @@
 // the screen. It decides no outcome: js/model.js does, and js/ten-story.js says what is read.
 import { drawPrograms } from "./programs.js";
 import { BY_NAME, QUESTIONS, questionOf } from "./questions.js";
-import { nextUnchecked, recordValid, sizeText, statements, tile } from "./board.js";
+import { nextUnchecked, recordValid, sizeText, statements, takesPress, tile } from "./board.js";
 import { DOWNLOADS, PAGE, PIECE_INFO, TEN, megabytes, fileSize } from "./copy.js";
 import { icon, node } from "./dom.js";
 import { drawDownloads, forgetDrawn, mainRows, pieceRows, programRows } from "./downloads.js";
@@ -39,7 +39,7 @@ const phone = (matchMedia("(pointer: coarse)").matches && Math.min(screen.width,
 
 /* What the browser knows about each question: the proof, the pieces it keeps and the limits from the build. */
 const proofs = new Map(), details = new Map(), theorems = [];
-let source = { checker: () => 0 }, checkerSpent = false, pressable = 0;
+let source = { checker: () => 0 }, checkerSpent = false, pressable = 0, pressedAt = -Infinity;
 /** The question on screen. A new screen gets a new object, so whatever was asked for an earlier one is dropped. */
 let current;
 let tileCells = [];
@@ -616,11 +616,14 @@ async function forget() {
 async function runAgain() {
   const { id } = current;
   store.drop(id);
+  // This starts the check by itself: nothing is left to press while the kept pieces are removed.
+  current.pressed = true;
   unproved();
   const mine = current;
   const cleaned = await proofOf(id).forget().then(() => true, () => false);
   await refresh(id);
   if (current !== mine) return;
+  mine.pressed = false;
   if (cleaned) start();
   else unfinished();
 }
@@ -638,7 +641,13 @@ const ACTIONS = {
   details: () => openMath("run"),
   difference: () => openMath("statement"),
 };
-for (const el of [button, quiet]) el.addEventListener("click", () => { if (performance.now() >= pressable || el === quiet) ACTIONS[el.dataset.action]?.(); });
+quiet.addEventListener("click", () => ACTIONS[quiet.dataset.action]?.());
+button.addEventListener("click", (e) => {
+  const { action } = button.dataset, now = performance.now();
+  if (!takesPress({ action, now, pressable, pressedAt, repeated: e.detail > 1, gap: DOUBLE_PRESS_MS })) return;
+  pressedAt = now;
+  ACTIONS[action]?.();
+});
 q.querySelector(".back").addEventListener("click", () => toBoard({ push: true }));
 addEventListener("keydown", (e) => { if (e.key === "Escape" && current) toBoard({ push: true }); });
 addEventListener("popstate", () => {
