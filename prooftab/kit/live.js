@@ -19,10 +19,36 @@ function describe(claim, role, path, facts) {
   return { role, path, ...facts, origin: origin ?? null, links };
 }
 
+/** How long a file may send nothing, from the request to its last byte. */
+const QUIET_LIMIT_MS = 30_000;
+
+/** The answer and all its bytes. A file that stops arriving is given up, so that the page can offer to try again. */
+async function arrived(url, { signal, onWait }) {
+  const quiet = new AbortController();
+  const giveUp = () => quiet.abort(signal.reason);
+  signal?.addEventListener("abort", giveUp, { once: true });
+  if (signal?.aborted) giveUp();
+  let timer;
+  const expect = (pause = 0) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => quiet.abort(Object.assign(new Error(`${url} stopped arriving`), { stage: "download" })), pause + QUIET_LIMIT_MS);
+  };
+  try {
+    expect();
+    // A wait that a busy server asks for is not silence.
+    const response = await patientFetch(url, { signal: quiet.signal, onWait: (wait) => { expect(wait.ms); onWait?.(wait); } });
+    if (!response.ok) throw new Error(`${url} answered with status ${response.status}`);
+    expect();
+    const counted = response.body.pipeThrough(new TransformStream({ transform(chunk, out) { expect(); out.enqueue(chunk); } }));
+    return { response, bytes: await new Response(counted).arrayBuffer() };
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", giveUp);
+  }
+}
+
 async function fetched(url, waiting) {
-  const response = await patientFetch(url, waiting);
-  if (!response.ok) throw new Error(`${url} answered with status ${response.status}`);
-  const bytes = await response.arrayBuffer();
+  const { response, bytes } = await arrived(url, waiting);
   const answered = response.url || String(url);
   return { bytes, url: answered, sha256: await sha256(bytes), from: await sourceOf(answered) };
 }
