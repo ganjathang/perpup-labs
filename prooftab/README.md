@@ -113,6 +113,8 @@ Run these on your own build of the proof. Read the printed statement, then copy 
 
 To build the checker yourself: `checker/build.sh`, with the Rust target `wasm32-unknown-unknown`.
 
+`kit/checker.wasm` is the file the published page runs. A build of your own works the same way, but its bytes can differ, because the folder it is built in enters the file.
+
 ## What a pass means
 
 The named theorem, with exactly the pinned statement, was accepted by the checker in this browser, piece by piece, and the pieces fit together. It rests on Lean's three standard axioms at most: `propext`, `Quot.sound` and `Classical.choice`. [split/HOW-IT-HOLDS.md](split/HOW-IT-HOLDS.md) has the argument and what it rests on, including one step that is reasoned and not machine-checked.

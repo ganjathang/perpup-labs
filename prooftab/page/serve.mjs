@@ -18,7 +18,8 @@ export function serve({ port = 8848, fetchMissing = true } = {}) {
     const headers = { "content-type": TYPES[extname(file)], "cache-control": "no-store", "cross-origin-opener-policy": "same-origin", "cross-origin-embedder-policy": "require-corp" };
     if (!headers["content-type"]) return res.writeHead(404).end();
     try {
-      return res.writeHead(200, headers).end(await readFile(file));
+      const body = await readFile(file);
+      return res.writeHead(200, headers).end(body);
     } catch {
       if (!fetchMissing || !path.startsWith(`${sep}kit${sep}data${sep}`)) return res.writeHead(404).end();
     }
