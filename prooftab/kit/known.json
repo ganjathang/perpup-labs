@@ -1,0 +1,111 @@
+{
+ "lean": [
+  "4.36.0"
+ ],
+ "axioms": {
+  "propext": [
+   "0e0073896278087caa886d43d54cb55b773a8dadef65aad1da3e18abe9ce8107"
+  ],
+  "Quot.sound": [
+   "963c48f7a8e20db3a2f8feb67f5ad9215bc448bb50e94aed375d6b4fffce72d2"
+  ],
+  "Classical.choice": [
+   "d95c4ef4064a3171903f51f5a0957b3f77e30086abd89e74e33f63fb6a193f99"
+  ]
+ },
+ "builtIn": {
+  "Nat": [
+   "0c0cc3ac0bdb89ddc534df93b6a3224aac6597862875770b39546576461ed592"
+  ],
+  "Nat.zero": [
+   "0c0cc3ac0bdb89ddc534df93b6a3224aac6597862875770b39546576461ed592"
+  ],
+  "Nat.succ": [
+   "0c0cc3ac0bdb89ddc534df93b6a3224aac6597862875770b39546576461ed592"
+  ],
+  "Nat.add": [
+   "ac9a78843738a0390c77334a571b0e92d0f61562fc22691fc9c829b6bb725cfd"
+  ],
+  "Nat.sub": [
+   "30ed48b97c6de3f4e561bc99ac867ca9ee66ef4d7395f86e07a795de3d438ee9"
+  ],
+  "Nat.mul": [
+   "1c4a1fc47a089f7f70b1debf1216d061a027be7b133c7c298bd03abbf1a62b1f"
+  ],
+  "Nat.pow": [
+   "30e22689a0ab42a2e6ba6541ab5cd8033c3159ac845bda43b088171e2c520f40"
+  ],
+  "Nat.mod": [
+   "b3ce86242392665caa08f5b06f6ef211a90eb79f9e3135ba252ee6baaadcae47"
+  ],
+  "Nat.div": [
+   "a4f62a2d479a71cd756d93470a42bb782536d16f29eef4a01b1d08601d2049fc"
+  ],
+  "Nat.beq": [
+   "cd0f469342918599d5e2696ccd42d212f5c9458d114ad18ae6cfd39bfbfa001c"
+  ],
+  "Nat.ble": [
+   "c62fc8bb572d00c8e3674283216339f07ffbebfbd30b94c3dc1106510ed73af6"
+  ],
+  "Nat.gcd": [
+   "618a91394cdc22ab0daccf6ff660408d9408d5ca5d7b6586dbc856f01ab31107"
+  ],
+  "Nat.xor": [
+   "96fcb11ba7353a0d58c05e5011654599bd18b3849ac5d481a5315feee832babc"
+  ],
+  "Nat.land": [
+   "3a611db02a0c10a1d5ec684784056c1ce62ca5be0efc772ecf83679dd53a8f16"
+  ],
+  "Nat.lor": [
+   "3e0c29a91d6e52c47cbb7103506dfa5b5724dc9c116c2a6e156d4d9c9c3f79e6"
+  ],
+  "Nat.shiftLeft": [
+   "45661202a5b8d245e51232845d9c57b3a44ef9e0a3bb3a8e70b9a279fbefdf3c"
+  ],
+  "Nat.shiftRight": [
+   "657b46822b1662e35cfa7240d81aa657a07eb927c3a71287c4a964b625992da0"
+  ],
+  "Bool.true": [
+   "8e08af3060a33d16f66fcd31eb5ee9a88ff8d0bbf1ece720eb2424b376ef234a"
+  ],
+  "Bool.false": [
+   "8e08af3060a33d16f66fcd31eb5ee9a88ff8d0bbf1ece720eb2424b376ef234a"
+  ],
+  "Char": [
+   "9bf202c778b1cb0e64c92f50d30e6a6df20bc30b81ae846b7d9a8991409b1b91"
+  ],
+  "Char.ofNat": [
+   "08aaf88c23159fc8dafa7d3d086df764346980162224b211c2705d5f07f6613b"
+  ],
+  "List": [
+   "7c0d0e6ae799531f962b77894b612e5e33254c6f8a3deaa5d2ea89ceed40e9f1"
+  ],
+  "List.nil": [
+   "7c0d0e6ae799531f962b77894b612e5e33254c6f8a3deaa5d2ea89ceed40e9f1"
+  ],
+  "List.cons": [
+   "7c0d0e6ae799531f962b77894b612e5e33254c6f8a3deaa5d2ea89ceed40e9f1"
+  ],
+  "String": [
+   "7421884abd4bf293b7d36987b2debb1546be98bb183a5031eb591b068e28b59b"
+  ],
+  "String.ofList": [
+   "08d4fccd7c13d220599effd73be069064cb29e8b8230730c84438a902582a8f8"
+  ],
+  "eagerReduce": [
+   "68c92c89a1274c28c1a48099c4935b4e20880d05ac0c8e3eb283a61d419fcc71"
+  ],
+  "Quot": [
+   "bb374134a951abb3d94ea4cb90cfc459caaeaa58e1140bc54fd2bda13296751b"
+  ],
+  "Quot.mk": [
+   "7a054c0a3436baf60fdcca416fa5dd4d01e623d51ff9ff274396f051c0347193"
+  ],
+  "Quot.lift": [
+   "35f65ada3378532bd68b7f7a3298d648942f4c522df450afaf380cfd6e275fcb"
+  ],
+  "Quot.ind": [
+   "4878c76e7d25fde0615adcc25b3891f6f93dd1e830f0c03f0ad987e90439b9c9"
+  ]
+ }
+}

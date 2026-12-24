@@ -1,0 +1,15 @@
+{
+  "name": "prooftab-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Checks Lean 4 proofs in the visitor's browser with nanoda compiled to WebAssembly.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "types": "./live.d.ts",
+  "exports": {
+    ".": { "types": "./live.d.ts", "default": "./live.js" },
+    "./kit": { "types": "./kit.d.ts", "default": "./kit.js" },
+    "./checker.wasm": "./checker.wasm",
+    "./package.json": "./package.json"
+  }
+}

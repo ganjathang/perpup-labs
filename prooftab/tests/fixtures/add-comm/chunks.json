@@ -1,0 +1,60 @@
+{
+  "chunks": [
+    {
+      "bytes": 7392,
+      "check": "0-3",
+      "checks": 4,
+      "file": "chunk-000.ndjson",
+      "units": 4
+    },
+    {
+      "bytes": 14881,
+      "check": "3-8",
+      "checks": 6,
+      "file": "chunk-001.ndjson",
+      "units": 9
+    },
+    {
+      "bytes": 22641,
+      "check": "8-13",
+      "checks": 6,
+      "file": "chunk-002.ndjson",
+      "units": 14
+    },
+    {
+      "bytes": 8816,
+      "check": "0-3",
+      "checks": 4,
+      "file": "chunk-003.ndjson",
+      "units": 4
+    },
+    {
+      "bytes": 10075,
+      "check": "1-5",
+      "checks": 5,
+      "file": "chunk-004.ndjson",
+      "units": 6
+    },
+    {
+      "bytes": 49310,
+      "check": "25-32",
+      "checks": 8,
+      "file": "chunk-005.ndjson",
+      "units": 33
+    },
+    {
+      "bytes": 45852,
+      "check": "24-25",
+      "checks": 2,
+      "file": "chunk-006.ndjson",
+      "units": 26
+    },
+    {
+      "bytes": 49709,
+      "check": "28-29",
+      "checks": 2,
+      "file": "chunk-007.ndjson",
+      "units": 30
+    }
+  ]
+}

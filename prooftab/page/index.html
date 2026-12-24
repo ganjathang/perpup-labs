@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>ProofTab by PerpUp Labs</title>
+<meta name="description" content="Don't take our word for it. Ten questions about your money. Pick one, and your own device checks the proof. No wallet needed.">
+<link rel="preload" href="font/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ten.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<!--
+THESIS: One slab of the real pages of a proof, cut with tabs that fit into each other. It becomes one piece only when every page fits.
+OWN-WORLD: PerpUp pool look. Archivo condensed, petrol on a pale ground, hard-edged orange for the slab alone, petrol for the bytes on Solana.
+STORY: A visitor reads one rule, starts, watches the own device check each page, then sets the slab against its twin on Solana.
+FIRST VIEWPORT: The slab and one button. It keeps its place; the words change beneath it, or stack up beside it on a wide screen. See DESIGN-NOTES.md.
+-->
+<a class="skip" href="#main">Skip to the questions</a>
+<header class="top"><p><svg class="slab" viewBox="0 0 30 36" aria-hidden="true"><path class="body" d="M0 0h30v36H0z"/><path class="keys" d="M9 7h2v4H9zM19 7h2v4h-2zM9 25h2v4H9zM19 25h2v4h-2zM3 17h4v2H3zM13 17h4v2h-4zM23 17h4v2h-4z"/></svg><b>ProofTab</b> by PerpUp Labs</p><a class="link guided-back" data-guided href="./" hidden></a></header>
+<details class="demo" data-guided>
+  <summary><b class="demo-mode"></b> <span class="demo-note"></span> <span class="demo-now"></span> <b class="demo-made"></b></summary>
+  <form>
+    <label>Proof <select name="proof"></select></label>
+    <label>What happens <select name="scenario"></select></label>
+    <label>Timing <select name="timing"><option value="chromium">Chromium on our laptop</option><option value="firefox">Firefox on our laptop</option></select></label>
+    <label>Speed <select name="speed"><option value="1">as recorded</option><option value="0.2">5 times slower</option><option value="5">5 times faster</option><option value="20">20 times faster</option></select></label>
+  </form>
+</details>
+<main id="main" tabindex="-1">
+<div id="guided" hidden>
+  <section class="run" aria-labelledby="title">
+    <p class="kicker"></p>
+    <div class="stage" role="img"></div>
+    <div class="say">
+      <h1 id="title" tabindex="-1">ProofTab</h1>
+      <p class="lead"></p>
+      <p class="own" hidden></p>
+      <p class="small" hidden></p>
+      <p class="count" hidden></p>
+    </div>
+    <div class="act">
+      <button type="button" class="btn main" hidden></button>
+      <button type="button" class="link quiet" hidden></button>
+    </div>
+  </section>
+  <section class="end" aria-label="About this check" hidden></section>
+  <details class="fold math"><summary></summary><div class="in"></div></details>
+  <details class="fold asks"><summary></summary><ul></ul></details>
+</div>
+<div id="ten" hidden>
+  <section class="board-view" aria-labelledby="board-title">
+    <p class="kicker all-kicker" hidden></p>
+    <div class="intro">
+      <h1 id="board-title" tabindex="-1">Don't take our word for it.</h1>
+      <p class="lead"></p>
+      <p class="count"></p>
+      <div class="all-act" hidden><button type="button" class="btn main all-math"></button><button type="button" class="link forget"></button></div>
+    </div>
+    <div class="board"><div class="bed" aria-hidden="true"></div><ol></ol><div class="keys" aria-hidden="true"></div></div>
+  </section>
+  <section class="end ends" aria-label="About these checks"></section>
+  <section class="q" aria-labelledby="title" hidden>
+    <div class="q-screen">
+      <div class="q-first">
+        <p class="q-back"><button type="button" class="link back"></button></p>
+        <p class="kicker"></p>
+        <div class="say">
+          <h1 id="title" tabindex="-1"></h1>
+          <p class="lead"></p>
+          <p class="own" hidden></p>
+          <p class="hall" hidden></p>
+          <p class="count" hidden></p>
+          <p class="small" hidden></p>
+        </div>
+        <div class="act">
+          <button type="button" class="btn main" hidden></button>
+          <p class="second" hidden></p>
+          <button type="button" class="link quiet" hidden></button>
+        </div>
+        <div class="slab-place">
+          <div class="stage" role="group"></div>
+          <div class="tip" id="piece-info" role="status" hidden></div>
+        </div>
+      </div>
+      <div class="limit" hidden><h2></h2><p></p></div>
+    </div>
+    <div class="q-more">
+      <details class="loads" hidden><summary></summary><ul></ul></details>
+      <details class="fetched" hidden><summary></summary><div class="rows"></div></details>
+      <div class="solana" hidden>
+        <h2></h2><p></p>
+        <details class="programs"></details>
+        <a class="link" href="?proof=rule"></a>
+      </div>
+      <details class="fold math" hidden><summary></summary><div class="in"></div></details>
+    </div>
+  </section>
+</div>
+</main>
+<footer class="built"></footer>
+<p class="sr" role="status" aria-live="polite" aria-atomic="true"></p>
+<p class="sr alarm" role="alert"></p>
+</body>
+</html>

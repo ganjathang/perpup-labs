@@ -1,0 +1,188 @@
+diff --git a/src/env.rs b/src/env.rs
+index e0205a6..bfa1704 100644
+--- a/src/env.rs
++++ b/src/env.rs
+@@ -66,23 +66,23 @@ pub enum Declar<'a> {
+ /// information to begin the process of checking an inductive declaration.
+ #[derive(Debug, Clone, PartialEq, Eq)]
+ pub struct InductiveData<'a> {
+-    pub(crate) info: DeclarInfo<'a>,
++    pub info: DeclarInfo<'a>,
+     /// `true` when recursive (that is, the inductive type appears as an argument in a constructor).
+-    pub(crate) is_recursive: bool,
++    pub is_recursive: bool,
+     /// `true` when this typs is a nested inductive
+     #[allow(dead_code)]
+-    pub(crate) is_nested: bool,
++    pub is_nested: bool,
+     /// All inductive types in a mutual block must have the same parameters, though this
+     /// does not exactly hold for nested inductives.
+-    pub(crate) num_params: u16,
+-    pub(crate) num_indices: u16,
++    pub num_params: u16,
++    pub num_indices: u16,
+     /// The names of this type, and any other inductive types in a `mutual..end`
+     /// block. No nested inductive info is conveyed here.
+-    pub(crate) all_ind_names: Arc<[NamePtr<'a>]>,
++    pub all_ind_names: Arc<[NamePtr<'a>]>,
+     /// The constructor names for THIS type only. No constructors
+     /// from other elements in a mutual block, nothing from any nested
+     /// construction.
+-    pub(crate) all_ctor_names: Arc<[NamePtr<'a>]>,
++    pub all_ctor_names: Arc<[NamePtr<'a>]>,
+ }
+ 
+ impl<'a> InductiveData<'a> {
+diff --git a/src/lib.rs b/src/lib.rs
+index b981f15..cb67852 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -5,6 +5,22 @@
+ #![allow(clippy::too_many_arguments)]
+ #![deny(clippy::cast_possible_truncation)]
+ 
++// ProofTab additions, see wasm_support.rs. Both macros do nothing new outside WebAssembly.
++#[cfg(target_arch = "wasm32")]
++pub mod wasm_support;
++#[cfg(target_arch = "wasm32")]
++macro_rules! eprintln {
++    ($($t:tt)*) => { *crate::wasm_support::LAST.lock().unwrap() = format!($($t)*) };
++}
++macro_rules! nested_call {
++    ($again:expr) => {
++        #[cfg(target_arch = "wasm32")]
++        let Some(_level) = crate::wasm_support::Level::enter() else {
++            return crate::wasm_support::on_new_stack(|| $again);
++        };
++    };
++}
++
+ pub mod debug_printer;
+ pub mod env;
+ pub mod expr;
+diff --git a/src/tc.rs b/src/tc.rs
+index bafc3f0..bacd263 100644
+--- a/src/tc.rs
++++ b/src/tc.rs
+@@ -56,7 +56,7 @@ pub(crate) enum InferFlag {
+ }
+ 
+ pub struct TypeChecker<'x, 't, 'p> {
+-    pub(crate) ctx: &'x mut TcCtx<'t, 'p>,
++    pub ctx: &'x mut TcCtx<'t, 'p>,
+     /// An immutable reference to an environment, which contains declarations and notation.
+     /// To accommodate the temporary declarations created while checking nested inductives,
+     /// the environment may have a temporary extension which also holds declarations, and
+@@ -541,6 +541,7 @@ impl<'x, 't: 'x, 'p: 't> TypeChecker<'x, 't, 'p> {
+     }
+ 
+     pub(crate) fn infer(&mut self, e: ExprPtr<'t>, flag: InferFlag) -> ExprPtr<'t> {
++        nested_call!(self.infer(e, flag));
+         if let Some(cached) = self.tc_cache.infer_cache_check.get(&e).copied() {
+             return cached
+         }
+@@ -792,6 +793,7 @@ impl<'x, 't: 'x, 'p: 't> TypeChecker<'x, 't, 'p> {
+     }
+ 
+     pub fn whnf(&mut self, e: ExprPtr<'t>) -> ExprPtr<'t> {
++        nested_call!(self.whnf(e));
+         if matches!(self.ctx.read_expr(e), NatLit { .. } | StringLit { .. }) {
+             return e
+         }
+@@ -1006,6 +1008,7 @@ impl<'x, 't: 'x, 'p: 't> TypeChecker<'x, 't, 'p> {
+     pub fn assert_def_eq(&mut self, u: ExprPtr<'t>, v: ExprPtr<'t>) { assert!(self.def_eq(u, v)) }
+ 
+     pub fn def_eq(&mut self, x: ExprPtr<'t>, y: ExprPtr<'t>) -> bool {
++        nested_call!(self.def_eq(x, y));
+         if let Some(easy) = self.def_eq_quick_check(x, y) {
+             return easy
+         }
+diff --git a/src/util.rs b/src/util.rs
+index cdb8cc7..1fbdd18 100644
+--- a/src/util.rs
++++ b/src/util.rs
+@@ -64,7 +64,7 @@ impl<A> Ptr<A> {
+         Self { raw: tag | idx_u32, ph: PhantomData }
+     }
+ 
+-    pub(crate) fn idx(&self) -> usize { (self.raw & IDX_MASK) as usize }
++    pub fn idx(&self) -> usize { (self.raw & IDX_MASK) as usize }
+ 
+     pub(crate) fn dag_marker(&self) -> DagMarker {
+         if self.raw & TC_BIT == 0 { DagMarker::ExportFile } else { DagMarker::TcCtx }
+diff --git a/src/wasm_support.rs b/src/wasm_support.rs
+new file mode 100644
+index 0000000..c694722
+--- /dev/null
++++ b/src/wasm_support.rs
+@@ -0,0 +1,70 @@
++//! ProofTab addition, WebAssembly only. No checking logic.
++//!
++//! nanoda expects a call stack of 32 MiB. A web page gets about 1 MiB and cannot ask for more. After
++//! `CALLS_PER_STACK` nested calls the next one is handed to the host, which runs the same function
++//! with the same arguments on a fresh stack and returns its result.
++
++use std::ffi::c_void;
++use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
++use std::sync::Mutex;
++
++/// Text of the last refusal. WebAssembly has no standard error output.
++pub static LAST: Mutex<String> = Mutex::new(String::new());
++
++const CALLS_PER_STACK: u32 = 25;
++static NESTED: AtomicU32 = AtomicU32::new(0);
++
++#[link(wasm_import_module = "host")]
++extern "C" {
++    /// Has to call `run_task(task)` and return after it has finished.
++    fn new_stack(task: *mut c_void);
++}
++
++struct Task {
++    run: unsafe fn(*mut ()),
++    data: *mut (),
++    done: bool,
++}
++
++/// # Safety
++/// `task` must be the pointer given to `new_stack`, during that call and only once.
++#[no_mangle]
++pub unsafe extern "C" fn run_task(task: *mut c_void) {
++    let task = task.cast::<Task>();
++    ((*task).run)((*task).data);
++    (*task).done = true;
++}
++
++pub struct Level;
++
++impl Level {
++    /// `None` when the current stack has taken its share of calls.
++    pub fn enter() -> Option<Level> {
++        let nested = NESTED.load(Relaxed);
++        if nested >= CALLS_PER_STACK {
++            return None;
++        }
++        NESTED.store(nested + 1, Relaxed);
++        Some(Level)
++    }
++}
++
++impl Drop for Level {
++    fn drop(&mut self) { NESTED.store(NESTED.load(Relaxed) - 1, Relaxed) }
++}
++
++pub fn on_new_stack<R, F: FnOnce() -> R>(f: F) -> R {
++    struct Slot<F, R>(Option<F>, Option<R>);
++    unsafe fn run<R, F: FnOnce() -> R>(slot: *mut ()) {
++        let slot = &mut *slot.cast::<Slot<F, R>>();
++        slot.1 = Some((slot.0.take().expect("runs once"))());
++    }
++    let mut slot = Slot(Some(f), None);
++    let mut task = Task { run: run::<R, F>, data: (&mut slot as *mut Slot<F, R>).cast(), done: false };
++    let outer = NESTED.swap(0, Relaxed);
++    // SAFETY: `slot` and `task` outlive the call, and the host returns only after it has finished.
++    unsafe { new_stack((&mut task as *mut Task).cast()) };
++    assert!(task.done, "the host did not finish a call on a new stack");
++    NESTED.store(outer, Relaxed);
++    slot.1.expect("a finished task has a result")
++}

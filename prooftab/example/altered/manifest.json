@@ -1,0 +1,70 @@
+{
+ "format": "prooftab/1",
+ "theorem": "Nat.add_comm",
+ "parts": [
+  {
+   "file": "parts/7d911ab2686dc458b1a951cf73bc9dd8.part.gz",
+   "sha256": "7d911ab2686dc458b1a951cf73bc9dd84d5f00afd02dc3de95025a48b800362d",
+   "bytes": 1440,
+   "unpacked": 7392,
+   "checks": 4,
+   "check": "0-3"
+  },
+  {
+   "file": "parts/55a3bed006621870f90c58e19ee6d61b.part.gz",
+   "sha256": "55a3bed006621870f90c58e19ee6d61b78c066043db32e68bf19936defc3b5f8",
+   "bytes": 2563,
+   "unpacked": 14881,
+   "checks": 6,
+   "check": "3-8"
+  },
+  {
+   "file": "parts/9fdad5e2864b80f5a3fd2f8c15683295.part.gz",
+   "sha256": "9fdad5e2864b80f5a3fd2f8c156832955d737a3bc93b6875fd87379c8a02f136",
+   "bytes": 3758,
+   "unpacked": 22641,
+   "checks": 6,
+   "check": "8-13"
+  },
+  {
+   "file": "parts/f25c836a3c0c05c397bd1ceefebb084a.part.gz",
+   "sha256": "f25c836a3c0c05c397bd1ceefebb084ae59419d796822fc2becaa86c247c5b7c",
+   "bytes": 1772,
+   "unpacked": 8816,
+   "checks": 4,
+   "check": "0-3"
+  },
+  {
+   "file": "parts/b767960773750491e02c2fe90c8bb920.part.gz",
+   "sha256": "b767960773750491e02c2fe90c8bb92012c39b3d5358a8ebb8f28f2da75ed019",
+   "bytes": 1871,
+   "unpacked": 10075,
+   "checks": 5,
+   "check": "1-5"
+  },
+  {
+   "file": "parts/249d5841588961792f576b02d070df24.part.gz",
+   "sha256": "249d5841588961792f576b02d070df2490a511e75fdc6ecf810847ca31984060",
+   "bytes": 7662,
+   "unpacked": 49310,
+   "checks": 8,
+   "check": "25-32"
+  },
+  {
+   "file": "parts/bff0b3966bce8f96eba05dd30642cf3a.part.gz",
+   "sha256": "bff0b3966bce8f96eba05dd30642cf3a0b5f9416a44fc2eb793edb0bcc8e102f",
+   "bytes": 7170,
+   "unpacked": 45852,
+   "checks": 2,
+   "check": "24-25"
+  },
+  {
+   "file": "parts/d59d1b0684dd6c7c227d24fc5edcefb0.part.gz",
+   "sha256": "d59d1b0684dd6c7c227d24fc5edcefb03c95baba7ec6c098799ce6a0169be943",
+   "bytes": 7761,
+   "unpacked": 49709,
+   "checks": 2,
+   "check": "28-29"
+  }
+ ]
+}

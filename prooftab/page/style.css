@@ -1,0 +1,264 @@
+@font-face { font-family: "Archivo"; src: url("font/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+:root {
+  color-scheme: light;
+  --ground: #dbe5e7; --plate: #edf3f4; --ink: #06262e; --muted: #38555d; --line: #9db2b8; --edge: #5f7d85; --paper: #fff;
+  --pool: #ff5a00; --pale: #f8c3a2; --page: #f3f7f8; --rim: #6b8890; --on-pool: #06262e; --loss: #a3211a; --on-loss: #fff; --strip: #06262e; --hover: #123f4a;
+  --seam: color-mix(in srgb, var(--pool) 68%, var(--on-pool));
+  --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-in-out: cubic-bezier(.77, 0, .175, 1); --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ground: #05222a; --plate: #0b303a; --ink: #e8f1f2; --muted: #9fbac0; --line: #35606b; --edge: #6d939c; --paper: #103b46;
+    /* The slab is an object: its pages stay pale paper with dark figures in the dark, too. */
+    --pool: #ff6100; --pale: #f8c3a2; --page: #dbe5e7; --rim: #dbe5e7; --on-pool: #041a20; --loss: #ffa299; --on-loss: #2b0805; --strip: #6fa9b6; --hover: #fff;
+  }
+}
+* { box-sizing: border-box; }
+html { background: var(--ground); -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); font: 400 1rem/1.45 "Archivo", "Helvetica Neue", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+h1, h2, h3, p, ul, ol, dl, dd, pre { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-stretch: 78%; font-weight: 750; line-height: 1.02; letter-spacing: -.014em; word-spacing: .06em; text-wrap: balance; }
+p, dd { text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 3px; }
+b { font-weight: 680; }
+code { font: 500 .84rem/1.4 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+:is(a, button, summary, select, [tabindex="0"], [tabindex="-1"]):focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+main:focus, h1:focus:not(:focus-visible) { outline: 0; }
+[hidden] { display: none !important; }
+.i { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skip { position: absolute; left: 16px; top: -60px; z-index: 9; padding: 10px 14px; background: var(--paper); }
+.skip:focus { top: 8px; }
+
+
+body { overflow-x: clip; }
+.top, main, .demo { width: min(1240px, 100% - 48px); margin-inline: auto; }
+.top { display: flex; align-items: center; height: 56px; }
+.top p { display: flex; align-items: center; gap: .3em; font-size: 1.1rem; }
+.slab { flex: none; width: 15px; height: 18px; margin-right: .3em; }
+.slab .body { fill: var(--pool); }
+.slab .keys { fill: var(--on-pool); }
+
+body:has(> .demo:not([hidden])) { --bar: 44px; }
+.demo { width: 100%; background: var(--ink); color: var(--ground); font-size: .9rem; }
+.demo summary { min-height: 44px; padding: 11px 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+.demo[open] summary { white-space: normal; }
+.demo summary:focus-visible { outline-color: var(--ground); outline-offset: -5px; }
+.demo-now { text-decoration: underline; text-underline-offset: 3px; }
+.demo form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; padding: 4px 16px 18px; }
+.demo label { display: grid; gap: 4px; font-weight: 620; }
+.demo select { min-width: 0; width: 100%; min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--radius); background: var(--paper); color: var(--ink); font: inherit; }
+
+/* One screen. The slab keeps its place and takes every spare pixel of height; the words change beneath it. */
+.run { --top: 56px; --words: 424px; --block: clamp(180px, 100svh - var(--words) - var(--bar, 0px), 560px); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto var(--block) 1fr auto; row-gap: 14px; width: min(480px, 100%); min-height: calc(100svh - var(--top) - var(--bar, 0px)); margin: 0 auto; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+.kicker { align-self: end; color: var(--muted); font-size: .82rem; font-weight: 620; line-height: 1.3; }
+.say { align-self: start; }
+h1 { font-size: clamp(2rem, 9.6vw, 2.6rem); font-stretch: 70%; font-weight: 780; letter-spacing: -.02em; line-height: .96; }
+.lead { margin-top: 10px; max-width: 32em; font-size: 1.0625rem; line-height: 1.36; }
+.own { margin-top: 12px; font-size: 1.35rem; font-stretch: 80%; font-weight: 720; line-height: 1.12; text-wrap: balance; }
+.small { margin-top: 8px; color: var(--muted); font-size: .9rem; line-height: 1.35; }
+.count { margin-top: 10px; font-size: 2rem; font-stretch: 72%; font-weight: 760; line-height: 1; }
+.act { display: grid; justify-items: center; align-content: start; min-height: 104px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; padding: 0 22px; border: 1.5px solid var(--ink); border-radius: var(--radius); background: transparent; color: var(--ink); font: 700 1.25rem/1.1 "Archivo", sans-serif; font-stretch: 88%; cursor: pointer; transition: transform .16s var(--ease-out); }
+.btn.main { background: var(--ink); color: var(--ground); }
+.btn:active { transform: scale(.975); }
+.link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 620; text-align: left; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; cursor: pointer; }
+
+.recording { width: fit-content; margin: 0; padding: 3px 9px; border: 2px solid var(--ground); background: var(--ink); color: var(--ground); font-weight: 720; font-size: .85rem; line-height: 1.3; }
+
+/* The slab. `--tab` is how far a tab reaches into the next page, `--a` half its length along the seam; js/layout.js
+   places the pages in whole pixels and scales both down when there are many. */
+.stage { --gap: 10px; --tab: 8px; --a: 13px; --pad: 10px; position: relative; grid-row: 2; isolation: isolate; color: var(--on-pool); }
+.stage > .recording { position: absolute; right: 4px; top: 4px; z-index: 6; padding: 1px 7px; border-width: 1px; font-size: .72rem; }
+.block, .twin, .pages, .seamless, .keys, .gate { position: absolute; inset: 0; }
+.block { z-index: 1; transition: transform .6s var(--ease-in-out); }
+/* What shows through the seams of the closed slab. */
+.bed { position: absolute; inset: .5px; background: var(--seam); transition: opacity .2s ease .5s; }
+.cell { position: absolute; transition: transform .56s var(--ease-in-out); }
+.page { position: absolute; inset: 0; }
+.face, .sheet { position: absolute; inset: 0 calc(var(--right) * -1) calc(var(--down) * -1) 0; }
+.face { background: var(--pool); }
+.sheet > i { position: absolute; inset: 0; }
+.sheet .got { background: var(--pale); opacity: 0; transition: opacity .2s ease; }
+.sheet .done { background: var(--pool); transform: scaleY(0); transform-origin: bottom; transition: transform .14s linear; }
+.sheet .rest { background: var(--pool); transition: opacity .3s ease; }
+/* A page says what it holds: its number, its name where the page knows it, and how far its check is. */
+.words { position: absolute; inset: 0; padding: var(--pad); display: flex; flex-direction: column; align-items: flex-start; font-stretch: 84%; line-height: 1.08; opacity: 0; transition: opacity .2s ease; }
+.words em { font-style: normal; font-size: 1.05rem; font-stretch: 72%; font-weight: 780; line-height: 1; }
+.words .name { margin-top: 5px; font-size: .86rem; font-weight: 700; text-wrap: balance; }
+.words .status { margin-top: auto; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.cell .bad { position: absolute; inset: 0; margin: auto; width: 42%; height: 42%; max-width: 96px; stroke-width: 2.6; opacity: 0; transition: opacity .2s ease; }
+.stage[data-room="numbers"] .words { padding: 4px 5px; }
+.stage[data-room="numbers"] .words em { font-size: .78rem; }
+.stage[data-room="numbers"] :is(.name, .status), .stage[data-room="none"] .words { display: none; }
+.stage[data-open] .bed { opacity: 0; transition-delay: 0s; }
+.stage[data-open] .cell { transform: translate(calc(var(--dx) * var(--gap)), calc(var(--dy) * var(--gap))); }
+.stage[data-open] .face { background: var(--rim); }
+.stage[data-open] .sheet { background: var(--page); }
+.stage[data-open] .sheet .rest { opacity: 0; }
+.stage[data-open] .words { opacity: 1; }
+.cell:is([data-state="loaded"], [data-state="counting"], [data-state="checked"], [data-state="remembered"]) .got { opacity: 1; }
+/* A checked page is solid to its edge and sets with one short, firm movement. */
+.stage[data-open] .cell:is([data-state="checked"], [data-state="remembered"]) .face { background: var(--pool); }
+.stage[data-open] .cell:is([data-state="checked"], [data-state="remembered"]) .page { animation: settle .28s var(--ease-out); }
+.cell:is([data-state="checked"], [data-state="remembered"]) .done { transform: none; }
+.cell:is([data-state="checked"], [data-state="remembered"]) .status { font-weight: 720; }
+@keyframes settle { from { transform: scale(1.02); } to { transform: none; } }
+.stage[data-open] .cell[data-fail] .sheet > i { opacity: 0; }
+.stage[data-open] .cell[data-fail="refused"] :is(.face, .sheet) { background: var(--loss); }
+.stage[data-open] .cell[data-fail="refused"] .page { color: var(--on-loss); }
+.stage[data-open] .cell[data-fail="unavailable"] .face { background: var(--ink); }
+.stage[data-open] .cell[data-fail="unavailable"] .sheet { background: var(--ground); }
+.stage[data-open] .cell[data-fail="unavailable"] .page { color: var(--ink); }
+.cell[data-fail] .bad { opacity: 1; }
+.stage[data-open] .cell[data-fail] { z-index: 1; --out: calc(var(--gap) * 1.5); transform: translate(calc(var(--dx) * var(--out)), calc(var(--dy) * var(--out))) rotate(-2deg); }
+.stage[data-open][data-unfit] .cell { --out: calc(var(--gap) * 1.5); transform: translate(calc(var(--dx) * var(--out)), calc(var(--dy) * var(--out))); }
+.stage[data-open][data-closed] .cell { transform: none; }
+.stage[data-open][data-closed] .bed { opacity: 1; transition-delay: .5s; }
+
+/* Only a proved run: the seams weld down to a trace, the tabs that lock the pages turn dark, the slab sets once. */
+.seamless { z-index: 2; background: var(--pool); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+.keys, .hallmark { z-index: 2; pointer-events: none; }
+.key { position: absolute; background: var(--on-pool); opacity: 0; }
+.key.across { transform: scaleX(.3); transform-origin: left; }
+.key.down { transform: scaleY(.3); transform-origin: top; }
+.hallmark { position: absolute; left: calc(var(--pad) + 4px); bottom: calc(var(--pad) + 3px); font-size: .85rem; font-weight: 680; line-height: 1; opacity: 0; transition: opacity .2s ease; }
+.stage[data-proved] .seamless { opacity: .62; transition: opacity .3s ease .5s; }
+.stage[data-proved] .words { opacity: 0; transition: opacity .2s ease .45s; }
+.stage[data-proved] .key { opacity: 1; transform: none; transition: opacity .18s ease calc(.72s + var(--i) * 40ms), transform .36s var(--ease-out) calc(.72s + var(--i) * 40ms); }
+.stage[data-proved] .hallmark { opacity: 1; transition: opacity .3s ease 1.2s; }
+.stage[data-proved] .block { animation: set .48s var(--ease-out) .5s; }
+@keyframes set { 0% { transform: none; } 30% { transform: scale(.988); } 100% { transform: none; } }
+/* Good math, wrong rule: a whole slab that does not sit in the frame it should fill. */
+.stage[data-other]::before { content: ""; position: absolute; inset: 0; border: 2px dashed var(--edge); }
+.stage[data-other] .block { transform: rotate(-4deg) scale(.82); transition: transform .5s var(--ease-out) .55s; }
+
+/* The rule, as one withdrawal: what you take out above, what arrives below. */
+.gate { z-index: 3; container-type: size; display: grid; grid-template-rows: 44fr 56fr; overflow: hidden; background: var(--pool); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+.gate .takes, .gate .gets { display: flex; flex-direction: column; justify-content: flex-end; padding: 0 calc(var(--pad) + 10px) calc(var(--pad) + 8px); }
+.gate .arrive { display: grid; background: var(--on-pool); color: var(--pool); transform: translateY(100%); }
+.gate p { font-size: min(1.05rem, 9cqh); font-weight: 680; line-height: 1.1; }
+.gate .amount { display: flex; align-items: baseline; gap: .14em; margin-top: 2px; font-stretch: 68%; font-weight: 800; line-height: .86; letter-spacing: -.03em; font-size: min(clamp(4.4rem, 26vw, 6.6rem), 24cqh); }
+.gate .amount span { font-size: .36em; font-stretch: 80%; font-weight: 740; letter-spacing: -.01em; }
+.gate .gets > * { opacity: 0; }
+.gate .flow { position: absolute; right: calc(var(--pad) + 6px); top: calc(44% - min(62px, 30cqh)); width: min(48px, 22cqh); height: min(48px, 22cqh); stroke-width: 2.2; stroke-linecap: square; stroke-linejoin: miter; color: var(--on-pool); opacity: 0; transform: translateY(-10px); }
+.stage[data-view="rule"] .gate { opacity: 1; }
+.stage[data-view="rule"] .flow { opacity: 1; transform: none; transition: opacity .2s ease .45s, transform .4s var(--ease-out) .45s; }
+.stage[data-view="rule"] .arrive { transform: none; transition: transform .5s var(--ease-out) .7s; }
+.stage[data-view="rule"] .gets > * { opacity: 1; transition: opacity .25s ease 1s; }
+
+/* Solana: the slab steps aside and its twin from the chain steps out behind it, one slice per slice compared.
+   Only the same file brings the two back into register, as one. */
+.twin { z-index: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .6s var(--ease-in-out); }
+.twin::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1.5px var(--edge); transition: opacity .2s ease; }
+.twin i { position: relative; background: var(--plate); opacity: 0; transition: opacity .2s ease calc(var(--i) * 8ms); }
+.twin i::before { content: ""; position: absolute; inset: 0; background: var(--strip); opacity: 0; transition: opacity .18s ease calc(var(--i) * 14ms); }
+.twin i[data-same="true"]::before { opacity: 1; }
+.twin i[data-same="false"]::before { background: var(--loss); opacity: 1; }
+.stage[data-read] .twin i { opacity: 1; }
+.stage[data-read] .twin::after { opacity: 0; }
+.stage[data-view="solana"] .block { transform: translate(-13%, -13%) scale(.74); }
+.stage[data-view="solana"] .twin { opacity: 1; transform: translate(13%, 13%) scale(.74); }
+.stage[data-view="solana"] .hallmark { opacity: 0; transition: opacity .15s ease; }
+.stage[data-view="solana"][data-match] .block { transform: none; }
+.stage[data-view="solana"][data-match] .twin { opacity: 0; transform: none; transition: opacity .15s ease .6s, transform .6s var(--ease-in-out); }
+.caption { position: absolute; z-index: 4; color: var(--ink); font-size: .9rem; font-weight: 680; line-height: 1; opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+.caption.ours { left: 0; top: calc(74% + 10px); }
+.caption.theirs { right: 0; bottom: calc(74% + 10px); }
+.stage[data-view="solana"] .caption { opacity: 1; transition-delay: .35s; }
+.stage[data-view="solana"][data-match] .caption { opacity: 0; transition-delay: 0s; }
+/* Nobody holds a key: a frame closes around the slab. Drawn only from what the chain read found. */
+.hold { position: absolute; inset: -9px; z-index: 0; border: 2px solid var(--ink); opacity: 0; transform: scale(1.025); pointer-events: none; transition: opacity .15s ease; }
+.stage[data-view="solana"][data-locked] .hold { opacity: 1; transform: none; transition: opacity .25s ease .6s, transform .4s var(--ease-out) .6s; }
+
+/* Below the run: what it was worth, and where this goes. */
+.end { display: grid; gap: 28px 64px; margin-top: 40px; padding-top: 40px; border-top: 1.5px solid var(--line); }
+.end h2 { font-size: 1.35rem; }
+.end p { margin-top: 8px; max-width: 34em; font-size: 1.0625rem; }
+.end .ahead { grid-column: 1 / -1; padding-block: 64px 72px; }
+.ahead h2 { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; color: var(--muted); font-size: 1.1rem; font-stretch: 88%; font-weight: 680; letter-spacing: 0; }
+.ahead h2::before { content: ""; flex: none; width: 15px; height: 18px; background: var(--pool); }
+.end .ahead .big { margin: 0; max-width: 15em; font-size: clamp(2.35rem, 7.4vw, 6rem); font-stretch: 68%; font-weight: 780; letter-spacing: -.026em; line-height: .95; text-wrap: balance; }
+.end .ahead .big + .big { margin-top: .16em; color: var(--muted); }
+.end .ahead .then { margin-top: 32px; max-width: 26em; font-size: clamp(1.15rem, 1.7vw, 1.5rem); line-height: 1.35; }
+
+.fold { border-top: 1.5px solid var(--line); }
+.fold:last-of-type { border-bottom: 1.5px solid var(--line); }
+.fold summary { display: flex; align-items: center; justify-content: space-between; min-height: 64px; font-weight: 680; font-size: 1.15rem; cursor: pointer; list-style: none; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 6px; border: solid currentColor; border-width: 0 2.2px 2.2px 0; transform: rotate(45deg); transition: transform .18s var(--ease-out); }
+.fold[open] summary::after { transform: rotate(-135deg); }
+main { padding-bottom: 64px; }
+.asks ul li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px; padding: 14px 0; border-top: 1.5px solid var(--line); }
+.asks .state { align-self: start; font-size: .88rem; font-weight: 680; }
+.asks li[data-state="progress"] .state { color: var(--muted); }
+.asks li p { grid-column: 1 / -1; color: var(--muted); font-size: .94rem; }
+
+.in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 4px 0 32px; }
+.in section { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; min-width: 0; }
+.in h3 { font-size: 1.4rem; }
+.in ul { display: grid; gap: 6px; padding-left: 18px; list-style: square; }
+.pre { max-height: 300px; overflow: auto; padding: 12px; background: var(--plate); }
+.pre code { font-size: .78rem; overflow-wrap: normal; }
+.facts, .gaps { display: grid; gap: 10px; }
+.facts dt { color: var(--muted); font-size: .92rem; }
+.facts dd { font-weight: 560; overflow-wrap: anywhere; }
+.gaps dt { font-weight: 680; }
+.gaps dd { max-width: 62ch; }
+.table { max-height: 420px; overflow: auto; }
+.table table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.table caption { padding-bottom: 6px; text-align: left; color: var(--muted); }
+.table :is(th, td) { padding: 6px 14px 6px 0; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; font-weight: 500; }
+.table thead th { position: sticky; top: 0; background: var(--ground); font-weight: 640; }
+.tool p { max-width: 70ch; color: var(--muted); font-size: .95rem; }
+.in > section > a.link { justify-self: start; }
+/* The footer starts below the first view, so nothing above it moves it into sight while a check runs. */
+main { min-height: 100svh; }
+.built { width: min(1240px, 100% - 48px); margin-inline: auto; padding: 16px 0 48px; border-top: 1.5px solid var(--line); color: var(--muted); font-size: .9rem; }
+.built p { max-width: 70ch; }
+.built summary { cursor: pointer; list-style: none; }
+.built summary::-webkit-details-marker { display: none; }
+.built details p + p { margin-top: .7em; }
+/* A finger target around a name in running text; the padding of an inline box moves no line. */
+.built a { padding-block: 1.05em; white-space: nowrap; }
+
+
+@media (hover: hover) and (pointer: fine) { .btn.main:hover { background: var(--hover); border-color: var(--hover); } .btn:not(.main):hover { background: var(--plate); } }
+@media (max-width: 370px) { .top, main, .built { width: calc(100% - 32px); } .run { --words: 432px; row-gap: 10px; } .stage { --pad: 8px; --gap: 7px; } h1 { font-size: 1.9rem; } .lead { margin-top: 8px; font-size: .95rem; } .own { margin-top: 8px; font-size: 1.15rem; } .small { margin-top: 6px; font-size: .85rem; } .count { margin-top: 6px; font-size: 1.6rem; } .words .name { font-size: .78rem; } .words .status { font-size: .72rem; } }
+
+/* Wide screens. One axis: the slab's bottom edge. Headline, words and button stack up from it; the kicker hangs from its top edge. */
+@media (min-width: 900px) and (min-height: 600px) {
+  .top { height: 64px; }
+  .run { --top: 64px; --block: clamp(400px, 100svh - 180px - var(--bar, 0px), 720px); grid-template-columns: minmax(0, 1fr) clamp(396px, 42vw, 600px); grid-template-rows: 1fr 28px calc(var(--block) - 92px) 64px 1fr; grid-template-areas: ". ." "kicker stage" "say stage" "act stage" ". ."; column-gap: clamp(48px, 6vw, 96px); row-gap: 0; width: 100%; padding-block: 0 28px; }
+  .kicker { grid-area: kicker; align-self: start; font-size: .95rem; }
+  .stage { --gap: 14px; --tab: 11px; --a: 18px; --pad: 18px; grid-area: stage; }
+  .say { grid-area: say; align-self: end; padding-bottom: 40px; }
+  .act { grid-area: act; display: flex; align-items: center; gap: 28px; min-height: 0; }
+  .btn { width: 320px; min-height: 64px; font-size: 1.35rem; }
+  h1 { font-size: clamp(3.25rem, 5.7vw, 5.4rem); letter-spacing: -.028em; line-height: .92; }
+  .lead { margin-top: 24px; max-width: 26em; font-size: 1.375rem; line-height: 1.36; }
+  .own { margin-top: 28px; max-width: 16em; font-size: 2.1rem; line-height: 1.06; }
+  .small { margin-top: 18px; max-width: 34em; font-size: 1.05rem; }
+  .count { margin-top: 28px; font-size: 4rem; }
+  .words em { font-size: 1.5rem; }
+  .words .name { margin-top: 8px; font-size: 1.2rem; }
+  .words .status { font-size: 1rem; }
+  .stage[data-room="numbers"] .words { padding: 8px 9px; }
+  .stage[data-room="numbers"] .words em { font-size: 1rem; }
+  .hallmark { font-size: 1rem; }
+  .gate p { font-size: 1.35rem; }
+  .gate .amount { font-size: min(clamp(7rem, 11.5vw, 10.5rem), 27cqh); }
+  .gate .flow { width: 72px; height: 72px; top: calc(44% - 96px); }
+  .caption { font-size: 1rem; }
+  .hold { inset: -12px; }
+  .end { grid-template-columns: 1fr 1fr; margin-top: 72px; padding-top: 56px; }
+  .end .ahead { padding-block: 120px 128px; }
+  .ahead h2 { margin-bottom: 32px; font-size: 1.25rem; }
+  .in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px 64px; }
+  .in [data-part="run"] { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-property: opacity !important; transition-delay: 0s !important; }
+}

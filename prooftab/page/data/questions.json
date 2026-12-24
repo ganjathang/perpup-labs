@@ -1,0 +1,472 @@
+{
+ "revision": "392babae2288043f95161fb702afa4442b7697ad",
+ "pins": {
+  "leanSvm": "82b05a6123e7655fecdeae77a544747364f3cfad",
+  "percolator": "6655750bab025f10365ccdbc0953364709e09d12",
+  "toolchain": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9"
+ },
+ "identities": {
+  "Curve": "draft",
+  "Wrapper": "draft",
+  "Verifier": "draft",
+  "Feed": "draft-threshold"
+ },
+ "entries": {
+  "sale": {
+   "theorems": [
+    {
+     "name": "PerpUpG0003.CurveHandlers.sell_runs",
+     "file": "CurveHandlers.lean",
+     "source": "theorem sell_runs {arr data program : UInt64} {s : SvmState} (inp : Input s arr 9) (d : Near s data) (room : 2048 ≤ s.stackSp.toNat)\n    (top : s.stackSp.toNat < ACC_MEM_LO.toNat) :\n    let P := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let c := P 1 + 88\n    let shares := s.readU64 (data + 1)\n    let out := saleOut shares (s.readU64 (P 2 + 88 + Mint.supply)) (s.readU64 (c + Crv.reserve)) (s.readU64 (c + Crv.virtualQuote))\n      (s.readU64 (c + Crv.virtualShares))\n    let fee := saleFee out (s.readU64 (c + Crv.feeBps))\n    Runs ((sale P shares (out - fee) fee).map (Stable (Slots s arr 9) s))\n      (fun t => s.readU8 (P 0 + 1) ≠ 0 ∧ IsQuoteMint s (P 4) ∧ IsTokenProgram s (P 8) ∧\n        (out - fee = 0 → s.readU8 (data + 17) = ACCEPT_ZERO) ∧ s.readU64 (data + 9) ≤ out - fee ∧ out ≤ s.readU64 (c + Crv.reserve) ∧\n        s.readU8 (c + Crv.phase) = phaseOpen ∧ PoolAccounts s P c ∧ PayoutAccount s (P 6) (P 4 + 8) (P 1 + 8) ∧\n        fee.toNat ≤ (out.toNat * (s.readU64 (c + Crv.feeBps)).toNat + 9999) / 10000 ∧ (out - fee).toNat + fee.toNat = out.toNat ∧\n        ∀ key, Shielded s key (P 8) (P 1) → (t.readU64 (c + Crv.reserve)).toNat + out.toNat = (s.readU64 (c + Crv.reserve)).toNat)\n      (sell arr data program) s",
+     "fingerprint": "952465599b76579cc9720e0a9f8f45cd2d8c34b9739694818df41e27a76f7197"
+    }
+   ]
+  },
+  "price": {
+   "theorems": [
+    {
+     "name": "PerpUpG0003.LpFreshness.executeLpRequest_current",
+     "file": "LpFreshness.lean",
+     "source": "theorem executeLpRequest_current {arr program count : UInt64} {u : Unit} {s t : SvmState}\n    (h : executeLpRequest arr program count s = .ok u t) (i : Input s arr 21) (room : 4096 ≤ s.stackSp.toNat) :\n    ∃ (way clock : UInt64) (priced : Bool) (before after : SvmState),\n      before.slot = s.slot ∧ before.unixTimestamp = s.unixTimestamp ∧ Uses 1400 s before ∧\n      pricesRequest arr (s.readU64 (arr + 8 * 14) + 88) clock before = .ok priced after ∧\n      (if priced then executePriced arr way (s.readU64 (arr + 8 * 14) + 88) clock after\n        else returnAsset arr way (s.readU64 (arr + 8 * 14) + 88) after) = .ok u t ∧\n      (priced = true → Usable s (s.readU64 (arr + 8 * 5) + 88) (s.readU64 (arr + 8 * 13) + 88) s.slot s.unixTimestamp)",
+     "fingerprint": "c8f4d772d056f2bdea0f5c7725a4682a3c787d9b267e44b1baaf77d7d67b6ef1"
+    }
+   ]
+  },
+  "collect": {
+   "theorems": [
+    {
+     "name": "PerpUpG0003.LpDistinct.collect_request_owner",
+     "file": "LpDistinct.lean",
+     "source": "theorem collect_request_owner {arr program : UInt64} {s : SvmState} (i : Input s arr 10) (own : Near s program)\n    (room : 2048 ≤ s.stackSp.toNat) (declared : WritesDeclared s arr 10 (s.readU64 (arr + 8 * 6)))\n    (escrow : readPubkey s (s.readU64 (arr + 8 * 3) + 8) ≠ readPubkey s (s.readU64 (arr + 8 * 6) + 8))\n    (quoteAccount : readPubkey s (s.readU64 (arr + 8 * 5) + 8) ≠ readPubkey s (s.readU64 (arr + 8 * 6) + 8)) :\n    let a := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let user := readPubkey s (a 2 + 88 + Req.user)\n    Runs (paidTo ⟨a 9, a 3, a 7, a 5, a 1, s.readU64 (a 2 + 88 + Req.owedQuote)⟩ user ++\n        paidTo ⟨a 9, a 4, a 8, a 6, a 1, s.readU64 (a 2 + 88 + Req.owedShares)⟩ user)\n      (fun t => Collected s t program a) (collectRequest arr program) s",
+     "fingerprint": "bb31d7e8411640deace95ce116af60222b38d7c53ba0aa899e4330e5f1e9008a"
+    }
+   ]
+  },
+  "q1": {
+   "question": 1,
+   "heading": "Can someone take my money?",
+   "limits": "some rows of those lists are read in the source and marked open; who may burn shares is the Token program's decision, so a delegate you approved can sell and choose the receiving account.",
+   "leftOut": [
+    "The table \"Every order that moves money out\" of wrapper/README.md is a list, not a theorem; some of its rows are read in the source."
+   ],
+   "theorems": [
+    {
+     "name": "PerpUpG0003.CurveHandlers.sell_runs",
+     "file": "CurveHandlers.lean",
+     "source": "theorem sell_runs {arr data program : UInt64} {s : SvmState} (inp : Input s arr 9) (d : Near s data) (room : 2048 ≤ s.stackSp.toNat)\n    (top : s.stackSp.toNat < ACC_MEM_LO.toNat) :\n    let P := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let c := P 1 + 88\n    let shares := s.readU64 (data + 1)\n    let out := saleOut shares (s.readU64 (P 2 + 88 + Mint.supply)) (s.readU64 (c + Crv.reserve)) (s.readU64 (c + Crv.virtualQuote))\n      (s.readU64 (c + Crv.virtualShares))\n    let fee := saleFee out (s.readU64 (c + Crv.feeBps))\n    Runs ((sale P shares (out - fee) fee).map (Stable (Slots s arr 9) s))\n      (fun t => s.readU8 (P 0 + 1) ≠ 0 ∧ IsQuoteMint s (P 4) ∧ IsTokenProgram s (P 8) ∧\n        (out - fee = 0 → s.readU8 (data + 17) = ACCEPT_ZERO) ∧ s.readU64 (data + 9) ≤ out - fee ∧ out ≤ s.readU64 (c + Crv.reserve) ∧\n        s.readU8 (c + Crv.phase) = phaseOpen ∧ PoolAccounts s P c ∧ PayoutAccount s (P 6) (P 4 + 8) (P 1 + 8) ∧\n        fee.toNat ≤ (out.toNat * (s.readU64 (c + Crv.feeBps)).toNat + 9999) / 10000 ∧ (out - fee).toNat + fee.toNat = out.toNat ∧\n        ∀ key, Shielded s key (P 8) (P 1) → (t.readU64 (c + Crv.reserve)).toNat + out.toNat = (s.readU64 (c + Crv.reserve)).toNat)\n      (sell arr data program) s",
+     "fingerprint": "952465599b76579cc9720e0a9f8f45cd2d8c34b9739694818df41e27a76f7197"
+    },
+    {
+     "name": "PerpUpG0003.CurveHandlers.buy_runs",
+     "file": "CurveHandlers.lean",
+     "source": "theorem buy_runs {arr data program : UInt64} {s : SvmState} (inp : Input s arr 10) (d : Near s data) (room : 2048 ≤ s.stackSp.toNat)\n    (top : s.stackSp.toNat < ACC_MEM_LO.toNat)\n    (beside : data.toNat + 37 ≤ (s.readU64 (arr + 8 * 1)).toNat ∨ (s.readU64 (arr + 8 * 1)).toNat + extent ≤ data.toNat) :\n    let P := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let c := P 1 + 88\n    let bps := s.readU64 (c + Crv.feeBps)\n    let net := min (UInt64.ofNat ((s.readU64 (data + 1)).toNat * BPS.toNat / (BPS + bps).toNat))\n      (s.readU64 (c + Crv.target) - s.readU64 (c + Crv.reserve))\n    let minted := UInt64.ofNat (net.toNat * (s.readU64 (c + Crv.virtualShares)).toNat / (s.readU64 (c + Crv.virtualQuote) + net).toNat)\n    let fee := UInt64.ofNat ((net.toNat * bps.toNat + BPS.toNat - 1) / BPS.toNat)\n    Runs ((purchase P net fee minted).map (Stable (Slots s arr 10) s))\n      (fun t => s.readU8 (P 0 + 1) ≠ 0 ∧ IsQuoteMint s (P 4) ∧ IsTokenProgram s (P 8) ∧ s.readU8 (c + Crv.phase) = phaseOpen ∧ s.readU64 (data + 9) ≤ minted ∧\n        PoolAccounts s P c ∧ fee.toNat = (net.toNat * bps.toNat + 9999) / 10000 ∧\n        (bps.toNat ≤ 10000 → net.toNat + fee.toNat ≤ (s.readU64 (data + 1)).toNat) ∧\n        ∀ key, Shielded s key (P 8) (P 1) → (t.readU64 (c + Crv.reserve)).toNat = (s.readU64 (c + Crv.reserve)).toNat + net.toNat)\n      (buy arr data program) s",
+     "fingerprint": "9267fc02ad44fd190ade5570f0d558a97a519b41b37828ae1b47078cfad41e2d"
+    },
+    {
+     "name": "PerpUpG0003.CurveHandlers.reopen_runs",
+     "file": "CurveHandlers.lean",
+     "source": "theorem reopen_runs {arr program : UInt64} {s : SvmState} (inp : Input s arr 1) (room : 512 ≤ s.stackSp.toNat)\n    (top : s.stackSp.toNat < ACC_MEM_LO.toNat) :\n    let c := s.readU64 (arr + 8 * 0) + 88\n    Runs [] (fun t => s.readU8 (c + Crv.phase) = phaseFrozen ∧\n        (s.readU64 (c + Crv.frozenAt) ^^^ signBit) ≤ (s.unixTimestamp ^^^ signBit) ∧\n        REOPEN_DELAY_SECONDS ≤ (s.unixTimestamp ^^^ signBit) - (s.readU64 (c + Crv.frozenAt) ^^^ signBit) ∧\n        t.readU8 (c + Crv.phase) = phaseOpen ∧ t.readU64 (c + Crv.reserve) = s.readU64 (c + Crv.reserve))\n      (reopen arr program) s",
+     "fingerprint": "313bceeb23796a4c82a2bceccd4508a9b912be39c4efd04fbc93fdc755724194"
+    },
+    {
+     "name": "PerpUpG0003.CurveHandlers.reset_runs",
+     "file": "CurveHandlers.lean",
+     "source": "theorem reset_runs {arr program : UInt64} {s : SvmState} (inp : Input s arr 6) (room : 1024 ≤ s.stackSp.toNat)\n    (top : s.stackSp.toNat < ACC_MEM_LO.toNat) :\n    let P := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let c := P 0 + 88\n    Runs ((payment ⟨P 5, P 2, P 4, P 3, P 0, s.readU64 (c + Crv.reserve)⟩).map (Stable (Slots s arr 6) s))\n      (fun t => s.readU8 (c + Crv.phase) = phaseOpen ∧ s.readU64 (P 1 + 88 + Mint.supply) = 0 ∧\n        readPubkey s (P 1 + 8) = readPubkey s (c + Crv.shareMint) ∧ readPubkey s (P 2 + 8) = readPubkey s (c + Crv.escrow) ∧\n        readPubkey s (P 3 + 8) = readPubkey s (c + Crv.feeEscrow) ∧ IsQuoteMint s (P 4) ∧ IsTokenProgram s (P 5) ∧\n        t.readU64 (c + Crv.reserve) = 0)\n      (recoveryReset arr program) s",
+     "fingerprint": "090f7a1105ed862ee2b296ca5c9b604ee084eac78a9c94555f9c337f54d9afef"
+    },
+    {
+     "name": "PerpUpG0003.CurveHandlers.sweep_runs",
+     "file": "CurveHandlers.lean",
+     "source": "theorem sweep_runs {arr program : UInt64} {s : SvmState} (inp : Input s arr 7) (room : 4096 ≤ s.stackSp.toNat)\n    (top : s.stackSp.toNat < ACC_MEM_LO.toNat) (p : s.readU8 (s.readU64 (arr + 8 * 0) + 88 + Crv.phase) ≠ phaseGraduated)\n    (key : Pubkey) (sh : Shielded s key (s.readU64 (arr + 8 * 5)) (s.readU64 (arr + 8 * 0))) :\n    let P := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let c := P 0 + 88\n    Runs ((payment ⟨P 5, P 1, P 3, P 4, P 0, held s (P 1) - s.readU64 (c + Crv.reserve)⟩ ++\n        payment ⟨P 5, P 2, P 3, P 4, P 0, held s (P 2) - keptFees s c⟩).map (Stable (Slots s arr 7) s))\n      (fun t => IsQuoteMint s (P 3) ∧ IsTokenProgram s (P 5) ∧ Treasury s (P 4) ∧ readPubkey s (P 1 + 8) = readPubkey s (c + Crv.escrow) ∧\n        readPubkey s (P 2 + 8) = readPubkey s (c + Crv.feeEscrow) ∧ s.readU64 (c + Crv.reserve) ≤ held s (P 1) ∧\n        t.readU64 (c + Crv.reserve) = s.readU64 (c + Crv.reserve)) (sweep arr program) s",
+     "fingerprint": "a163bb2144d1d62420d527eba43753d238b27a6d354618c048cee63f57cedce5"
+    },
+    {
+     "name": "PerpUpG0003.LpPool.withdraw_runs",
+     "file": "LpPool.lean",
+     "source": "theorem withdraw_runs {block v dest amount : UInt64} {s : SvmState} (b : Block s block) (g : Account dest) (room : 776 ≤ s.stackSp.toNat) :\n    Runs (withdrawal (fun i => s.readU64 (block + 8 * i)) dest amount (s.readU64 (v + Val.positioned)))\n      (fun t => Ran 776 s t ∧ amount ≤ s.readU64 (v + Val.capital) ∧ Spares (moves (fun i => s.readU64 (block + 8 * i)) dest 7 amount) s t)\n      (withdraw block v dest amount) s",
+     "fingerprint": "e6fc73097615ac60917f5cd846bab2d54157ed5e91aa6fb38de5c84a6a54b634"
+    },
+    {
+     "name": "PerpUpG0003.LpPool.move_runs",
+     "file": "LpPool.lean",
+     "source": "theorem move_runs {block tokens op amount : UInt64} {s : SvmState} (b : Block s block) (g : Account tokens) (room : 776 ≤ s.stackSp.toNat) :\n    Runs [Placed (moves (fun i => s.readU64 (block + 8 * i)) tokens op.toUInt8 amount)] (Ran 776 s) (moveCollateral block tokens op amount) s",
+     "fingerprint": "c892e9fc2ad38e665ac2254d356c4fc19a0e1e48f56ff9d2a3bfee9c00e85008"
+    }
+   ]
+  },
+  "q2": {
+   "question": 2,
+   "heading": "Does my withdrawal go to me?",
+   "limits": "some amounts can stay owed for later collection; the deposit's rest and shares assume `KeepsOwner`; you must not have given someone else a spending right over the account. Selling on the curve is different: the signer of the sale names the receiving account.",
+   "leftOut": [],
+   "theorems": [
+    {
+     "name": "PerpUpG0003.LpHandlers.collect_request",
+     "file": "LpHandlers.lean",
+     "source": "theorem collect_request {arr program : UInt64} {s : SvmState} (i : Input s arr 10) (own : Near s program) (room : 2048 ≤ s.stackSp.toNat) :\n    let a := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let user := readPubkey s (a 2 + 88 + Req.user)\n    let quote : Transfer := ⟨a 9, a 3, a 7, a 5, a 1, s.readU64 (a 2 + 88 + Req.owedQuote)⟩\n    let shares : Transfer := ⟨a 9, a 4, a 8, a 6, a 1, s.readU64 (a 2 + 88 + Req.owedShares)⟩\n    Runs (paidTo quote user ++ if shares.amount = 0 then [] else\n        [fun m i => Asks shares m i ∧ ((quote.amount ≠ 0 → KeepsOwner s (OnInput s (Asks quote)) (a 6)) → ownerIn m (a 6) = user)])\n      (fun t => Collected s t program a) (collectRequest arr program) s",
+     "fingerprint": "271d53391f3ca3192b4ae6da32d90978104e70a0559696a390b46fce4deb3ce2"
+    },
+    {
+     "name": "PerpUpG0003.LpDistinct.collect_request_owner",
+     "file": "LpDistinct.lean",
+     "source": "theorem collect_request_owner {arr program : UInt64} {s : SvmState} (i : Input s arr 10) (own : Near s program)\n    (room : 2048 ≤ s.stackSp.toNat) (declared : WritesDeclared s arr 10 (s.readU64 (arr + 8 * 6)))\n    (escrow : readPubkey s (s.readU64 (arr + 8 * 3) + 8) ≠ readPubkey s (s.readU64 (arr + 8 * 6) + 8))\n    (quoteAccount : readPubkey s (s.readU64 (arr + 8 * 5) + 8) ≠ readPubkey s (s.readU64 (arr + 8 * 6) + 8)) :\n    let a := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let user := readPubkey s (a 2 + 88 + Req.user)\n    Runs (paidTo ⟨a 9, a 3, a 7, a 5, a 1, s.readU64 (a 2 + 88 + Req.owedQuote)⟩ user ++\n        paidTo ⟨a 9, a 4, a 8, a 6, a 1, s.readU64 (a 2 + 88 + Req.owedShares)⟩ user)\n      (fun t => Collected s t program a) (collectRequest arr program) s",
+     "fingerprint": "bb31d7e8411640deace95ce116af60222b38d7c53ba0aa899e4330e5f1e9008a"
+    },
+    {
+     "name": "PerpUpG0003.LpLots.collect_locked",
+     "file": "LpLots.lean",
+     "source": "theorem collect_locked {arr program : UInt64} {s : SvmState} (i : Input s arr 8) (own : Near s program) (room : 2048 ≤ s.stackSp.toNat) :\n    let a := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let due := lotPayment (s.readU64 (a 2 + 88 + Lot.start)) (s.readU64 (a 2 + 88 + Lot.lock)) (s.readU64 (a 3 + 88 + End.shares)) (s.readU64 (a 3 + 88 + End.payment))\n    Runs (paidTo ⟨a 7, a 4, a 6, a 5, a 1, due⟩ (readPubkey s (a 2 + 88 + Lot.holder))) (fun t => Drawn s t program a due) (collectLocked arr program) s",
+     "fingerprint": "d9ff544c8051d8380e3d1132f574f4a6dd7e0a8f1099116116f15dcd363f3672"
+    },
+    {
+     "name": "PerpUpG0003.LpReturn.cancel_request",
+     "file": "LpReturn.lean",
+     "source": "theorem cancel_request {arr program count : UInt64} {s : SvmState} (i : Input s arr 12) (own : Near s program) (room : 2048 ≤ s.stackSp.toNat) :\n    let a := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let amount := s.readU64 (a 5 + 88 + Req.amount)\n    let pay := paid s (a 8) (readPubkey s (a 9 + 8)) (readPubkey s (a 6 + 8)) amount\n    Runs (paidTo ⟨a 10, a 7, a 9, a 8, a 1, pay⟩ (readPubkey s (a 5 + 88 + Req.user))) (fun t => Returned s t program a (amount - pay))\n      (cancelLpRequest arr program count) s",
+     "fingerprint": "6676e274127dc36ff20a9f36a474eccb78acc5f0f8028498f920af77fec2781c"
+    },
+    {
+     "name": "PerpUpG0003.LpExits.redeem_resolved",
+     "file": "LpExits.lean",
+     "source": "theorem redeem_resolved {arr data program : UInt64} {s : SvmState} (i : Input s arr 16) (dn : Near s data)\n    (room : 4096 ≤ s.stackSp.toNat)\n    (sh : Shields s (readPubkey s program) (s.readU64 (arr + 8 * 1)))\n    (keys : KeysKept s (fun x => ∃ j : UInt64, RedeemerKey j ∧ x = s.readU64 (arr + 8 * j)))\n    (fixed : DataKept s data (s.readU64 (arr + 8 * 1)))\n    (ids : DistinctIds (readPubkey s program))\n    (burns : BurnSupply s (burnOrder (s.readU64 (arr + 8 * 11)) (s.readU64 (arr + 8 * 14)) (s.readU64 (arr + 8 * 2))\n      (s.readU64 (arr + 8 * 0)) (s.readU64 (data + 1))) (s.readU64 (arr + 8 * 2)))\n    (burnKeeps : BurnOthers s (burnOrder (s.readU64 (arr + 8 * 11)) (s.readU64 (arr + 8 * 14)) (s.readU64 (arr + 8 * 2))\n      (s.readU64 (arr + 8 * 0)) (s.readU64 (data + 1))) (s.readU64 (arr + 8 * 14)) (s.readU64 (arr + 8 * 2))) :\n    let a := fun j : UInt64 => s.readU64 (arr + 8 * j)\n    let P := fun j : UInt64 => s.readU64 (arr + 8 + 8 * j)\n    let u := after (checkRedeemer arr data program) s\n    let v := after (claimPool (arr + 8)) u\n    let w := after (settleFees (arr + 8) (a 1 + 88)) v\n    let p0 := after (do let vp ← stackAlloc Val.block; readValues (arr + 8) vp) w\n    let p1 := after (tokenBurn (a 11) (a 14) (a 2) (a 0) (s.readU64 (data + 1))) p0\n    Runs (claims (arr + 8) u ++ (settleCalls P (arr + 8) v ++\n        ([Placed (burnOrder (a 11) (a 14) (a 2) (a 0) (s.readU64 (data + 1)))] ++ payoutTo P (a 15) (worth w a (s.readU64 (data + 1)))\n          (fun m => a 15 ≠ a 14 → a 15 ≠ a 2 → ownerIn m (a 15) = readPubkey s (a 0 + 8)))))\n      (fun t => Redeemed s w p1 t program data a) (redeemResolved arr data program) s",
+     "fingerprint": "0bb179c14bcafe1d0c91e6f9d13c5b532c31e2db83d509f746080d9deaefebb6"
+    },
+    {
+     "name": "PerpUpG0003.LpOwner.execute_redemption_owner",
+     "file": "LpOwner.lean",
+     "source": "theorem execute_redemption_owner {arr program count a0 : UInt64} {s0 mid s : SvmState} (up : Upward s0 a0 count.toNat)\n    (unique : UniqueKeys s0 a0 count.toNat) (counted : count = 20 ∨ count = 21)\n    (collected : collectPaired a0 arr count executeAliases s0 = .ok () mid)\n    (entry : s = if count = 21 then mid else mid.writeU64 (arr + 8 * 20) (mid.readU64 (arr + 8 * 14)))\n    (i : Input s arr 21) (own : Near s program) (room : 4096 ≤ s.stackSp.toNat)\n    (poolShield : Shields s (readPubkey s program) (s.readU64 (arr + 8 * 1)))\n    (requestShield : Shields s (readPubkey s program) (s.readU64 (arr + 8 * 14)))\n    (keys : KeysKept s (fun x => ∃ j : UInt64, RunningKey j ∧ x = s.readU64 (arr + 8 * j)))\n    (ids : DistinctIds (readPubkey s program))\n    (burns : BurnSupply s (shares (fun j => s.readU64 (arr + 8 + 8 * j)) (s.readU64 (arr + 8 * 19)) 8\n      (s.readU64 (s.readU64 (arr + 8 * 14) + 88 + Req.amount))) (s.readU64 (arr + 8 * 2)))\n    (redemption : s.readU8 (s.readU64 (arr + 8 * 14) + 88 + Req.kind) ≠ 0)\n    (declared : WritesDeclared s arr 21 (s.readU64 (arr + 8 * 16))) :\n    ∃ l, Runs l (fun t => Accepted s arr program ∧\n      OutcomeWith (fun dest lot => PaysOwner dest (s.readU64 (arr + 8 * 18))\n        (readPubkey s (s.readU64 (arr + 8 * 14) + 88 + Req.user)) lot) s arr program count l t)\n      (executeLpRequest arr program count) s",
+     "fingerprint": "3c73f0bc8205cb3a724c5fb70ab67edc5204637fc8d925b106cdc3e2101e2077"
+    }
+   ]
+  },
+  "q3": {
+   "question": 3,
+   "heading": "Can I be paid less than I accepted?",
+   "limits": "a sale's zero payment needs explicit acceptance; a redemption may return your shares or keep part of them locked instead of paying; `minOut` of a redemption from a closed market is outside the pool model; the price of a trade in the market is not covered.",
+   "leftOut": [],
+   "theorems": [
+    {
+     "name": "PerpUpG0003.CurveHandlers.sell_runs",
+     "file": "CurveHandlers.lean",
+     "source": "theorem sell_runs {arr data program : UInt64} {s : SvmState} (inp : Input s arr 9) (d : Near s data) (room : 2048 ≤ s.stackSp.toNat)\n    (top : s.stackSp.toNat < ACC_MEM_LO.toNat) :\n    let P := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let c := P 1 + 88\n    let shares := s.readU64 (data + 1)\n    let out := saleOut shares (s.readU64 (P 2 + 88 + Mint.supply)) (s.readU64 (c + Crv.reserve)) (s.readU64 (c + Crv.virtualQuote))\n      (s.readU64 (c + Crv.virtualShares))\n    let fee := saleFee out (s.readU64 (c + Crv.feeBps))\n    Runs ((sale P shares (out - fee) fee).map (Stable (Slots s arr 9) s))\n      (fun t => s.readU8 (P 0 + 1) ≠ 0 ∧ IsQuoteMint s (P 4) ∧ IsTokenProgram s (P 8) ∧\n        (out - fee = 0 → s.readU8 (data + 17) = ACCEPT_ZERO) ∧ s.readU64 (data + 9) ≤ out - fee ∧ out ≤ s.readU64 (c + Crv.reserve) ∧\n        s.readU8 (c + Crv.phase) = phaseOpen ∧ PoolAccounts s P c ∧ PayoutAccount s (P 6) (P 4 + 8) (P 1 + 8) ∧\n        fee.toNat ≤ (out.toNat * (s.readU64 (c + Crv.feeBps)).toNat + 9999) / 10000 ∧ (out - fee).toNat + fee.toNat = out.toNat ∧\n        ∀ key, Shielded s key (P 8) (P 1) → (t.readU64 (c + Crv.reserve)).toNat + out.toNat = (s.readU64 (c + Crv.reserve)).toNat)\n      (sell arr data program) s",
+     "fingerprint": "952465599b76579cc9720e0a9f8f45cd2d8c34b9739694818df41e27a76f7197"
+    },
+    {
+     "name": "PerpUpG0003.CurveHandlers.buy_runs",
+     "file": "CurveHandlers.lean",
+     "source": "theorem buy_runs {arr data program : UInt64} {s : SvmState} (inp : Input s arr 10) (d : Near s data) (room : 2048 ≤ s.stackSp.toNat)\n    (top : s.stackSp.toNat < ACC_MEM_LO.toNat)\n    (beside : data.toNat + 37 ≤ (s.readU64 (arr + 8 * 1)).toNat ∨ (s.readU64 (arr + 8 * 1)).toNat + extent ≤ data.toNat) :\n    let P := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let c := P 1 + 88\n    let bps := s.readU64 (c + Crv.feeBps)\n    let net := min (UInt64.ofNat ((s.readU64 (data + 1)).toNat * BPS.toNat / (BPS + bps).toNat))\n      (s.readU64 (c + Crv.target) - s.readU64 (c + Crv.reserve))\n    let minted := UInt64.ofNat (net.toNat * (s.readU64 (c + Crv.virtualShares)).toNat / (s.readU64 (c + Crv.virtualQuote) + net).toNat)\n    let fee := UInt64.ofNat ((net.toNat * bps.toNat + BPS.toNat - 1) / BPS.toNat)\n    Runs ((purchase P net fee minted).map (Stable (Slots s arr 10) s))\n      (fun t => s.readU8 (P 0 + 1) ≠ 0 ∧ IsQuoteMint s (P 4) ∧ IsTokenProgram s (P 8) ∧ s.readU8 (c + Crv.phase) = phaseOpen ∧ s.readU64 (data + 9) ≤ minted ∧\n        PoolAccounts s P c ∧ fee.toNat = (net.toNat * bps.toNat + 9999) / 10000 ∧\n        (bps.toNat ≤ 10000 → net.toNat + fee.toNat ≤ (s.readU64 (data + 1)).toNat) ∧\n        ∀ key, Shielded s key (P 8) (P 1) → (t.readU64 (c + Crv.reserve)).toNat = (s.readU64 (c + Crv.reserve)).toNat + net.toNat)\n      (buy arr data program) s",
+     "fingerprint": "9267fc02ad44fd190ade5570f0d558a97a519b41b37828ae1b47078cfad41e2d"
+    },
+    {
+     "name": "PerpUpG0003.LpRunning.execute_deposit",
+     "file": "LpDeposit.lean",
+     "source": "theorem execute_deposit {arr program count : UInt64} {s : SvmState} (i : Input s arr 21) (own : Near s program)\n    (room : 4096 ≤ s.stackSp.toNat)\n    (poolShield : Shields s (readPubkey s program) (s.readU64 (arr + 8 * 1)))\n    (requestShield : Shields s (readPubkey s program) (s.readU64 (arr + 8 * 14)))\n    (keys : KeysKept s (fun x => ∃ j : UInt64, RunningKey j ∧ x = s.readU64 (arr + 8 * j)))\n    (ids : DistinctIds (readPubkey s program))\n    (deposit : s.readU8 (s.readU64 (arr + 8 * 14) + 88 + Req.kind) = 0) :\n    ∃ l, Runs l (fun t => Accepted s arr program ∧ DepositOutcome s arr program count l t) (executeLpRequest arr program count) s",
+     "fingerprint": "79aa354d539ed828ec91349182969747c52e7807c8bca0d7afe347247c760a74"
+    },
+    {
+     "name": "PerpUpG0003.LpRunning.execute_redemption",
+     "file": "LpRunning.lean",
+     "source": "theorem execute_redemption {arr program count : UInt64} {s : SvmState} (i : Input s arr 21) (own : Near s program)\n    (room : 4096 ≤ s.stackSp.toNat)\n    (poolShield : Shields s (readPubkey s program) (s.readU64 (arr + 8 * 1)))\n    (requestShield : Shields s (readPubkey s program) (s.readU64 (arr + 8 * 14)))\n    (keys : KeysKept s (fun x => ∃ j : UInt64, RunningKey j ∧ x = s.readU64 (arr + 8 * j)))\n    (ids : DistinctIds (readPubkey s program))\n    (burns : BurnSupply s (shares (fun j => s.readU64 (arr + 8 + 8 * j)) (s.readU64 (arr + 8 * 19)) 8\n      (s.readU64 (s.readU64 (arr + 8 * 14) + 88 + Req.amount))) (s.readU64 (arr + 8 * 2)))\n    (redemption : s.readU8 (s.readU64 (arr + 8 * 14) + 88 + Req.kind) ≠ 0) :\n    ∃ l, Runs l (fun t => Accepted s arr program ∧ Outcome s arr program count l t) (executeLpRequest arr program count) s",
+     "fingerprint": "8a47d33ad158eac8b516237aeed8dc02662b3144cc3cf38a07101d320351add8"
+    },
+    {
+     "name": "PerpUpG0003.LpRunning.deposit_no_dilution",
+     "file": "LpDeposit.lean",
+     "source": "theorem deposit_no_dilution {arr program count : UInt64} {s : SvmState} (i : Input s arr 21) (own : Near s program)\n    (room : 4096 ≤ s.stackSp.toNat)\n    (poolShield : Shields s (readPubkey s program) (s.readU64 (arr + 8 * 1)))\n    (requestShield : Shields s (readPubkey s program) (s.readU64 (arr + 8 * 14)))\n    (keys : KeysKept s (fun x => ∃ j : UInt64, RunningKey j ∧ x = s.readU64 (arr + 8 * j)))\n    (ids : DistinctIds (readPubkey s program))\n    (deposit : s.readU8 (s.readU64 (arr + 8 * 14) + 88 + Req.kind) = 0) :\n    let a := fun j : UInt64 => s.readU64 (arr + 8 * j)\n    let P := fun j : UInt64 => s.readU64 (arr + 8 + 8 * j)\n    ∃ l, Runs l (fun _ =>\n        (∃ pre back, l = pre ++ paidTo ⟨a 11, a 18, a 10, a 16, a 1, back⟩ (readPubkey s (a 14 + 88 + Req.user)) ∧\n          (pre = [] ∨ ∃ q, pre = settleCalls P (arr + 8) q)) ∨\n        (∃ q w way vp minted cost back dest owedQuote owedShares y m c u,\n          Settles executeDeposit s arr program count q w way vp ∧\n          l = settleCalls P (arr + 8) q ++ ([Placed (moves P (a 18) 6 cost)] ++\n            ([fun m i => Placed (shares P dest 7 minted) m i ∧ (owedShares = 0 → KeepsOwner s (Placed (moves P (a 18) 6 cost)) (a 17) →\n                ownerIn m (a 17) = readPubkey s (a 14 + 88 + Req.user))] ++\n              restTo ⟨a 11, a 18, a 10, a 16, a 1, back⟩ (fun m => KeepsOwner s (Placed (moves P (a 18) 6 cost)) (a 16) →\n                KeepsOwner s (Placed (shares P dest 7 minted)) (a 16) → ownerIn m (a 16) = readPubkey s (a 14 + 88 + Req.user)))) ∧\n          readValues (arr + 8) vp w = .ok () y ∧ recordEnd way owedQuote owedShares y = .ok () m ∧\n          moveCollateral (arr + 8) (a 18) 6 cost m = .ok () c ∧ changeShares (arr + 8) dest 7 minted c = .ok () u ∧\n          Undiluted w c u (a 1) (a 4) (a 2) (s.readU64 (a 14 + 88 + Req.amount)) minted cost))\n      (executeLpRequest arr program count) s",
+     "fingerprint": "425abfaf78e57f0a738a24f524d6520af8c557d8e9fdc2171adb8d00209298b3"
+    },
+    {
+     "name": "PerpUpG0003.LpModel.executed_redemption",
+     "file": "LpModel.lean",
+     "source": "theorem executed_redemption (pay lock forfeit minOut maxForfeit flags : UInt64)\n    (h : redemptionReturns pay lock forfeit minOut maxForfeit flags = false) :\n    forfeit ≤ maxForfeit ∧ minOut ≤ pay ∧ (pay = 0 → flags &&& 1 ≠ 0) ∧ (lock ≠ 0 → flags &&& 4 = 0)",
+     "fingerprint": "911bc8cfd47b2bcd55b2b59def6b795a72f8b29e0b82b7463ae46dc6a888e8d5"
+    }
+   ]
+  },
+  "q4": {
+   "question": 4,
+   "heading": "Can an old price be used against me?",
+   "limits": "signers can agree on a wrong price; times are what the reports say; no single theorem joins signature and accepted round across transactions; **trades are protected less** (publication age and confidence only, read in upstream code, not proved here); closing a market reads no price.",
+   "leftOut": [
+    "The protection of trades is read in upstream code; no theorem covers it."
+   ],
+   "theorems": [
+    {
+     "name": "PerpUpG0003.LpFreshness.executeLpRequest_current",
+     "file": "LpFreshness.lean",
+     "source": "theorem executeLpRequest_current {arr program count : UInt64} {u : Unit} {s t : SvmState}\n    (h : executeLpRequest arr program count s = .ok u t) (i : Input s arr 21) (room : 4096 ≤ s.stackSp.toNat) :\n    ∃ (way clock : UInt64) (priced : Bool) (before after : SvmState),\n      before.slot = s.slot ∧ before.unixTimestamp = s.unixTimestamp ∧ Uses 1400 s before ∧\n      pricesRequest arr (s.readU64 (arr + 8 * 14) + 88) clock before = .ok priced after ∧\n      (if priced then executePriced arr way (s.readU64 (arr + 8 * 14) + 88) clock after\n        else returnAsset arr way (s.readU64 (arr + 8 * 14) + 88) after) = .ok u t ∧\n      (priced = true → Usable s (s.readU64 (arr + 8 * 5) + 88) (s.readU64 (arr + 8 * 13) + 88) s.slot s.unixTimestamp)",
+     "fingerprint": "c8f4d772d056f2bdea0f5c7725a4682a3c787d9b267e44b1baaf77d7d67b6ef1"
+    },
+    {
+     "name": "PerpUpG0003.VerifierFreshness.assertGraduation_fresh",
+     "file": "VerifierFreshness.lean",
+     "source": "theorem assertGraduation_fresh {arr data program : UInt64} {u : Unit} {s t : SvmState}\n    (h : assertGraduation arr data program s = .ok u t) (i : Input s arr 14) (room : 4096 ≤ s.stackSp.toNat) :\n    Fresh s (s.readU64 (arr + 8 * 1) + 88) (s.readU64 (arr + 8 * 9) + 88) s.slot s.unixTimestamp",
+     "fingerprint": "991c0285e89e2f9359ce45d5fe98d110810c8a0336e1a47be1c3137b7636380a"
+    },
+    {
+     "name": "PerpUpG0003.FeedHandlers.observe_writes",
+     "file": "FeedObserve.lean",
+     "source": "theorem observe_writes {arr data program : UInt64} {u : Unit} {s t : SvmState} (h : observe arr data program s = .ok u t)\n    (creates : CreateKeeps s.cpiHandler) (room : 1024 ≤ s.stackSp.toNat) (list : Acct s arr)\n    (sys : Sysvar s (s.readU64 (arr + 8 * 2))) (payer : Acct s (s.readU64 (arr + 8 * 0)))\n    (target : s.stackSp.toNat ≤ (s.readU64 (arr + 8 * 1)).toNat ∧ (s.readU64 (arr + 8 * 1)).toNat + 280 < 2 ^ 62)\n    (apart : (s.readU64 (arr + 8 * 1)).toNat + 280 ≤ (s.readU64 (arr + 8 * 2)).toNat ∨\n      (s.readU64 (arr + 8 * 2)).toNat + 96 + (s.readU64 (s.readU64 (arr + 8 * 2) + 80)).toNat ≤ (s.readU64 (arr + 8 * 1)).toNat)\n    (apartPayer : (s.readU64 (arr + 8 * 0)).toNat + 88 ≤ (s.readU64 (arr + 8 * 2)).toNat ∨\n      (s.readU64 (arr + 8 * 2)).toNat + 96 + (s.readU64 (s.readU64 (arr + 8 * 2) + 80)).toNat ≤ (s.readU64 (arr + 8 * 0)).toNat) :\n    ∃ m : UInt64, Observed s t (s.readU64 (arr + 8 * 2)) m (s.readU64 (arr + 8 * 1) + 88)",
+     "fingerprint": "04d690281dc1e6494949a690ab4d547d91ff0f2c601a0c7d143f1297b1ac7eec"
+    },
+    {
+     "name": "PerpUpG0003.FeedHandlers.aggregate_accepts",
+     "file": "FeedHandlers.lean",
+     "source": "theorem aggregate_accepts {arr program : UInt64} {u : Unit} {s t : SvmState} (h : aggregate arr program s = .ok u t)\n    (room : 2048 ≤ s.stackSp.toNat) (qarr : Account s arr) (qp : Account s program)\n    (accounts : ∀ i ∈ [0, 8, 16, 24, 32], Account s (accountAt s arr i))\n    (publishers : THRESHOLD = 2 → Account s (accountAt s arr 40) ∧ Account s (accountAt s arr 48)) :\n    Accepted s arr program ∧ (refWords t (dataAt s arr 0) = refWords s (dataAt s arr 0) ∨ Stored s t arr) ∧\n      (∀ x : UInt64, s.stackSp.toNat ≤ x.toNat →\n        x.toNat < (dataAt s arr 0).toNat ∨ (dataAt s arr 0).toNat + 224 ≤ x.toNat → t.mem x = s.mem x)",
+     "fingerprint": "1d42cea6c9e498a79aef028ac03bca7a7ce30715538043e5f2ae5b77d71c7655"
+    },
+    {
+     "name": "PerpUpG0003.FeedHandlers.accepted_two_signers",
+     "file": "FeedHandlers.lean",
+     "source": "theorem accepted_two_signers {s : SvmState} {arr program : UInt64} (h : Accepted s arr program) (two : THRESHOLD = 2) :\n    signerAt s (dataAt s arr 8) = signerAt s (dataAt s arr 16) ∧ signerAt s (dataAt s arr 40) = signerAt s (dataAt s arr 48) ∧\n      signerAt s (dataAt s arr 8) ≠ 0 ∧ signerAt s (dataAt s arr 40) ≠ 0 ∧\n      signerAt s (dataAt s arr 8) ≠ signerAt s (dataAt s arr 40) ∧\n      (∀ i ∈ [8, 16, 40, 48], Fresh (s.readU64 (dataAt s arr i + Rec.signedSlot)) (s.readU64 (dataAt s arr 8 + Rec.obsTime))\n        s.slot s.unixTimestamp)",
+     "fingerprint": "422d90de563eff37528d3bc244f80c5482d1296d8a047f8f1007ad4ae9a3985e"
+    },
+    {
+     "name": "PerpUpG0003.FeedHandlers.publish_shows",
+     "file": "FeedHandlers.lean",
+     "source": "theorem publish_shows {arr program : UInt64} {u : Unit} {s t : SvmState} (h : publish arr program s = .ok u t)\n    (room : 1024 ≤ s.stackSp.toNat) (qarr : Account s arr) (qp : Account s program)\n    (accounts : ∀ i ∈ [0, 8], Account s (accountAt s arr i)) (apart : Apart (dataAt s arr 0) (dataAt s arr 8)) :\n    IsOf s program (accountAt s arr 8) mintRefSize mintRefMagic ∧ IsOf s program (accountAt s arr 0) priceSize priceDiscriminator ∧\n      s.readU8 (dataAt s arr 8 + Ref.hasHistory) = 1 ∧ Shown s t (dataAt s arr 0) (dataAt s arr 8) ∧\n      ((∀ x : UInt64, s.stackSp.toNat ≤ x.toNat → t.mem x = s.mem x) ∨\n        (unitAt s (dataAt s arr 8 + Ref.refUnit) ≤ unitAt s (dataAt s arr 0 + Price.unit) ∧\n          t.readU64 (dataAt s arr 0 + Price.price) = s.readU64 (dataAt s arr 8 + Ref.refPrice) *\n            pow10 (unitAt s (dataAt s arr 0 + Price.unit) - unitAt s (dataAt s arr 8 + Ref.refUnit)) ∧\n          t.readU64 (dataAt s arr 0 + Price.conf) = s.readU64 (dataAt s arr 8 + Ref.refConf) *\n            pow10 (unitAt s (dataAt s arr 0 + Price.unit) - unitAt s (dataAt s arr 8 + Ref.refUnit)) ∧\n          t.readU64 (dataAt s arr 0 + Price.signedSlot) = s.readU64 (dataAt s arr 8 + Ref.refSignedSlot) ∧\n          ∀ x : UInt64, s.stackSp.toNat ≤ x.toNat →\n            x.toNat < (dataAt s arr 0).toNat ∨ (dataAt s arr 0).toNat + 304 ≤ x.toNat → t.mem x = s.mem x))",
+     "fingerprint": "15dd30e929a0379c9036054dbb57c699d62aab27cc7282fa502a725ce2f19093"
+    }
+   ]
+  },
+  "q5": {
+   "question": 5,
+   "heading": "If I cancel, do I get everything back?",
+   "limits": "this bounds when you may cancel, not when you are paid; that a cancellation you may send succeeds is not proved, and no successful run is constructed; a claim is collected into a usable account of yours; Solana and the Token program are trusted to carry out the orders.",
+   "leftOut": [],
+   "theorems": [
+    {
+     "name": "PerpUpG0003.LpCancel.cancel_eligible",
+     "file": "LpCancel.lean",
+     "source": "theorem cancel_eligible {arr program count : UInt64} {s v : SvmState} {x : Unit} (h : cancelLpRequest arr program count s = .ok x v)\n    (i : Input s arr 12) (own : Near s program) (room : 2048 ≤ s.stackSp.toNat) :\n    let a := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    s.readU8 (a 0 + 1) ≠ 0 ∧ IsPool s (a 1) program ∧ IsRequest s (a 5) (a 1) program ∧\n      (s.readU8 (a 5 + 88 + Req.state)).toUInt64 = statePending ∧\n      readPubkey s (a 2 + 8) = readPubkey s (a 1 + 88 + Pool.market) ∧ readPubkey s (a 3 + 8) = readPubkey s (a 1 + 88 + Pool.feed) ∧\n      readPubkey s (a 4 + 8) = readPubkey s (a 1 + 88 + Pool.mintRef) ∧\n      Permitted (statusOf s (a 2) == 0) (qCancel s (a 5) (a 3) (a 4)) (outageAt s (a 4))\n        (decide (readPubkey s (a 0 + 8) = readPubkey s (a 5 + 88 + Req.user))) (armedAt s (a 4)) (ageNow s (a 5)).toNat",
+     "fingerprint": "0c28949ffcc3ffdb70d08ad95fc0c71432edbec877e10d12626d6eb81d726c5c"
+    },
+    {
+     "name": "PerpUpG0003.LpCancel.cancel_whole",
+     "file": "LpCancel.lean",
+     "source": "theorem cancel_whole {arr program count : UInt64} {s : SvmState} (i : Input s arr 12) (own : Near s program) (room : 2048 ≤ s.stackSp.toNat)\n    (entry : Entry s arr count) (shield : Shields s (readPubkey s program) (s.readU64 (arr + 8 * 1)))\n    (ids : DistinctIds (readPubkey s program)) :\n    let a := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let amount := s.readU64 (a 5 + 88 + Req.amount)\n    let pay := paid s (a 8) (readPubkey s (a 9 + 8)) (readPubkey s (a 6 + 8)) amount\n    let deposit := s.readU8 (a 5 + 88 + Req.kind) == 0\n    Runs (paidTo ⟨a 10, a 7, a 9, a 8, a 1, pay⟩ (readPubkey s (a 5 + 88 + Req.user)))\n      (fun v => (pay = amount ∨ pay = 0) ∧ Returned s v program a (amount - pay) ∧\n        Counted (countersOf s (a 1)) (countersOf v (a 1)) deposit amount (if deposit then amount - pay else 0) (if deposit then 0 else amount - pay) ∧\n        (Reserved s (a 5) → s.readU64 (a 11 + 88 + Lot.lock) = 0 ∧ v.readU64 (a 11 + 80) = 0 ∧ v.readU64 (a 11 + 88) = 0))\n      (cancelLpRequest arr program count) s",
+     "fingerprint": "f18b0ed8e4a270487cbee2dd79d7859ffe184354d7d336c36afa211a1c8e48fe"
+    },
+    {
+     "name": "PerpUpG0003.LpCancel.cancel_then_collect",
+     "file": "LpCancel.lean",
+     "source": "theorem cancel_then_collect {arr arr' program program' count : UInt64} {s v w : SvmState} {x : Unit}\n    (h : cancelLpRequest arr program count s = .ok x v) (i : Input s arr 12) (own : Near s program) (room : 2048 ≤ s.stackSp.toNat)\n    (i' : Input w arr' 10) (own' : Near w program') (room' : 2048 ≤ w.stackSp.toNat)\n    (_key : readPubkey w (w.readU64 (arr' + 8 * 2) + 8) = readPubkey s (s.readU64 (arr + 8 * 5) + 8))\n    (user : readPubkey w (w.readU64 (arr' + 8 * 2) + 88 + Req.user) = readPubkey v (s.readU64 (arr + 8 * 5) + 88 + Req.user))\n    (quote : w.readU64 (w.readU64 (arr' + 8 * 2) + 88 + Req.owedQuote) = v.readU64 (s.readU64 (arr + 8 * 5) + 88 + Req.owedQuote))\n    (shares : w.readU64 (w.readU64 (arr' + 8 * 2) + 88 + Req.owedShares) = v.readU64 (s.readU64 (arr + 8 * 5) + 88 + Req.owedShares))\n    (minted : readPubkey w (w.readU64 (arr' + 8 * 1) + 88 + Pool.shareMint) = readPubkey s (s.readU64 (arr + 8 * 1) + 88 + Pool.shareMint))\n    (owed : paid s (s.readU64 (arr + 8 * 8)) (readPubkey s (s.readU64 (arr + 8 * 9) + 8)) (readPubkey s (s.readU64 (arr + 8 * 6) + 8))\n      (s.readU64 (s.readU64 (arr + 8 * 5) + 88 + Req.amount)) ≠ s.readU64 (s.readU64 (arr + 8 * 5) + 88 + Req.amount)) :\n    let a := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let b := fun i : UInt64 => w.readU64 (arr' + 8 * i)\n    let amount := s.readU64 (a 5 + 88 + Req.amount)\n    let deposit := s.readU8 (a 5 + 88 + Req.kind) == 0\n    Runs (paidTo (if deposit then ⟨b 9, b 3, b 7, b 5, b 1, amount⟩ else ⟨b 9, b 4, b 8, b 6, b 1, amount⟩)\n        (readPubkey s (a 5 + 88 + Req.user)))\n      (fun z => Collected w z program' b ∧ readPubkey w (b (if deposit then 7 else 8) + 8) = readPubkey s (a 9 + 8))\n      (collectRequest arr' program') w",
+     "fingerprint": "07af093b23139d2d1a673570ecc8f3b576ef4d41758a0be8cd8b80820ec46297"
+    },
+    {
+     "name": "PerpUpG0003.LpCancel.cancel_once",
+     "file": "LpCancel.lean",
+     "source": "theorem cancel_once {arr arr' program program' count count' : UInt64} {s v w : SvmState} {x y : Unit}\n    (h : cancelLpRequest arr program count s = .ok x v) (i : Input s arr 12) (own : Near s program) (room : 2048 ≤ s.stackSp.toNat)\n    (i' : Input v arr' 12) (own' : Near v program') (room' : 2048 ≤ v.stackSp.toNat)\n    (same : v.readU64 (arr' + 8 * 5) = s.readU64 (arr + 8 * 5)) : cancelLpRequest arr' program' count' v ≠ .ok y w",
+     "fingerprint": "f837121ec67f34b366a35bcbb57fef8d0bbc826793e7b4b3818eef1d34e5793b"
+    }
+   ]
+  },
+  "q6": {
+   "question": 6,
+   "heading": "Is money there for everyone who has not collected after a settlement?",
+   "limits": "only under the assumptions of \"One pool over a history\" (every other instruction leaves the pool's words, records and lots alone, checked by reading the source); not a statement about token balances.",
+   "leftOut": [],
+   "theorems": [
+    {
+     "name": "PerpUpG0003.LpReach.reached_follows",
+     "file": "LpReach.lean",
+     "source": "theorem reached_follows {pool : Pubkey} {start C : Chain} (s : Started pool start) (h : Reached pool start C) :\n    ∃ L, Reach Ledger.empty L ∧ Inv L ∧ Follows C L",
+     "fingerprint": "e18e7830146ce52ca0eb084d537b5885bc659e289adc7d7913da79de455bddc1"
+    },
+    {
+     "name": "PerpUpG0003.LpReach.holders_covered",
+     "file": "LpReach.lean",
+     "source": "theorem holders_covered {L : Ledger} (v : Inv L) : (L.opened.map (dueOf L)).sum ≤ L.unpaid",
+     "fingerprint": "40b0d5ecc90f6256ab40a13cd5dba3b3471e3b06744e81194bf24eb02a465876"
+    },
+    {
+     "name": "PerpUpG0003.LpReach.unpaid_is",
+     "file": "LpReach.lean",
+     "source": "theorem unpaid_is {L : Ledger} (v : Inv L) : L.unpaid = sumTo (fun n => setAside L n - collected L n) L.epoch",
+     "fingerprint": "52bac44b706e050b3adf991c3781065df86fba993fe8ce3596b9d4d90b887526"
+    },
+    {
+     "name": "PerpUpG0003.LpReach.collected_le",
+     "file": "LpReach.lean",
+     "source": "theorem collected_le {L : Ledger} {n total quote : Nat} (v : Inv L) (rec : L.record n = some (total, quote)) :\n    collected L n ≤ quote",
+     "fingerprint": "52edf78d702b84a7fa6059a7aacd8bc9e8d7c07592473e728fd6ca71054c27eb"
+    },
+    {
+     "name": "PerpUpG0003.LpReach.lots_apart",
+     "file": "LpReach.lean",
+     "source": "theorem lots_apart {L : Ledger} (v : Inv L) :\n    (lots L).Pairwise fun a b => a.epoch = b.epoch → a.start + a.lock ≤ b.start ∨ b.start + b.lock ≤ a.start",
+     "fingerprint": "90c10974923d01404cc4d9825a80ff64fff4b9e9751da2276785284fd1bbdfe9"
+    },
+    {
+     "name": "PerpUpG0003.LpRequests.settle_locked",
+     "file": "LpSettleLocked.lean",
+     "source": "theorem settle_locked {arr data program : UInt64} {s : SvmState} (i : Input s arr 17) (room : 4096 ≤ s.stackSp.toNat)\n    (dn : Near s data) (dd : DataKept s data (s.readU64 (arr + 8 * 1))) (dp : DataKept s (program - 1) (s.readU64 (arr + 8 * 1)))\n    (sh : Shields s (readPubkey s program) (s.readU64 (arr + 8 * 1)))\n    (keys : KeysKept s (fun x => ∃ j : UInt64, SettleKey j ∧ x = s.readU64 (arr + 8 * j)))\n    (ids : DistinctIds (readPubkey s program)) (sys : readPubkey s program ≠ ⟨0, 0, 0, 0⟩) :\n    let a := fun j : UInt64 => s.readU64 (arr + 8 * j)\n    let P := fun j : UInt64 => s.readU64 (arr + 8 + 8 * j)\n    let u := after (do let p ← checkSettleAccounts arr program; let _ ← checkEpochEnd arr p program) s\n    let v := after (prepareStart (arr + 8)) u\n    let w := after (prepareSettlement (arr + 8) (a 1 + 88)) u\n    let pay := worth w a (s.readU64 (a 1 + 88 + Pool.lockedShares))\n    Runs (claims (arr + 8) u ++ (settleCalls P (arr + 8) v ++\n        (creation (a 16) (a 0) (a 15) (w.readU64 (a 15 + 72)) (s.readU64 (data + 1)) epochEndSize (readPubkey s program) ++\n          payout P (a 14) pay)))\n      (fun t => ∃ q, CohortSettled s w q t arr data program a) (settleLocked arr data program) s",
+     "fingerprint": "df2c33c3f207c183d9c8d70d6fd3e4e2f24b76fbdcbd2efd7eb1b88002baf9c8"
+    },
+    {
+     "name": "PerpUpG0003.LpDrawn.collect_drawn",
+     "file": "LpDrawn.lean",
+     "source": "theorem collect_drawn {arr program : UInt64} {s : SvmState} (i : Input s arr 8) (own : Near s program) (room : 2048 ≤ s.stackSp.toNat)\n    (sh : Shields s (readPubkey s program) (s.readU64 (arr + 8 * 1))) (ids : DistinctIds (readPubkey s program)) :\n    let a := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let due := lotPayment (s.readU64 (a 2 + 88 + Lot.start)) (s.readU64 (a 2 + 88 + Lot.lock)) (s.readU64 (a 3 + 88 + End.shares)) (s.readU64 (a 3 + 88 + End.payment))\n    Runs (payment ⟨a 7, a 4, a 6, a 5, a 1, due⟩) (fun t => Collected s t program a due) (collectLocked arr program) s",
+     "fingerprint": "592c29446bc4d17c9b4d9381dd36c21bc3e6098a8e6738380e3a30600ac7b594"
+    },
+    {
+     "name": "PerpUpG0003.LpDrawn.collected_once",
+     "file": "LpDrawn.lean",
+     "source": "theorem collected_once {arr arr' program program' : UInt64} {s t v : SvmState} {u : Unit}\n    (i : Input s arr 8) (own : Near s program) (room : 2048 ≤ s.stackSp.toNat) (first : collectLocked arr program s = .ok u t)\n    (j : Input v arr' 8) (own' : Near v program') (room' : 2048 ≤ v.stackSp.toNat)\n    (same : v.readU64 (arr' + 8 * 2) = s.readU64 (arr + 8 * 2))\n    (unchanged : v.readU64 (s.readU64 (arr + 8 * 2) + 80) = t.readU64 (s.readU64 (arr + 8 * 2) + 80)) :\n    ∀ u' t', collectLocked arr' program' v ≠ .ok u' t'",
+     "fingerprint": "85cda30932dfc7acf21938eaf11b00ad50a5ab2a93ad78fa712c125b720a92e5"
+    }
+   ]
+  },
+  "q7": {
+   "question": 7,
+   "heading": "What happens when a market closes?",
+   "limits": "no theorem says that a settlement or a redemption succeeds; a settlement needs a lock epoch below its maximum, which is out of reach in practice; the holder has to act; burns or deposits from outside change what others are paid; the figures of `last_holder` are calculated amounts, not what arrives.",
+   "leftOut": [],
+   "theorems": [
+    {
+     "name": "PerpUpG0003.LpRequests.settle_locked",
+     "file": "LpSettleLocked.lean",
+     "source": "theorem settle_locked {arr data program : UInt64} {s : SvmState} (i : Input s arr 17) (room : 4096 ≤ s.stackSp.toNat)\n    (dn : Near s data) (dd : DataKept s data (s.readU64 (arr + 8 * 1))) (dp : DataKept s (program - 1) (s.readU64 (arr + 8 * 1)))\n    (sh : Shields s (readPubkey s program) (s.readU64 (arr + 8 * 1)))\n    (keys : KeysKept s (fun x => ∃ j : UInt64, SettleKey j ∧ x = s.readU64 (arr + 8 * j)))\n    (ids : DistinctIds (readPubkey s program)) (sys : readPubkey s program ≠ ⟨0, 0, 0, 0⟩) :\n    let a := fun j : UInt64 => s.readU64 (arr + 8 * j)\n    let P := fun j : UInt64 => s.readU64 (arr + 8 + 8 * j)\n    let u := after (do let p ← checkSettleAccounts arr program; let _ ← checkEpochEnd arr p program) s\n    let v := after (prepareStart (arr + 8)) u\n    let w := after (prepareSettlement (arr + 8) (a 1 + 88)) u\n    let pay := worth w a (s.readU64 (a 1 + 88 + Pool.lockedShares))\n    Runs (claims (arr + 8) u ++ (settleCalls P (arr + 8) v ++\n        (creation (a 16) (a 0) (a 15) (w.readU64 (a 15 + 72)) (s.readU64 (data + 1)) epochEndSize (readPubkey s program) ++\n          payout P (a 14) pay)))\n      (fun t => ∃ q, CohortSettled s w q t arr data program a) (settleLocked arr data program) s",
+     "fingerprint": "df2c33c3f207c183d9c8d70d6fd3e4e2f24b76fbdcbd2efd7eb1b88002baf9c8"
+    },
+    {
+     "name": "PerpUpG0003.LpReach.holders_covered",
+     "file": "LpReach.lean",
+     "source": "theorem holders_covered {L : Ledger} (v : Inv L) : (L.opened.map (dueOf L)).sum ≤ L.unpaid",
+     "fingerprint": "40b0d5ecc90f6256ab40a13cd5dba3b3471e3b06744e81194bf24eb02a465876"
+    },
+    {
+     "name": "PerpUpG0003.LpClosure.last_holder",
+     "file": "LpClosure.lean",
+     "source": "theorem last_holder {s w z t : SvmState} {program data : UInt64} {a : UInt64 → UInt64} (r : Redeemed s w z t program data a)\n    (all : s.readU64 (data + 1) = poolShares w a) :\n    worth w a (s.readU64 (data + 1)) = poolEquity w a ∧ z.readU64 (a 2 + 88 + mintSupply) = 0 ∧\n      poolEquity w a ≤ w.readU64 (a 4 + 88 + Pfl.capital)",
+     "fingerprint": "c334a4f9f5418839d184b4de8f10a7654769cb3ea19acfdbf9efaab7e121408c"
+    },
+    {
+     "name": "PerpUpG0003.LpHandlers.collect_request",
+     "file": "LpHandlers.lean",
+     "source": "theorem collect_request {arr program : UInt64} {s : SvmState} (i : Input s arr 10) (own : Near s program) (room : 2048 ≤ s.stackSp.toNat) :\n    let a := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let user := readPubkey s (a 2 + 88 + Req.user)\n    let quote : Transfer := ⟨a 9, a 3, a 7, a 5, a 1, s.readU64 (a 2 + 88 + Req.owedQuote)⟩\n    let shares : Transfer := ⟨a 9, a 4, a 8, a 6, a 1, s.readU64 (a 2 + 88 + Req.owedShares)⟩\n    Runs (paidTo quote user ++ if shares.amount = 0 then [] else\n        [fun m i => Asks shares m i ∧ ((quote.amount ≠ 0 → KeepsOwner s (OnInput s (Asks quote)) (a 6)) → ownerIn m (a 6) = user)])\n      (fun t => Collected s t program a) (collectRequest arr program) s",
+     "fingerprint": "271d53391f3ca3192b4ae6da32d90978104e70a0559696a390b46fce4deb3ce2"
+    }
+   ]
+  },
+  "q8": {
+   "question": 8,
+   "heading": "What is the most I can lose, and do I get my profit?",
+   "limits": "the free balance is shared by all markets of your portfolio; proved for liquidation, not for losses settled by other instructions; only free balance can be withdrawn; the last claimant's success is not proved.",
+   "leftOut": [
+    "The upstream witness theorems that show the assumptions can be met are replayed by the proofs' own check, not by this one."
+   ],
+   "onRequest": true,
+   "theorems": [
+    {
+     "name": "PerpUpG0003.Trader.bankruptcy_takes_free_balance_and_one_position",
+     "file": "TraderFacts.lean",
+     "source": "theorem bankruptcy_takes_free_balance_and_one_position (c : Chain) (pid : Pubkey)\n    (ms : List TxAccMeta) (sg : List Pubkey) (ix : ByteArray)\n    (S : LocalTxSetup c ms sg ix pid) (live : VaultLive c ms) (classic : pid ≠ splToken2022ProgId)\n    (pos : 0 < ix.size) (op : byteArrayRead ix 0 = IxOp.liquidate)\n    (mode0 : ix.size < 2 ∨ byteArrayRead ix 1 = 0) (ok : coreOk c pid ms sg ix = true) :\n    ∃ dex mkt pfl liqTok mint vault tok rest d' m' p' j,\n      ms = dex :: mkt :: pfl :: liqTok :: mint :: vault :: tok :: rest ∧ j < MAX_LEGS.toNat ∧\n      (runCore c pid ms sg ix).accts dex.key = some d' ∧\n      liqSplFlow c (runCore c pid ms sg ix) vault.key liqTok.key\n        ((Dex.readBytes (c.acctOrEmpty dex.key).data).vaultBalance - (Dex.readBytes d'.data).vaultBalance) ∧\n      (runCore c pid ms sg ix).accts mkt.key = some m' ∧\n      (runCore c pid ms sg ix).accts pfl.key = some p' ∧\n      (PortfolioHeader.readBytes p'.data).capital = 0 ∧\n      (legAt p'.data j).active = 0 ∧\n      (∀ k < MAX_LEGS.toNat, k ≠ j → legAt p'.data k = legAt (c.acctOrEmpty pfl.key).data k) ∧\n      (let m0 := Market.readBytes (c.acctOrEmpty mkt.key).data\n       let p0 := PortfolioHeader.readBytes (c.acctOrEmpty pfl.key).data\n       let l0 := legAt (c.acctOrEmpty pfl.key).data j\n       let missing := Nat.min (liqRawLossNat m0 l0) (2 ^ 64 - 1) -\n         (p0.capital.toNat + l0.lockedMm.toNat + l0.posPnl.toNat)\n       0 < missing ∧ (Market.readBytes m'.data).buffer.toNat = m0.buffer.toNat - Nat.min missing m0.buffer.toNat) ∧\n      (∀ k a, k ≠ dex.key → k ≠ mkt.key → k ≠ pfl.key → k ≠ liqTok.key → k ≠ vault.key →\n        c.accts k = some a →\n        ∃ a', (runCore c pid ms sg ix).accts k = some a' ∧ a'.owner = a.owner ∧ a'.data = a.data)",
+     "fingerprint": "ee052a5e375a7358f0ecc2e2f466fc8da5d71528abfa26d5e2aa0ec38b91fe95"
+    },
+    {
+     "name": "PerpUpG0003.Trader.takeover_touches_one_position",
+     "file": "TraderFacts.lean",
+     "source": "theorem takeover_touches_one_position (c : Chain) (pid : Pubkey)\n    (ms : List TxAccMeta) (sg : List Pubkey) (ix : ByteArray)\n    (S : LocalTxSetup c ms sg ix pid) (live : VaultLive c ms) (classic : pid ≠ splToken2022ProgId)\n    (size : 2 ≤ ix.size) (op : byteArrayRead ix 0 = IxOp.liquidate)\n    (mode1 : byteArrayRead ix 1 = 1) (ok : coreOk c pid ms sg ix = true) :\n    ∃ dex mkt pfl liqTok mint vault tok liqPfl liqOwner tail d' p' j,\n      ms = dex :: mkt :: pfl :: liqTok :: mint :: vault :: tok :: liqPfl :: liqOwner :: tail ∧\n      liqPfl.key ≠ pfl.key ∧ liqOwner.key ∈ sg ∧\n      (PortfolioHeader.readBytes (c.acctOrEmpty liqPfl.key).data).owner = liqOwner.key ∧\n      (runCore c pid ms sg ix).accts dex.key = some d' ∧\n      liqSplFlow c (runCore c pid ms sg ix) vault.key liqTok.key\n        ((Dex.readBytes (c.acctOrEmpty dex.key).data).vaultBalance - (Dex.readBytes d'.data).vaultBalance) ∧\n      (runCore c pid ms sg ix).accts pfl.key = some p' ∧ j < MAX_LEGS.toNat ∧\n      (∀ k < MAX_LEGS.toNat, k ≠ j → legAt p'.data k = legAt (c.acctOrEmpty pfl.key).data k) ∧\n      (∀ k a, k ≠ dex.key → k ≠ mkt.key → k ≠ pfl.key → k ≠ liqTok.key → k ≠ vault.key → k ≠ liqPfl.key →\n        c.accts k = some a →\n        ∃ a', (runCore c pid ms sg ix).accts k = some a' ∧ a'.owner = a.owner ∧ a'.data = a.data)",
+     "fingerprint": "c3c8b21ede2b2889f9fe6d545cde62e7c1f6905fa3e3c328e5ecf19623cc18f0"
+    },
+    {
+     "name": "PerpUpG0003.Trader.loss_split",
+     "file": "TraderFacts.lean",
+     "source": "theorem loss_split (d m p lp : Ptr) (f : Specs.Frame d m p lp) (posPnl loss : UInt64) (allowBankrupt : Bool)\n    (s s' : SvmState) (ret : UInt64 × UInt64) (D : Dex) (M : Market) (H : PortfolioHeader) (L : Leg)\n    (hD : Dex.read s d = D) (hM : Market.read s m = M) (hH : PortfolioHeader.read s p = H)\n    (hL : Leg.read s lp = L) (run : settleFirewallLoss d m p lp posPnl loss allowBankrupt s = .ok ret s') :\n    ∃ fromPnl fromFree fromLock H' L',\n      fromPnl ≤ posPnl ∧ fromFree ≤ H.capital ∧ fromLock ≤ L.lockedMm ∧\n      fromPnl = minU loss posPnl ∧ fromFree = minU (loss - fromPnl) H.capital ∧\n      fromLock = minU (loss - fromPnl - fromFree) L.lockedMm ∧ ret.1 = posPnl - fromPnl ∧ ret.2 = loss - fromPnl - fromFree - fromLock ∧\n      PortfolioHeader.read s' p = H' ∧ Leg.read s' lp = L' ∧\n      H' = { H with capital := H.capital - fromFree, totalLockedMm := H.totalLockedMm - fromLock } ∧\n      L' = { L with lockedMm := L.lockedMm - fromLock } ∧\n      (ret.2 ≠ 0 → H'.capital = 0 ∧ L'.lockedMm = 0)",
+     "fingerprint": "6a82c3c8a2cc2cff156f88f0888d66b18b1fb813486308789870182a697b3b27"
+    },
+    {
+     "name": "PerpUpG0003.Trader.claim_credits_the_funded_share",
+     "file": "TraderFacts.lean",
+     "source": "theorem claim_credits_the_funded_share (c : Chain) (pid : Pubkey) (ms : List TxAccMeta) (sg : List Pubkey)\n    (ix : ByteArray) (S : LocalTxSetup c ms sg ix pid) (live : Live c ms) (pos : 0 < ix.size)\n    (op : byteArrayRead ix 0 = IxOp.claimResolved) (ok : coreOk c pid ms sg ix = true) :\n    ∃ dex mkt pfl rest p' i, ms = dex :: mkt :: pfl :: rest ∧ i < MAX_LEGS.toNat ∧\n      (runCore c pid ms sg ix).accts pfl.key = some p' ∧\n      let m0 := Market.readBytes (c.acctOrEmpty mkt.key).data\n      let p0 := PortfolioHeader.readBytes (c.acctOrEmpty pfl.key).data\n      let l0 := legAt (c.acctOrEmpty pfl.key).data i\n      let paid := resolvedPayoutNat m0 l0\n      m0.status = STATUS_RESOLVED ∧\n      (PortfolioHeader.readBytes p'.data).capital.toNat = p0.capital.toNat + paid ∧\n      (legAt p'.data i).posPnl = 0 ∧\n      (m0.resolvedNum.toNat ≤ m0.resolvedDen.toNat →\n        paid ≤ l0.posPnl.toNat ∧\n        (paid < l0.posPnl.toNat ↔\n          0 < l0.posPnl.toNat ∧ (m0.resolvedDen.toNat = 0 ∨ m0.resolvedNum.toNat < m0.resolvedDen.toNat)))",
+     "fingerprint": "24d00da218ec561370039854c72ea407d2faef2c90dfb73bf29543fefb43c0a9"
+    },
+    {
+     "name": "PerpUpG0003.Trader.claim_after_resolution",
+     "file": "TraderFacts.lean",
+     "source": "theorem claim_after_resolution\n    (c : Chain) (pid : Pubkey) (ms : List TxAccMeta) (sg : List Pubkey) (ix : ByteArray)\n    (S : LocalTxSetup c ms sg ix pid) (live : Live c ms) (pos : 0 < ix.size)\n    (op : byteArrayRead ix 0 = IxOp.resolveMarket) (ok : coreOk c pid ms sg ix = true)\n    (c₂ : Chain) (ms₂ : List TxAccMeta) (sg₂ : List Pubkey) (ix₂ : ByteArray)\n    (S₂ : LocalTxSetup c₂ ms₂ sg₂ ix₂ pid) (live₂ : Live c₂ ms₂) (pos₂ : 0 < ix₂.size)\n    (op₂ : byteArrayRead ix₂ 0 = IxOp.claimResolved) (ok₂ : coreOk c₂ pid ms₂ sg₂ ix₂ = true)\n    (mktKey : Pubkey) (resolved : ms[1]?.map TxAccMeta.key = some mktKey)\n    (claimed : ms₂[1]?.map TxAccMeta.key = some mktKey)\n    (sameRatio : ∀ m', (runCore c pid ms sg ix).accts mktKey = some m' →\n      (Market.readBytes (c₂.acctOrEmpty mktKey).data).resolvedNum = (Market.readBytes m'.data).resolvedNum ∧\n      (Market.readBytes (c₂.acctOrEmpty mktKey).data).resolvedDen = (Market.readBytes m'.data).resolvedDen) :\n    ∃ dex mkt rest dex₂ mkt₂ pfl rest₂ p' i,\n      ms = dex :: mkt :: rest ∧ ms₂ = dex₂ :: mkt₂ :: pfl :: rest₂ ∧ mkt.key = mktKey ∧ mkt₂.key = mktKey ∧ i < MAX_LEGS.toNat ∧\n      (runCore c₂ pid ms₂ sg₂ ix₂).accts pfl.key = some p' ∧\n      let pool := (Market.readBytes (c.acctOrEmpty mkt.key).data).realizedPool.toNat\n      let total := (Market.readBytes (c.acctOrEmpty mkt.key).data).totalPosPnl.toNat\n      let profit := (legAt (c₂.acctOrEmpty pfl.key).data i).posPnl.toNat\n      let paid := if total = 0 then 0 else profit * Nat.min pool total / total\n      (PortfolioHeader.readBytes p'.data).capital.toNat =\n        (PortfolioHeader.readBytes (c₂.acctOrEmpty pfl.key).data).capital.toNat + paid ∧\n      paid ≤ profit ∧ (paid < profit ↔ 0 < profit ∧ (total = 0 ∨ pool < total))",
+     "fingerprint": "38b350c4c0cabbbdb30159ef9290da7b2c33fea51d5d17cc084d8a73206b2eca"
+    }
+   ]
+  },
+  "q9": {
+   "question": 9,
+   "heading": "Can my position be closed although it is healthy?",
+   "limits": "with several positions, one that is backed by less than half, rounded down, of its own margin can be taken over although the portfolio as a whole is healthy. \"You are never closed while healthy\" must not be written.",
+   "leftOut": [
+    "single_position_hypotheses_satisfiable and the upstream per-leg statement are not part of this check."
+   ],
+   "onRequest": true,
+   "theorems": [
+    {
+     "name": "PerpUpG0003.Trader.healthy_single_position_is_refused",
+     "file": "TraderFacts.lean",
+     "source": "theorem healthy_single_position_is_refused (c : Chain) (pid : Pubkey)\n    (dex mkt pfl liqTok mint vault tok : TxAccMeta) (rest : List TxAccMeta) (sg : List Pubkey)\n    (ix : ByteArray) (i : Nat)\n    (bounds : AgaveTxBounds c (dex :: mkt :: pfl :: liqTok :: mint :: vault :: tok :: rest) sg ix)\n    (pos : 0 < ix.size) (op : byteArrayRead ix 0 = IxOp.liquidate)\n    (only : ∀ j < MAX_LEGS.toNat, j ≠ i → (legAt (c.acctOrEmpty pfl.key).data j).active = 0)\n    (minMm : 0 < (Market.readBytes (c.acctOrEmpty mkt.key).data).minMm.toNat)\n    (healthy :\n      let m0 := Market.readBytes (c.acctOrEmpty mkt.key).data\n      let p0 := PortfolioHeader.readBytes (c.acctOrEmpty pfl.key).data\n      let l0 := legAt (c.acctOrEmpty pfl.key).data i\n      liqLegMmNat m0 l0.side l0.rawBasis +\n          (if liqKSide m0 l0 < l0.entryK then Nat.min (liqRawLossNat m0 l0) (2 ^ 64 - 1) else 0) ≤\n        p0.capital.toNat + l0.lockedMm.toNat + l0.posPnl.toNat) :\n    coreOk c pid (dex :: mkt :: pfl :: liqTok :: mint :: vault :: tok :: rest) sg ix = false ∧\n    (runCore c pid (dex :: mkt :: pfl :: liqTok :: mint :: vault :: tok :: rest) sg ix).accts = c.accts",
+     "fingerprint": "c442f97a851eca132e90d287ca010cdad9cff986bf329e553512d60633b6f488"
+    },
+    {
+     "name": "PerpUpG0003.Trader.maintenance_margin_R1",
+     "file": "TraderFacts.lean",
+     "source": "theorem maintenance_margin_R1 (m : Market) (side : UInt8) (rawB : UInt64)\n    (mmBps : m.mmBps = Policy.MARKET_MM_BPS) (minMm : m.minMm = Policy.MARKET_MIN_MM)\n    (open_ : side ≠ SIDE_FLAT) (some_ : 0 < rawB.toNat)\n    (raw : 0 < (if side = SIDE_LONG then m.rawBasisLong.toNat else m.rawBasisShort.toNat))\n    (uncut : (if side = SIDE_LONG then m.rawBasisLong.toNat else m.rawBasisShort.toNat) ≤\n      (if side = SIDE_LONG then m.oiLong.toNat else m.oiShort.toNat)) :\n    liqLegMmNat m side rawB =\n      Nat.max (ceilDiv (ceilDiv (rawB.toNat * m.markPrice.toNat) 1000000 * 1667) 10000) 10000",
+     "fingerprint": "1225ac4e0cf11529aaf69067f26ca1c964fdd0aa6ed211c357b74a631b94f064"
+    },
+    {
+     "name": "PerpUpG0003.Trader.stale_price_is_refused",
+     "file": "TraderFacts.lean",
+     "source": "theorem stale_price_is_refused (c : Chain) (pid : Pubkey)\n    (dex mkt pfl liqTok mint vault tok : TxAccMeta) (rest : List TxAccMeta) (sg : List Pubkey)\n    (ix : ByteArray)\n    (bounds : AgaveTxBounds c (dex :: mkt :: pfl :: liqTok :: mint :: vault :: tok :: rest) sg ix)\n    (pos : 0 < ix.size) (op : byteArrayRead ix 0 = IxOp.liquidate)\n    (maxAge : (Market.readBytes (c.acctOrEmpty mkt.key).data).maxStaleness = Policy.MARKET_MAX_STALENESS_SLOTS)\n    (old : (Market.readBytes (c.acctOrEmpty mkt.key).data).lastOracleSlot.toNat + 9000 < c.slot.toNat) :\n    coreOk c pid (dex :: mkt :: pfl :: liqTok :: mint :: vault :: tok :: rest) sg ix = false ∧\n    (runCore c pid (dex :: mkt :: pfl :: liqTok :: mint :: vault :: tok :: rest) sg ix).accts = c.accts",
+     "fingerprint": "1a356a88da2e7e94f48e75c68b4563d18af4e7c38467bd4498d1d4b4daf58125"
+    }
+   ]
+  },
+  "q10": {
+   "question": 10,
+   "heading": "What fees can be charged?",
+   "limits": "on tiny amounts rounding is large (two atoms can cost one); that the stored rate never changes is proved in the model only; **the trading charge after graduation and the price spread are not bounded by any theorem here.**",
+   "leftOut": [],
+   "theorems": [
+    {
+     "name": "PerpUpG0003.CurveHandlers.sell_runs",
+     "file": "CurveHandlers.lean",
+     "source": "theorem sell_runs {arr data program : UInt64} {s : SvmState} (inp : Input s arr 9) (d : Near s data) (room : 2048 ≤ s.stackSp.toNat)\n    (top : s.stackSp.toNat < ACC_MEM_LO.toNat) :\n    let P := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let c := P 1 + 88\n    let shares := s.readU64 (data + 1)\n    let out := saleOut shares (s.readU64 (P 2 + 88 + Mint.supply)) (s.readU64 (c + Crv.reserve)) (s.readU64 (c + Crv.virtualQuote))\n      (s.readU64 (c + Crv.virtualShares))\n    let fee := saleFee out (s.readU64 (c + Crv.feeBps))\n    Runs ((sale P shares (out - fee) fee).map (Stable (Slots s arr 9) s))\n      (fun t => s.readU8 (P 0 + 1) ≠ 0 ∧ IsQuoteMint s (P 4) ∧ IsTokenProgram s (P 8) ∧\n        (out - fee = 0 → s.readU8 (data + 17) = ACCEPT_ZERO) ∧ s.readU64 (data + 9) ≤ out - fee ∧ out ≤ s.readU64 (c + Crv.reserve) ∧\n        s.readU8 (c + Crv.phase) = phaseOpen ∧ PoolAccounts s P c ∧ PayoutAccount s (P 6) (P 4 + 8) (P 1 + 8) ∧\n        fee.toNat ≤ (out.toNat * (s.readU64 (c + Crv.feeBps)).toNat + 9999) / 10000 ∧ (out - fee).toNat + fee.toNat = out.toNat ∧\n        ∀ key, Shielded s key (P 8) (P 1) → (t.readU64 (c + Crv.reserve)).toNat + out.toNat = (s.readU64 (c + Crv.reserve)).toNat)\n      (sell arr data program) s",
+     "fingerprint": "952465599b76579cc9720e0a9f8f45cd2d8c34b9739694818df41e27a76f7197"
+    },
+    {
+     "name": "PerpUpG0003.CurveHandlers.buy_runs",
+     "file": "CurveHandlers.lean",
+     "source": "theorem buy_runs {arr data program : UInt64} {s : SvmState} (inp : Input s arr 10) (d : Near s data) (room : 2048 ≤ s.stackSp.toNat)\n    (top : s.stackSp.toNat < ACC_MEM_LO.toNat)\n    (beside : data.toNat + 37 ≤ (s.readU64 (arr + 8 * 1)).toNat ∨ (s.readU64 (arr + 8 * 1)).toNat + extent ≤ data.toNat) :\n    let P := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let c := P 1 + 88\n    let bps := s.readU64 (c + Crv.feeBps)\n    let net := min (UInt64.ofNat ((s.readU64 (data + 1)).toNat * BPS.toNat / (BPS + bps).toNat))\n      (s.readU64 (c + Crv.target) - s.readU64 (c + Crv.reserve))\n    let minted := UInt64.ofNat (net.toNat * (s.readU64 (c + Crv.virtualShares)).toNat / (s.readU64 (c + Crv.virtualQuote) + net).toNat)\n    let fee := UInt64.ofNat ((net.toNat * bps.toNat + BPS.toNat - 1) / BPS.toNat)\n    Runs ((purchase P net fee minted).map (Stable (Slots s arr 10) s))\n      (fun t => s.readU8 (P 0 + 1) ≠ 0 ∧ IsQuoteMint s (P 4) ∧ IsTokenProgram s (P 8) ∧ s.readU8 (c + Crv.phase) = phaseOpen ∧ s.readU64 (data + 9) ≤ minted ∧\n        PoolAccounts s P c ∧ fee.toNat = (net.toNat * bps.toNat + 9999) / 10000 ∧\n        (bps.toNat ≤ 10000 → net.toNat + fee.toNat ≤ (s.readU64 (data + 1)).toNat) ∧\n        ∀ key, Shielded s key (P 8) (P 1) → (t.readU64 (c + Crv.reserve)).toNat = (s.readU64 (c + Crv.reserve)).toNat + net.toNat)\n      (buy arr data program) s",
+     "fingerprint": "9267fc02ad44fd190ade5570f0d558a97a519b41b37828ae1b47078cfad41e2d"
+    },
+    {
+     "name": "PerpUpG0003.CurveHandlers.sweep_runs",
+     "file": "CurveHandlers.lean",
+     "source": "theorem sweep_runs {arr program : UInt64} {s : SvmState} (inp : Input s arr 7) (room : 4096 ≤ s.stackSp.toNat)\n    (top : s.stackSp.toNat < ACC_MEM_LO.toNat) (p : s.readU8 (s.readU64 (arr + 8 * 0) + 88 + Crv.phase) ≠ phaseGraduated)\n    (key : Pubkey) (sh : Shielded s key (s.readU64 (arr + 8 * 5)) (s.readU64 (arr + 8 * 0))) :\n    let P := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let c := P 0 + 88\n    Runs ((payment ⟨P 5, P 1, P 3, P 4, P 0, held s (P 1) - s.readU64 (c + Crv.reserve)⟩ ++\n        payment ⟨P 5, P 2, P 3, P 4, P 0, held s (P 2) - keptFees s c⟩).map (Stable (Slots s arr 7) s))\n      (fun t => IsQuoteMint s (P 3) ∧ IsTokenProgram s (P 5) ∧ Treasury s (P 4) ∧ readPubkey s (P 1 + 8) = readPubkey s (c + Crv.escrow) ∧\n        readPubkey s (P 2 + 8) = readPubkey s (c + Crv.feeEscrow) ∧ s.readU64 (c + Crv.reserve) ≤ held s (P 1) ∧\n        t.readU64 (c + Crv.reserve) = s.readU64 (c + Crv.reserve)) (sweep arr program) s",
+     "fingerprint": "a163bb2144d1d62420d527eba43753d238b27a6d354618c048cee63f57cedce5"
+    },
+    {
+     "name": "PerpUpG0003.CurveModel.th9_terms_never_change",
+     "file": "CurveModel.lean",
+     "source": "theorem th9_terms_never_change {target feeBps : Nat} (hv : ValidTerms target feeBps) {s : State}\n    (h : Reachable target feeBps s) : s.target = target ∧ s.feeBps = feeBps",
+     "fingerprint": "c1e1737838848df47dd28f4638b6c350d528c767271746178dda5b6f99eb8b21"
+    },
+    {
+     "name": "PerpUpG0003.LpHandlers.claim_fees",
+     "file": "LpHandlers.lean",
+     "source": "theorem claim_fees {arr program : UInt64} {s : SvmState} (i : Input s arr 5) (room : 2048 ≤ s.stackSp.toNat) :\n    let a := fun i : UInt64 => s.readU64 (arr + 8 * i)\n    let due := claimable (s.readU64 (a 0 + 88 + Pool.treasuryHeld)) (s.readU64 (a 1 + 88 + tokenAmount))\n    Runs [fun m i => Asks ⟨a 4, a 1, a 2, a 3, a 0, due⟩ m i ∧ ownerIn m (a 3) = treasuryOwner]\n      (fun _ => Claimed s program a due) (claimFees arr program) s",
+     "fingerprint": "944c0f7a5ad22ac9a00969460fd2565bebd36a549d7429854075a14067081a95"
+    },
+    {
+     "name": "PerpUpG0003.LpModel.fee_split_exact",
+     "file": "LpModel.lean",
+     "source": "theorem fee_split_exact (W c : UInt64) (hc : c.toNat < 10000) :\n    (lpFee W c).toNat = lpPart W.toNat c.toNat ∧ (nextCarry W c).toNat = carryOf W.toNat c.toNat\n      ∧ (nextCarry W c).toNat < 10000 ∧ (treasuryFee W c).toNat = W.toNat - lpPart W.toNat c.toNat",
+     "fingerprint": "ca5b6c3f36cf6c6e7e3abe834cde8a048437e441ef71cc8721be55b234418c52"
+    },
+    {
+     "name": "PerpUpG0003.LpFees.settle_runs",
+     "file": "LpFees.lean",
+     "source": "theorem settle_runs {block program : UInt64} {s : SvmState} (b : Block s block) (room : 1480 ≤ s.stackSp.toNat)\n    (ip : IsPool s (s.readU64 (block + 8 * Blk.pool)) program)\n    (sh : Shields s (readPubkey s program) (s.readU64 (block + 8 * Blk.pool)))\n    (keys : KeysKept s (fun x => x = s.readU64 (block + 8 * Blk.core)))\n    (other : readPubkey s (s.readU64 (block + 8 * Blk.core) + 8) ≠ readPubkey s program)\n    (core : s.readU64 (block + 8 * Blk.core) = s.readU64 (block + 8 * Blk.pool) ∨\n      Apart (s.readU64 (block + 8 * Blk.core)) (s.readU64 (block + 8 * Blk.pool))) :\n    let P := fun i : UInt64 => s.readU64 (block + 8 * i)\n    let p := P Blk.pool + 88\n    let gone := statusOf (P Blk.market) s = marketGone\n    let reward := s.readU64 (P Blk.market + 88 + Mkt.reward)\n    let returned := returnedOf block p reward s\n    let carry := s.readU64 (p + Pool.feeCarry)\n    let deposit := lpFee (reward - returned) carry + returned\n    Runs (if gone then [] else (if reward = 0 then [] else [Placed (rewards P reward)]) ++\n        (if deposit = 0 then [] else [Placed (moves P (P Blk.feeEscrow) 6 deposit)]))\n      (fun t => t.cpiHandler = s.cpiHandler ∧ Settled s t program block\n        (if gone then s.readU64 (p + Pool.treasuryHeld) else s.readU64 (p + Pool.treasuryHeld) + treasuryFee (reward - returned) carry)\n        (if gone then carry else nextCarry (reward - returned) carry))\n      (settleFees block p) s",
+     "fingerprint": "cd62bb6b78a023da610799af5f8deacef0b5c760da59c4c7bbf20fae52d513f2"
+    }
+   ]
+  }
+ }
+}

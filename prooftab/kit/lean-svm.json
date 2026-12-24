@@ -1,0 +1,12 @@
+{
+ "commit": "82b05a6",
+ "relation": "LeanSVM.Svm.ChainRefines",
+ "argument": 0,
+ "meanings": {
+  "LeanSVM.Svm.ChainRefines": "8e8f10d415918d1540fe0603e69c8c81d0ba586220d2f36cd5839bfd56f9340c",
+  "LeanSVM.defaultCpiHandler": "3efa07e76c89d67b97cf6fdcf17e6c55090892bd7921de03bfb588f25b0e2a64"
+ },
+ "fixedArguments": {
+  "4": "c60ae6709f052b133d06a0159c025c3a83ce24950b9eb8bfbd939507d9b41470"
+ }
+}

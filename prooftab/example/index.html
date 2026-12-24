@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProofTab example</title>
+<style>body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem } pre { white-space: pre-wrap }</style>
+</head>
+<body>
+<h1>ProofTab example</h1>
+<p>One small theorem, <code>Nat.add_comm</code>, checked by your browser. The second run gets one altered piece from the publisher.</p>
+<h2>The published proof</h2>
+<p id="proof" role="status">Checking…</p>
+<h2>The same with one altered piece</h2>
+<p id="altered" role="status">Checking…</p>
+<script type="module">
+import { openProof } from "/kit/live.js";
+import { claim } from "./claim.js";
+
+for (const folder of ["proof", "altered"]) {
+  const line = document.getElementById(folder);
+  try {
+    const proof = await openProof(claim(folder));
+    await proof.forget(); // an example: check again on every visit
+    let failed;
+    const { proof: result } = await proof.start((event) => { if (event.type === "failed") failed = event.reason; }).done;
+    line.textContent = result.outcome === "proved" ? "Proved: the statement this page expects holds."
+      : result.outcome === "refused" ? `Refused. ${failed}`
+      : result.outcome === "other" ? "This is a proof of a different statement."
+      : `Could not be checked. ${failed ?? ""}`;
+    line.dataset.outcome = result.outcome;
+  } catch (error) {
+    line.textContent = `Could not be checked. ${error.message}`;
+    line.dataset.outcome = "unavailable";
+  }
+}
+</script>
+</body>
+</html>

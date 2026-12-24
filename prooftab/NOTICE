@@ -1,0 +1,34 @@
+ProofTab by PerpUp Labs
+Copyright 2026 The PerpUp Authors
+Licensed under the Apache License, Version 2.0 (../LICENSE).
+
+This folder contains or builds on the following work of others.
+
+nanoda_lib, by Chris Bailey, Apache-2.0
+  https://github.com/ammkrn/nanoda_lib at 7aa17cf6d5aca6a298db935f5a317076db2d1e25
+  The checker that reads a proof and checks it. It is compiled into kit/checker.wasm with the changes
+  in checker/nanoda-wasm.patch. Its licence is kit/LICENSE-nanoda.
+
+Archivo font, The Archivo Project Authors, SIL Open Font License 1.1
+  page/font/archivo.woff2, licence in page/font/OFL.txt.
+
+Lean 4, Apache-2.0
+  https://github.com/leanprover/lean4, version 4.36.0. tests/fixtures/ and the pieces under example/
+  are exports of declarations from Lean's core library.
+
+Rust crates compiled into kit/checker.wasm (licence texts in THIRD-PARTY-LICENSES.txt)
+  equivalent 1.0.1        Apache-2.0 OR MIT
+  hashbrown 0.16.1        MIT OR Apache-2.0
+  indexmap 2.13.0         Apache-2.0 OR MIT
+  itoa 1.0.15             MIT OR Apache-2.0
+  memchr 2.7.6            Unlicense OR MIT
+  num-bigint 0.5.1        MIT OR Apache-2.0
+  num-integer 0.1.47      MIT OR Apache-2.0
+  num-traits 0.2.19       MIT OR Apache-2.0
+  rustc-hash 1.1.0        Apache-2.0 OR MIT
+  ryu 1.0.20              Apache-2.0 OR BSL-1.0
+  semver 1.0.27           MIT OR Apache-2.0
+  serde 1.0.228           MIT OR Apache-2.0
+  serde_core 1.0.228      MIT OR Apache-2.0
+  serde_json 1.0.145      MIT OR Apache-2.0
+The binary also holds parts of the Rust 1.90.0 standard library (MIT OR Apache-2.0, used here under Apache-2.0).

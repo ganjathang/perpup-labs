@@ -46,3 +46,98 @@ The proofs cover Lean functions and models. They say nothing about prices, and a
 ## Built on
 
 [nanoda](https://github.com/ammkrn/nanoda_lib) is an independent checker for Lean 4, written in Rust. We adapted it for the browser and compiled it to WebAssembly. Cutting a proof into pieces, joining them and the page are ours. The proofs are written in [Lean 4](https://github.com/leanprover/lean4) with [lean-svm](https://github.com/aeyakovenko/lean-svm) and [Percolator Lean](https://github.com/aeyakovenko/percolator-lean).
+
+# For developers
+
+This folder is ProofTab itself, so that you can check your own Lean 4 proofs in your visitors' browsers.
+
+| Folder | What is in it |
+| --- | --- |
+| [kit/](kit/) | The browser library, with the built checker `checker.wasm`. No runtime dependencies. |
+| [checker/](checker/) | The Rust wrapper around nanoda, our patch and the build script. |
+| [split/](split/) | The tools that cut a Lean export into pieces, check them and write the part list. |
+| [page/](page/) | The page at prooftab.perpup.fun. |
+| [example/](example/) | A small proof that passes, and the same with one altered piece that does not. |
+| [tests/](tests/) | Tests of the kit, among them inputs that try to pass a proof that should fail. |
+
+## Quick start
+
+With Node 24 or newer and git:
+
+```sh
+git clone https://github.com/ganjathang/perpup-labs
+cd perpup-labs/prooftab
+node example/serve.mjs      # open the address it prints
+sh test.sh                  # all tests
+```
+
+The example page shows two results: the published proof of `Nat.add_comm` passes, and the one with an altered piece is refused by the checker.
+
+## Use it on your own page
+
+Copy `kit/` to your web server and call it from your page:
+
+```js
+import { openProof } from "./kit/live.js";
+
+const proof = await openProof({
+  manifest: "proofs/manifest.json",
+  theorem: "My.theorem",
+  statement: "…",   // the fingerprint, written into your page
+});
+const { proof: result } = await proof.start(onEvent).done;
+result.outcome;     // "proved", "refused", "other" (a different statement), "unavailable" or "stopped"
+```
+
+`kit/live.d.ts` describes this entry point and `kit/kit.d.ts` the events. `proof.download()` fetches everything ahead, so the check then runs without a connection.
+
+Two rules keep the answer yours:
+
+- **Give ProofTab its own origin**, for example its own subdomain. The browser remembers checked pieces, and any script on the same origin could write a false entry there.
+- **Pin the statement fingerprint in your page.** It covers the statement and everything behind its constants. Never take it, or the checker, from whoever publishes the proof. A publisher supplies pieces and a part list, nothing else.
+
+Serve your pages with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. Firefox needs them for deep proofs.
+
+## Make pieces from your own proof
+
+You need Rust 1.90.0 and an export of your proof from [lean4export](https://github.com/leanprover/lean4export) (format 3.1.0, Lean 4.36.0).
+
+```sh
+cargo build --release --locked --manifest-path split/Cargo.toml
+split/target/release/prooftab-split export.ndjson pieces --keep My.theorem
+node split/check-parts.mjs My.theorem pieces                       # prints the statement and its fingerprint
+node split/pack.mjs My.theorem web/proofs manifest.json pieces      # what you upload
+```
+
+Run these on your own build of the proof. Read the printed statement, then copy its fingerprint into your page. `check-parts.mjs` also tells you that the pieces check before a visitor tries.
+
+To build the checker yourself: `checker/build.sh`, with the Rust target `wasm32-unknown-unknown`.
+
+## What a pass means
+
+The named theorem, with exactly the pinned statement, was accepted by the checker in this browser, piece by piece, and the pieces fit together. It rests on Lean's three standard axioms at most: `propext`, `Quot.sound` and `Classical.choice`. [split/HOW-IT-HOLDS.md](split/HOW-IT-HOLDS.md) has the argument and what it rests on, including one step that is reasoned and not machine-checked.
+
+What it does not mean:
+
+- It does not tell you that the statement says what you hope it says. Read the statement.
+- It says nothing about the rest of the export. The splitter leaves out what the theorem does not need.
+- It does not tie the proof to a deployed program. The kit can compare a program on Solana with a published hash, which is a separate question.
+
+A download that breaks off, a browser that runs out of memory or a server that stays busy ends as "could not be checked", never as a failed proof.
+
+## Limits
+
+- Built for Lean 4.36.0. The fingerprints of the built-in names in `kit/known.json` belong to that version, and another one is refused.
+- A single declaration cannot be split, so a very large one makes a large piece.
+- Large proofs need time and memory: our largest questions load about 25 MB and are better on a computer.
+- Where a browser forbids the compilation of WebAssembly, or runs without it, as in some hardened modes, the answer is "could not be checked".
+- Comparing programs on Solana works with Devnet.
+
+## What is whose
+
+- **nanoda**, by Chris Bailey, Apache-2.0: reading the export and checking every declaration. [ammkrn/nanoda_lib](https://github.com/ammkrn/nanoda_lib) at commit [`7aa17cf`](https://github.com/ammkrn/nanoda_lib/tree/7aa17cf6d5aca6a298db935f5a317076db2d1e25). Our patch keeps the text of a refusal, continues deep recursions on a fresh call stack and makes a few fields readable. It changes no rule of the checker.
+- **Ours**: the splitter, the piece format, the fingerprints, the joiner, the statement text, the browser library, the Solana reader, the page and the tests.
+
+## Licence
+
+Apache-2.0, like this repository. [NOTICE](NOTICE) lists the work of others with its licences.
