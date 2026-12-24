@@ -38,7 +38,7 @@ const supported = typeof WebAssembly === "object" && typeof Worker === "function
 const phone = (matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 700) || (navigator.deviceMemory !== undefined && navigator.deviceMemory <= 4);
 
 /* What the browser knows about each question: the proof, the pieces it keeps and the limits from the build. */
-const proofs = new Map(), details = new Map();
+const proofs = new Map(), details = new Map(), theorems = [];
 let source = { checker: () => 0 }, checkerSpent = false, pressable = 0;
 /** The question on screen. A new screen gets a new object, so whatever was asked for an earlier one is dropped. */
 let current;
@@ -301,7 +301,7 @@ function sourceLine({ proof, step, truth }) {
 
 function paintMath() {
   drawMath(math.querySelector(".in"), {
-    question: current.question, claim: claimOf(current.id), state: current.truth, parts: proofOf(current.id)?.parts ?? [], details: details.get(current.question.readme),
+    question: current.question, claim: claimOf(current.id), state: current.truth, parts: proofOf(current.id)?.parts ?? [], details: details.get(current.question.readme), theorems,
   }, forget);
 }
 function openMath(key) {
@@ -678,7 +678,10 @@ placeBoard();
 drawBoard();
 
 fetch(new URL("../data/questions.json", import.meta.url)).then((r) => (r.ok ? r.json() : undefined)).then((data) => {
-  for (const entry of Object.values(data?.entries ?? {})) if (entry.question) details.set(entry.question, entry);
+  for (const entry of Object.values(data?.entries ?? {})) {
+    if (entry.question) details.set(entry.question, entry);
+    theorems.push(...(entry.theorems ?? []));
+  }
 }).catch(() => {});
 
 // Before the lists are awaited: what the address asks for must never undo what the visitor does meanwhile.

@@ -18,7 +18,7 @@ A part checks its *own* declarations. For everything else they use, it carries a
 
 The checker writes one line per declaration, in file order: kind, *checked* or *assumed*, fingerprint, names. For a checked declaration that somebody asked for, the report also holds its text and the fingerprint the text belongs to, see [The displayed text](#the-displayed-text). *Checked* means that nanoda's own `check_declar` accepted it in this run. Everything else is *assumed*. An axiom is always *assumed*.
 
-The fingerprint is a SHA-256 over what nanoda has read, not over the text of the file. It covers the name, the universe parameters, the type, the value, the reducibility hint, all marks and numbers of inductive types, and the recursor rules. Where a declaration mentions a constant, the fingerprint of that constant goes in as well. So it covers everything behind a declaration. Of a mentioned theorem only the statement goes in. **Names of bound variables are not part of the fingerprint**, nor are bracket kinds and the `nondep` mark, because the kernel gives them no meaning. Two statements with one fingerprint can therefore show different variable names.
+The fingerprint is a SHA-256 over what nanoda has read, not over the text of the file. It covers the name, the universe parameters, the type, the value, the reducibility hint, all marks and numbers of inductive types, and the recursor rules. Where a declaration mentions a constant, the fingerprint of that constant goes in as well. So it covers everything behind a declaration. Of a mentioned theorem or `opaque` constant only the statement goes in: **the body of an `opaque` constant is not covered** by the fingerprint of what mentions it, although the body is checked. An application that relies on such a body has to pin that constant's own `full` fingerprint, which the joiner returns through `meaning(name)`. **Names of bound variables are not part of the fingerprint**, nor are bracket kinds and the `nondep` mark, because the kernel gives them no meaning. Two statements with one fingerprint can therefore show different variable names.
 
 ### When the joiner says yes
 
@@ -61,7 +61,7 @@ It does not rest on the splitter, the manifest, the file names or the publisher.
 - Every constant starts with `@` and shows all arguments and universes. Every universe parameter starts with `$`.
 - A part of a name that is not a plain word stands in «», so `Eq` followed by a part `{1}` reads `@Eq.«{1}»` and the real equality `@Eq.{1}`.
 - Every variable has a name that no other variable and no constant in the text has. If needed it is changed visibly (`y` becomes `y_1`).
-- Unusual characters are written as `\u{..}`. Names with control or invisible characters are refused.
+- Unusual characters are written as `\u{..}`. A name of a constant or a universe with control or invisible characters is refused. Names of bound variables are not refused: they are not part of the fingerprint, and the text shows `x` for one that is not a plain ASCII word.
 - A text longer than 200 KB is left out, and the result says so (`null`).
 
 The aim is that two different statements never give the same text, **as long as the constants in them mean the same**. `tests/text.test.mjs` tries it with 6,000 generated statements. That is a test and no proof. It covers names, universes, binders and constants, not `let`, projections and literals. The text shows the names of constants, not their definitions: two proofs with different definitions of `P` can show the same text and have different fingerprints. Of an inductive type it shows the type only, not its constructors.
@@ -77,7 +77,7 @@ Only a checked declaration gets a text. The joiner takes it from the part that c
 - a definition with another value or hint, a definition passed off as an axiom,
 - an inductive type with changed marks, field counts or recursor rules,
 - circles over two and three parts, a theorem that proves itself,
-- one name with two meanings, names that only look alike, a name with a line break or an invisible character,
+- one name with two meanings, names that only look alike, a constant name with a line break or an invisible character,
 - a standard axiom name with a false statement,
 - a built-in name such as `Nat.add` with another definition (rule 4),
 - cut or damaged part files and reports.

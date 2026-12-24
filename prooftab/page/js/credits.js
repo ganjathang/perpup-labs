@@ -36,7 +36,22 @@ function link(words, address) {
 
 const words = (className, text) => node("p", className, ...segments(text).map(([said, address]) => (address ? link(said, address) : said)));
 
+/** The notices of the checker and of what is compiled into it, fetched when somebody asks for them. */
+function licences() {
+  const summary = node("summary", "link", FOOTER.licenses), body = node("pre", "");
+  const box = node("details", "licences", summary, body);
+  body.tabIndex = 0;
+  let asked = false;
+  box.addEventListener("toggle", () => {
+    if (!box.open || asked) return;
+    asked = true;
+    import("./notices.js").then(({ NOTICES }) => { body.textContent = NOTICES; },
+      () => { asked = false; body.textContent = FOOTER.licensesFailed; });
+  });
+  return box;
+}
+
 /** One line that is always there, and the two paragraphs behind a button that starts closed. */
 export function drawFooter(root) {
-  root.replaceChildren(words("line", FOOTER.line), node("details", "", node("summary", "link", FOOTER.more), ...FOOTER.about.map((text) => words("", text))));
+  root.replaceChildren(words("line", FOOTER.line), node("details", "", node("summary", "link", FOOTER.more), ...FOOTER.about.map((text) => words("", text))), licences());
 }

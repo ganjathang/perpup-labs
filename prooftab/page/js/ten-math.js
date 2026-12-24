@@ -21,12 +21,19 @@ const scroller = (className, label, child) => {
   return el;
 };
 
-/** `details`: the entry of data/questions.json for this question, when the build has one. */
-function statementSection({ question, claim, state, details }) {
+/** The text of every theorem of a claim, taken from any entry of data/questions.json: one with the same name and
+ *  the pinned fingerprint. A question can rest on a theorem whose text stands with another question. */
+export function textsOf(claim, theorems) {
+  const pinned = statements(claim);
+  return new Map(theorems.filter((t) => t.source && pinned[t.name] === t.fingerprint).map((t) => [t.name, t.source]));
+}
+
+/** `theorems`: those of all entries of data/questions.json, when the build has them. */
+function statementSection({ question, claim, state, theorems = [] }) {
   const M = TEN.math;
   if (!claim) return section("statement", M.statements, node("p", "", MATH.notYet));
   const pinned = statements(claim);
-  const source = new Map((details?.theorems ?? []).map((t) => [t.name, t.source]));
+  const source = textsOf(claim, theorems);
   const found = (name) => (name === claim.theorem ? state.statement?.fingerprint : state.confirmed[name] === undefined ? undefined : state.confirmed[name] ? pinned[name] : "another one");
   const item = (name) => {
     const text = source.get(name) ?? (name === claim.theorem ? state.statement?.text : undefined);

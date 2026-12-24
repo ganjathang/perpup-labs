@@ -94,7 +94,10 @@ result.outcome;     // "proved", "refused", "other" (a different statement), "un
 Two rules keep the answer yours:
 
 - **Give ProofTab its own origin**, for example its own subdomain. The browser remembers checked pieces, and any script on the same origin could write a false entry there.
-- **Pin the statement fingerprint in your page.** It covers the statement and everything behind its constants. Never take it, or the checker, from whoever publishes the proof. A publisher supplies pieces and a part list, nothing else. The same holds for the whole of `kit/`, with `known.json`: a piece that passes the checker on its own proves nothing, and the joiner with that list decides.
+- **Pin the statement fingerprint in your page.** It covers the statement and everything behind its constants, with one limit: of a theorem or an `opaque` constant it takes in the statement only, not the body. Never take it, or the checker, from whoever publishes the proof. A publisher supplies pieces and a part list, nothing else. The same holds for the whole of `kit/`, with `known.json`: a piece that passes the checker on its own proves nothing, and the joiner with that list decides.
+- **Pin an `opaque` body yourself if you rely on it.** Two proofs whose `opaque P : Prop` hides a true and a false statement give `P → P` the same theorem fingerprint. If your application depends on what such a constant contains, compare `result.proof.meaning("My.constant").full` with the value your page holds for it, and accept the check only if they are equal. That value covers the body. Read it from a run on your own build.
+
+When you publish a copy of `kit/`, keep its `NOTICE`, `LICENSE-nanoda` and `THIRD-PARTY-LICENSES.txt` with it. They carry the licences of what is compiled into `checker.wasm`.
 
 Serve your pages with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. Firefox needs them for deep proofs.
 
@@ -121,6 +124,7 @@ The named theorem, with exactly the pinned statement, was accepted by the checke
 
 What it does not mean:
 
+- It does not fix what an `opaque` constant contains. The pinned fingerprint takes in its statement only.
 - It does not tell you that the statement says what you hope it says. Read the statement.
 - It says nothing about the rest of the export. The splitter leaves out what the theorem does not need.
 - It does not tie the proof to a deployed program. The kit can compare a program on Solana with a published hash, which is a separate question.
@@ -129,7 +133,7 @@ A download that breaks off, a browser that runs out of memory or a server that s
 
 ## Limits
 
-- Built for Lean 4.36.0. The fingerprints of the built-in names in `kit/known.json` belong to that version, and another one is refused.
+- Lean 4.36.0 is the supported version. A built-in name whose fingerprint differs from the one in `kit/known.json` is refused. An export is not refused for its version number, so other versions are untested and unsupported.
 - A single declaration cannot be split, so a very large one makes a large piece.
 - Large proofs need time and memory: our largest questions load about 25 MB and are better on a computer.
 - Where a browser forbids the compilation of WebAssembly, or runs without it, as in some hardened modes, the answer is "could not be checked".
@@ -142,4 +146,4 @@ A download that breaks off, a browser that runs out of memory or a server that s
 
 ## Licence
 
-Apache-2.0, like this repository. [NOTICE](NOTICE) lists the work of others with its licences.
+Apache-2.0, like this repository. [NOTICE](NOTICE) lists the work of others with its licences. What the checker is built from is listed in [kit/NOTICE](kit/NOTICE).

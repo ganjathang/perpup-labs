@@ -3,7 +3,7 @@
 import { drawFooter } from "./credits.js";
 
 const query = new URLSearchParams(location.search);
-const guided = query.get("mode") === "demo" || ["rule", "example", "sum", "large"].includes(query.get("proof"));
+const guided = ["rule", "example", "sum", "large"].includes(query.get("proof"));
 
 drawFooter(document.querySelector(".built"));
 document.querySelector(guided ? "#ten" : "#guided").remove();

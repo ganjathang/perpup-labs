@@ -221,6 +221,8 @@ main { min-height: 100svh; }
 .built summary { cursor: pointer; list-style: none; }
 .built summary::-webkit-details-marker { display: none; }
 .built details p + p { margin-top: .7em; }
+.built .licences { margin-top: .7em; }
+.built pre { max-height: 60vh; overflow: auto; margin-top: .7em; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .75rem; }
 /* A finger target around a name in running text; the padding of an inline box moves no line. */
 .built a { padding-block: 1.05em; white-space: nowrap; }
 

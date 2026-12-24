@@ -17,7 +17,7 @@ const title = $("#title"), say$ = $(".say");
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const stage = createStage($(".stage"));
 const query = new URLSearchParams(location.search);
-const mode = query.get("mode") === "demo" ? "demo" : "live";
+const mode = "live"; // no recordings are published with this copy, so the demo cannot be chosen
 /* A recording says so wherever a result can be read or heard. */
 const { mark, long } = MODES[mode];
 const marked = (text) => (mark ? `${mark}. ${text}` : text);

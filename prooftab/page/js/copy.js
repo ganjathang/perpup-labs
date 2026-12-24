@@ -134,6 +134,8 @@ export const MATH = {
 export const FOOTER = {
   line: "Built by [PerpUp Labs]. Checked by [nanoda], an independent open-source Lean checker by [Chris Bailey].",
   more: "What ProofTab is built on",
+  licenses: "Licenses",
+  licensesFailed: "The license texts could not be loaded. Open this again to retry.",
   about: [
     "ProofTab checks Lean proofs right in your browser. It uses [nanoda] by [Chris Bailey], an independent open-source checker that goes through a proof step by step. The proofs are written in [Lean 4], an open-source language for programs and mathematical proofs.",
     "PerpUp's programs are built with [lean-svm] by [Anatoly Yakovenko], which describes in Lean how a Solana program runs. The engine behind trading and liquidations is his [percolator-lean], and our proofs about it build on his. [PerpUp Labs] wrote the proofs about PerpUp and built what brings a check into a browser tab: it splits a proof into pieces, compares their fingerprints and joins the results.",
