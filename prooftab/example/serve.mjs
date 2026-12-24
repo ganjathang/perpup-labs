@@ -1,7 +1,7 @@
 // node example/serve.mjs [port] [folder], then open the address it prints. Local only. The folder holds the page
 // (index.html, claim.js and the packed proofs); it is this one unless another is named. The kit is ../kit.
 import { createServer } from "node:http";
-import { realpathSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { readFile, realpath } from "node:fs/promises";
 import { extname, join, normalize, resolve, sep } from "node:path";
 
@@ -30,7 +30,7 @@ export function serve({ port = 8849, root = import.meta.dirname } = {}) {
   return new Promise((done) => server.listen(port, "127.0.0.1", () => done(server)));
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === import.meta.filename) { // import.meta.main needs Node 24.2
+if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === import.meta.filename) { // import.meta.main needs Node 24.2
   const port = Number(process.argv[2] ?? 8849);
   await serve({ port, root: resolve(process.argv[3] ?? import.meta.dirname) });
   console.log(`http://127.0.0.1:${port}/`);

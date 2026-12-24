@@ -2,7 +2,7 @@
 // node make-known.mjs          compares web/known.json with tests/fixtures/builtins.ndjson.gz
 // node make-known.mjs --write  writes it. Review the difference before you commit it.
 // How the export is made: README, "Known fingerprints".
-import { readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { openChecker } from "../kit/checker.js";
 import { BUILT_IN } from "../kit/join.js";
@@ -28,7 +28,7 @@ export async function makeKnown() {
   return `${JSON.stringify(known, null, 1)}\n`;
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === import.meta.filename) { // import.meta.main needs Node 24.2
+if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === import.meta.filename) { // import.meta.main needs Node 24.2
   const made = await makeKnown();
   const same = made === readFileSync(here("../kit/known.json"), "utf8");
   if (process.argv.includes("--write")) writeFileSync(here("../kit/known.json"), made);

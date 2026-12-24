@@ -3,7 +3,7 @@
 // https://prooftab.perpup.fun unless --offline is given. The page checks every piece against its pins,
 // so where a piece came from does not decide anything.
 import { createServer } from "node:http";
-import { realpathSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { readFile, realpath } from "node:fs/promises";
 import { extname, join, normalize, sep } from "node:path";
 
@@ -43,7 +43,7 @@ export function serve({ port = 8848, fetchMissing = true } = {}) {
   return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve(server)));
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === import.meta.filename) { // import.meta.main needs Node 24.2
+if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === import.meta.filename) { // import.meta.main needs Node 24.2
   const args = process.argv.slice(2);
   const port = Number(args.find((a) => /^\d+$/.test(a)) ?? 8848);
   await serve({ port, fetchMissing: !args.includes("--offline") });
