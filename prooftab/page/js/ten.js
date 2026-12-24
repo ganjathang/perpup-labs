@@ -623,9 +623,13 @@ async function runAgain() {
   const cleaned = await proofOf(id).forget().then(() => true, () => false);
   await refresh(id);
   if (current !== mine) return;
+  // The press is gone if the page was left meanwhile; one made since may already have started the run.
+  const wanted = mine.pressed;
   mine.pressed = false;
-  if (cleaned) start();
-  else unfinished();
+  if (mine.step !== "picture") return;
+  if (!cleaned) unfinished();
+  else if (wanted) start();
+  else draw();
 }
 
 const ACTIONS = {
@@ -655,7 +659,11 @@ addEventListener("popstate", () => {
   if (questionOf(id)) open(id, { from: list.children[id - 1].firstChild });
   else toBoard();
 });
-addEventListener("pagehide", () => { if (current?.step === "run" && !current.truth.result) store.end(); });
+addEventListener("pagehide", () => {
+  if (current?.step === "run" && !current.truth.result) store.end();
+  // A browser may keep the page and bring it back: a press that is still waiting must not start anything then.
+  if (current?.pressed) { current.pressed = false; draw(); }
+});
 boardView.querySelector(".all-math").addEventListener("click", () => { open(1, { push: true }); openMath("statement"); });
 boardView.querySelector(".forget").addEventListener("click", forget);
 
