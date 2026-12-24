@@ -22,10 +22,10 @@ Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246c
 
 ## 1. Write a theorem
 
-Appending a list to itself doubles its length. Everything goes into a new folder `demo`. If one is left from an earlier run, the first line renames it, so nothing is deleted and nothing old gets in the way.
+Appending a list to itself doubles its length. Everything goes into a new folder `demo`. If one is left from an earlier run, the first line moves it into a new folder named after the date and time, so nothing is deleted and nothing old gets in the way.
 
 ```sh
-if [ -e demo ]; then mv demo "demo-$(date +%Y%m%d-%H%M%S)"; fi
+if [ -e demo ]; then mv demo "$(mktemp -d "demo-$(date +%Y%m%d-%H%M%S)-XXXXXX")/"; fi
 mkdir demo
 cat > demo/Demo.lean <<'END'
 theorem Demo.length_twice (xs : List Nat) : (xs ++ xs).length = 2 * xs.length := by
