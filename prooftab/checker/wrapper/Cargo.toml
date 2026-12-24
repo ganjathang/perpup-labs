@@ -9,7 +9,7 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-nanoda_lib = { path = "nanoda" }
+nanoda_lib = { path = "../nanoda" }
 
 # Same settings as nanoda's own release profile; overflow checks stay on.
 [profile.release]

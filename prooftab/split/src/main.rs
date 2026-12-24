@@ -3,7 +3,7 @@
 //! Cuts a lean4export file into chunks that nanoda can check one by one. See
 //! HOW-IT-HOLDS.md for why the parts together prove the whole.
 
-#[path = "../../checker/src/columns.rs"]
+#[path = "../../checker/wrapper/src/columns.rs"]
 #[allow(dead_code)]
 mod columns;
 mod export;

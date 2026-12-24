@@ -4,7 +4,7 @@
 A tool cuts the export into parts. Each part is checked alone, in any order, in one or several workers. Then our joiner decides whether the parts together prove the theorem.
 
 - `split/` cuts. It is not trusted.
-- `checker/src/chunk.rs` and `fingerprint.rs` run nanoda on one part and write a report. Trusted.
+- `checker/wrapper/src/chunk.rs` and `fingerprint.rs` run nanoda on one part and write a report. Trusted.
 - `kit/join.js` decides. Trusted. About 150 lines.
 
 ### What a part contains
@@ -56,7 +56,7 @@ It does not rest on the splitter, the manifest, the file names or the publisher.
 
 ### The displayed text
 
-`checker/src/statement.rs` writes it, not nanoda's printer. It is meant for reading. What counts is the fingerprint that the page has pinned.
+`checker/wrapper/src/statement.rs` writes it, not nanoda's printer. It is meant for reading. What counts is the fingerprint that the page has pinned.
 
 - Every constant starts with `@` and shows all arguments and universes. Every universe parameter starts with `$`.
 - A part of a name that is not a plain word stands in «», so `Eq` followed by a part `{1}` reads `@Eq.«{1}»` and the real equality `@Eq.{1}`.
