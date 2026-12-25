@@ -148,7 +148,7 @@ export const PART_STATES = { planned: "waiting", loading: "loading", checking: "
 /** The ten questions: every sentence of the board and the question screens that is not about one question. */
 export const TEN = {
   board: { title: "Don't take our word for it.", text: "Ten questions about your money. Pick one, and your own device checks the proof. No wallet needed.", count: (n) => `${n} of 10 checked in this browser`, label: "The ten questions" },
-  all: { title: "All ten check out.", text: "Ten rules of our source code, checked on your own device. Nobody had to vouch for them.", math: "See the math" },
+  all: { title: "All ten check out.", text: "Ten rules of our source code, checked on your own device under the conditions each proof names.", math: "See the math" },
   kicker: CHAIN_STATUS.kicker,
   back: "All ten questions",
   example: "Example",
@@ -245,7 +245,7 @@ export const READ = {
     items: [
       ["Lean", "Its checker and three standard axioms. In this tab, also your browser and our code that splits and joins the proofs."],
       ["The compiler", "It turns the source we prove into the program that runs. The proofs use test addresses."],
-      ["Solana", "Our models match it, and called programs carry out their orders. If a transaction fails, the programs' changes roll back. Its fee is still paid."],
+      ["Solana", "Our models match it, and called programs carry out their orders. Questions 2 and 7 also assume strict limits on what those programs write, which we haven't shown for real runs yet. If a transaction fails, the programs' changes roll back. Its fee is still paid."],
       ["The price", "On Devnet, one publisher signs both observations. The program checks signatures, age and agreement, not whether the market was read honestly."],
       ["Devnet USDC", "Circle can freeze token accounts."],
       ["Not proved yet", "Trading charges and the spread."],

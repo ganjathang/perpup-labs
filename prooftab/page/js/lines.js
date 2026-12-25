@@ -13,7 +13,7 @@ export const LINES = {
     { theorem: sell, piece: "(out - fee = 0 → s.readU8 (data + 17) = ACCEPT_ZERO)", says: "If nothing is left after the fee, the sale has to say that it accepts zero." },
     { theorem: sell, piece: "(out - fee).toNat + fee.toNat = out.toNat", says: "What is left and the fee add up to the whole sale amount." },
   ] },
-  2: { when: "These lines describe a successful collection. They assume called programs write only to accounts marked writable for them, and that the share destination is neither the money escrow nor the money destination.", pairs: [
+  2: { when: "These lines describe a successful collection. They assume strict limits on what called programs write, which we haven't shown for real runs yet, and that the share destination is neither the money escrow nor the money destination.", pairs: [
     { theorem: t("LpDistinct.collect_request_owner"), piece: "let user := readPubkey s (a 2 + 88 + Req.user)", says: "“The user” is the wallet recorded in the request." },
     { theorem: t("LpDistinct.collect_request_owner"), piece: "paidTo ⟨a 9, a 3, a 7, a 5, a 1, s.readU64 (a 2 + 88 + Req.owedQuote)⟩ user", says: "Any money owed is ordered in full to a token account owned by that wallet. Zero means no money order." },
     { theorem: t("LpDistinct.collect_request_owner"), piece: "paidTo ⟨a 9, a 4, a 8, a 6, a 1, s.readU64 (a 2 + 88 + Req.owedShares)⟩ user", says: "Any shares owed are ordered in full to a token account owned by that wallet. Zero means no share order." },
@@ -39,7 +39,7 @@ export const LINES = {
     { theorem: t("LpHandlers.claim_fees"), piece: "let due := claimable (s.readU64 (a 0 + 88 + Pool.treasuryHeld)) (s.readU64 (a 1 + 88 + tokenAmount))", says: "The treasury can claim the smaller of two amounts: its recorded fees, or the fee account's balance." },
     { theorem: t("LpHandlers.claim_fees"), piece: "Asks ⟨a 4, a 1, a 2, a 3, a 0, due⟩ m i ∧ ownerIn m (a 3) = treasuryOwner", says: "The order is for that amount, into an account owned by the treasury named in the program." },
   ] },
-  7: { when: "These lines are about the pool's records after any history of the steps the model allows.", pairs: [
+  7: { when: "These lines are about the pool's records after any history of the steps the model allows. Its steps assume strict limits on what called programs write, which we haven't shown for real runs yet.", pairs: [
     { theorem: t("LpReach.reached_follows"), piece: "(s : Started pool start) (h : Reached pool start C)", says: "The pool passed its first checks and had no settlement records or locked lots. Since then it took only steps the model has." },
     { theorem: t("LpReach.reached_follows"), piece: "∃ L, Reach Ledger.empty L ∧ Inv L ∧ Follows C L", says: "Then a ledger that started empty keeps its rules and agrees with the records the pool tracks." },
     { theorem: t("LpReach.holders_covered"), piece: "(L.opened.map (dueOf L)).sum ≤ L.unpaid", says: "Lots not yet collected are together owed at most the recorded unpaid amount. A lot without a settlement record counts as zero." },
