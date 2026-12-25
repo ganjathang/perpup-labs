@@ -190,7 +190,6 @@ export const TEN = {
   solana: { title: `Now on Solana ${CLUSTER_NAME}.`, text: CHAIN_STATUS.solana, link: "Try the Solana step on an earlier program" },
   guidedBack: "Back to the ten questions",
   ends: [
-    ["What you checked", "Rules of the source code. Prices still move, and pools win and lose with their traders."],
     ["What's next", CHAIN_STATUS.next],
     ["Where this is going", "Every promise a pool makes, open for anyone to check. No middleman, no \"trust us\". We're early and still experimenting. More rules come here as we prove them."],
   ],
@@ -206,6 +205,52 @@ export const TEN = {
     pieces: (n) => `All ${count(n)} pieces`, head: ["Piece", "State", "Statements", "MB", "Time", "Worker", "Fingerprint"],
     generation: "Generation 3", needs: "The sentence on this page rests on", also: "The same files also check",
     states: { planned: "waiting", loading: "loading", checking: "being checked", checked: "checked now", remembered: "checked earlier", failed: "failed" },
+  },
+};
+
+/** The opening, the reading list and the lines of one promise. Every count is put in from data/reading.json. */
+export const READ = {
+  title: "How much do I need to read?",
+  lead: "You read the promises. Your browser checks the proofs.",
+  go: "See the ten questions",
+  scope: "These proofs cover Lean functions and models. The deployed program is outside their scope.",
+  all: (n) => `Our code and proofs: ${count(n)} lines in all.`,
+  key: "Orange: the promises. Pale orange: our own terms they use. Grey: the rest of our lines.",
+  // The count of the statements never stands without the lines their terms add: each sentence below carries both.
+  promises: (n) => `${count(n)} lines are the promises`,
+  terms: (ours, beyond) => `With every term they use: ${count(ours)} lines of our code, and ${count(beyond)} from elsewhere.`,
+  picture: (all, promises, own, beyond) => `${count(all)} marks, one for each line of our code and proofs. Orange: the ${count(promises)} lines that are the promises. Pale orange: the ${count(own)} lines of our own terms they use. Those terms also take ${count(beyond)} lines from outside these files.`,
+  open: "Open the reading list",
+  failed: "The line counts didn't load. Reload the page to try again.",
+  loading: "Counting lines",
+  list: {
+    title: "The reading list",
+    back: "Back",
+    intro: (theorems, promises, ours, beyond, all) => `${count(theorems)} statements behind ten questions span ${count(promises)} lines. With every term they use, that is ${count(ours)} lines of our code and ${count(beyond)} from elsewhere, ${count(all)} distinct lines altogether. Elsewhere means Percolator, lean-svm and the IDs our build writes.`,
+    rule: "Questions share terms, and each line counts once, comments and blank lines included. The count is what the answers mean, taken from Lean itself. We assume Lean's standard libraries and leave out the proofs of the theorems. It is not a measure of what is left to trust.",
+    axioms: (names) => `Axioms the proofs use: ${new Intl.ListFormat("en-US").format(names)}.`,
+    kinds: { statement: "Statement", ours: "Our terms", percolator: "Terms from Percolator", leansvm: "Terms from lean-svm", generated: "IDs our build writes" },
+    lines: (n) => `${count(n)} ${n === 1 ? "line" : "lines"}`,
+    percolator: "This question covers Percolator's trading engine.",
+    terms: "The lines of its terms",
+    loading: "Loading the lines",
+    failed: "These lines didn't load. Close and open this again to retry.",
+    check: (id) => `Check question ${id}`,
+    opens: "(opens github.com in a new tab)",
+  },
+  lines: { title: "The promise, line by line", whole: (name) => `Read the whole of ${name} on GitHub` },
+  rely: {
+    title: "What you still rely on",
+    lead: "A proof covers its own promise. These parts stand outside it.",
+    items: [
+      ["Lean", "Its checker and three standard axioms. In this tab, also your browser and our code that splits and joins the proofs."],
+      ["The compiler", "It turns the source we prove into the program that runs. The proofs use test addresses."],
+      ["Solana", "Our models match it, and called programs carry out their orders. If a transaction fails, the programs' changes roll back. Its fee is still paid."],
+      ["The price", "On Devnet, one publisher signs both observations. The program checks signatures, age and agreement, not whether the market was read honestly."],
+      ["Devnet USDC", "Circle can freeze token accounts."],
+      ["Not proved yet", "Trading charges and the spread."],
+    ],
+    all: "All limits",
   },
 };
 

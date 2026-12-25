@@ -65,7 +65,7 @@ export const QUESTIONS = [
     bottom: { lead: "Fee at most", big: "10" },
     spoken: "Example. A sale of 1,000 at a stored rate of 1 percent. The fee is at most 10.",
     promise: "A sale's fee stays within the stored rate, rounded up to the smallest unit.",
-    result: "In the code you just checked, a sale that goes through is charged at most the pool's stored rate, rounded up to the next smallest unit. The pool orders its treasury fees only to the named treasury, never more than it has recorded for it.",
+    result: "In the code you just checked, a sale that goes through is charged at most the curve's stored rate, rounded up to the next smallest unit. The pool orders its treasury fees only to the named treasury, never more than it has recorded for it.",
     open: "This is the curve and the pool's fee account. Trading charges and the spread in a running market aren't capped by a proof yet.",
   },
   {

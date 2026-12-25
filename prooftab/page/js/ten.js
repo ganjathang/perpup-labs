@@ -14,6 +14,7 @@ import { isRule, nameOf, pieceInfo } from "./piece-info.js";
 import { createStore } from "./store.js";
 import { drawMath } from "./ten-math.js";
 import { openTen } from "./ten-source.js";
+import { initReading } from "./reading-view.js";
 import { scene, spoken } from "./ten-story.js";
 import { clipOf, tiles } from "./tiles.js";
 import { createWatch, HEAVY_LIMIT_MS, LIMIT_MS } from "./watch.js";
@@ -26,6 +27,8 @@ const main = $("main"), boardView = $(".board-view"), q = $(".q"), ends = $(".en
 const button = q.querySelector(".act .btn"), quiet = q.querySelector(".act .quiet"), second = q.querySelector(".second");
 const title = $("#title"), live = $("[role=status]"), alarm = $("[role=alert]"), math = q.querySelector(".math"), loads = q.querySelector(".loads"), got = q.querySelector(".fetched");
 const still = matchMedia("(prefers-reduced-motion: reduce)");
+const opening = $(".opening"), reading = $(".reading"), rely = $(".rely"), slab = opening.querySelector(".promises");
+const side = matchMedia("(min-width: 1100px) and (min-height: 600px)"); // the field and the board stand side by side
 const wide = matchMedia("(min-width: 900px) and (min-height: 600px)");
 const narrow = matchMedia("(max-width: 600px)");
 const ROWS_BELOW_PX = 520; // a slab this narrow gives every piece a row of its own, so that its name is read
@@ -535,7 +538,8 @@ function open(id, { from, push, lost = false, instant = false } = {}) {
   math.open = got.open = false;
   got.querySelector(".rows").replaceChildren();
   forgetDrawn();
-  boardView.hidden = ends.hidden = true;
+  reading.hidden = true;
+  showHome(false);
   q.hidden = false;
   main.dataset.screen = "question";
   q.querySelector(".kicker").textContent = TEN.kicker;
@@ -543,6 +547,7 @@ function open(id, { from, push, lost = false, instant = false } = {}) {
   rest();
   if (record(id)) solid(); else stage.rule();
   draw();
+  readingView.promise(q.querySelector(".lines"), id);
   if (push) history.pushState({ q: id }, "", `?q=${id}`);
   if (!instant) {
     grow($(".stage"), fromRect);
@@ -551,6 +556,62 @@ function open(id, { from, push, lost = false, instant = false } = {}) {
   }
 }
 
+/* ---------- the opening and the reading list ---------- */
+function showHome(shown) { opening.hidden = boardView.hidden = rely.hidden = ends.hidden = !shown; }
+
+/** To the board: at the top where it stands beside the field, below the opening otherwise. */
+function toQuestions() {
+  scrollTo(0, 0);
+  if (!side.matches) boardView.scrollIntoView({ block: "start" });
+}
+
+/** `back`: where the list was left for a question, and by which link. */
+function toList({ push, back } = {}) {
+  abandon();
+  current = undefined;
+  q.hidden = true;
+  showHome(false);
+  reading.hidden = false;
+  main.dataset.screen = main.dataset.moment = "read";
+  alarm.textContent = "";
+  if (push) history.pushState({ read: true }, "", "?read");
+  const link = back?.from && reading.querySelector(`a[data-q="${back.from}"]`);
+  scrollTo(0, link ? back.at : 0);
+  (link || reading.querySelector("h1")).focus({ preventScroll: true });
+}
+
+function toOpening({ push } = {}) {
+  reading.hidden = true;
+  showHome(true);
+  main.dataset.screen = main.dataset.moment = "board";
+  if (push) history.pushState({}, "", location.pathname);
+  drawBoard();
+  placeBoard();
+  scrollTo(0, 0);
+  // The slab is not there when the counts did not load.
+  (slab.offsetParent ? slab : opening.querySelector("h1")).focus({ preventScroll: true });
+}
+
+/** A plain click on a link of the page stays in the page; a new tab or window is left to the browser. */
+const followed = (e) => !e.defaultPrevented && e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+slab.addEventListener("click", (e) => { if (followed(e)) { e.preventDefault(); toList({ push: true }); } });
+reading.querySelector(".back").addEventListener("click", () => toOpening({ push: true }));
+reading.addEventListener("click", (e) => {
+  const link = e.target.closest("a[data-q]");
+  if (!link || !followed(e)) return;
+  e.preventDefault();
+  const id = Number(link.dataset.q);
+  history.replaceState({ at: scrollY, from: id }, "");
+  open(id, { push: true });
+});
+for (const link of [opening.querySelector(".go"), document.querySelector(".skip")]) link.addEventListener("click", (e) => {
+  if (boardView.hidden) return;
+  e.preventDefault();
+  toQuestions();
+  boardView.querySelector("#board-title").focus({ preventScroll: true });
+});
+const readingView = initReading({ opening, list: reading, rely, still });
+
 function toBoard({ push, focus = true } = {}) {
   if (!current) return;
   const id = current.id, from = $(".stage").getBoundingClientRect(), wasChecked = Boolean(record(id));
@@ -558,7 +619,7 @@ function toBoard({ push, focus = true } = {}) {
   leaving(q);
   current = undefined;
   q.hidden = true;
-  boardView.hidden = ends.hidden = false;
+  showHome(true);
   main.dataset.screen = "board";
   main.dataset.moment = "board";
   alarm.textContent = "";
@@ -566,7 +627,7 @@ function toBoard({ push, focus = true } = {}) {
   drawBoard();
   placeBoard();
   const b = list.children[id - 1].firstChild;
-  scrollTo(0, 0);
+  toQuestions();
   if (focus) b.focus({ preventScroll: true });
   grow(b, from);
   fade([...list.children].filter((li) => li.firstChild !== b), [{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
@@ -653,11 +714,21 @@ button.addEventListener("click", (e) => {
   ACTIONS[action]?.();
 });
 q.querySelector(".back").addEventListener("click", () => toBoard({ push: true }));
-addEventListener("keydown", (e) => { if (e.key === "Escape" && current) toBoard({ push: true }); });
-addEventListener("popstate", () => {
-  const id = Number(new URLSearchParams(location.search).get("q"));
+addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (current) toBoard({ push: true });
+  else if (!reading.hidden) toOpening({ push: true });
+});
+// Every step puts the page where it belongs itself; the browser would set the place after it.
+history.scrollRestoration = "manual";
+/** The question an address asks for; `proof` is the older form of the link. */
+const addressed = (query) => Number(query.get("q")) || BY_NAME[query.get("proof")];
+addEventListener("popstate", (e) => {
+  const query = new URLSearchParams(location.search), id = addressed(query);
   if (questionOf(id)) open(id, { from: list.children[id - 1].firstChild });
-  else toBoard();
+  else if (query.has("read")) toList({ back: e.state });
+  else if (current) toBoard();
+  else if (!reading.hidden) toOpening();
 });
 addEventListener("pagehide", () => {
   if (current?.step === "run" && !current.truth.result) store.end();
@@ -703,10 +774,12 @@ fetch(new URL("../data/questions.json", import.meta.url)).then((r) => (r.ok ? r.
 
 // Before the lists are awaited: what the address asks for must never undo what the visitor does meanwhile.
 const query = new URLSearchParams(location.search);
-const asked = Number(query.get("q")) || BY_NAME[query.get("proof")];
-const lost = store.running();
-if (questionOf(lost)) { store.end(); open(lost, { instant: true, lost: true }); }
+const asked = addressed(query);
+const stopped = store.running(), linked = questionOf(asked) ? asked : query.has("read") ? "read" : undefined;
+// A link somebody follows comes first. A check that was cut off is taken up on its own link or a plain visit.
+if (questionOf(stopped) && (!linked || linked === stopped)) { store.end(); open(stopped, { instant: true, lost: true }); }
 else if (questionOf(asked)) open(asked, { instant: true });
+else if (query.has("read")) toList();
 
 if (supported) {
   source = await openTen(QUESTIONS, (question, proof) => { proofs.set(question.id, { known: new Set(), missing: 0, ...proof }); arrived(question.id); },

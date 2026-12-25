@@ -1,0 +1,83 @@
+/* The opening, the reading list, the lines of one promise and what is still relied on. Tokens, type and the slab's
+   orange are those of style.css; orange again belongs to proof and nothing else. */
+.opening { display: flex; flex-direction: column; width: min(480px, 100%); margin: 0 auto; padding-bottom: 40px; }
+.opening h1 { font-size: clamp(2.4rem, 11.4vw, 3rem); line-height: .94; }
+.opening .lead { margin-top: 10px; }
+.opening .go { margin-top: 14px; min-height: 52px; text-decoration: none; font-size: 1.15rem; }
+.field { margin: 16px 0 0; }
+.field canvas { display: block; width: 100%; height: clamp(200px, 100svh - 582px, 340px); }
+.field .all { min-height: 1.45em; margin-top: 6px; color: var(--muted); font-size: .95rem; }
+.field .field-key { min-height: 2.9em; margin-top: 2px; color: var(--muted); font-size: .82rem; line-height: 1.4; }
+.field.empty canvas, .uncounted .field canvas, .uncounted .promises { display: none; }
+.promises { position: relative; display: grid; align-content: start; gap: 4px; min-height: 158px; margin-top: 14px; padding: 16px 16px 14px; background: var(--pool); color: var(--on-pool); text-decoration: none; }
+/* The tab of the slab. */
+.promises::before { content: ""; position: absolute; left: calc(50% - 13px); top: -8px; width: 26px; height: 9px; background: var(--pool); }
+.promises .figure { font-size: clamp(1.6rem, 7.6vw, 1.9rem); font-stretch: 72%; font-weight: 800; line-height: 1; }
+.promises .union { margin-top: 2px; font-size: clamp(1.05rem, 4.6vw, 1.2rem); font-stretch: 82%; font-weight: 700; line-height: 1.18; text-wrap: balance; }
+.promises .open { margin-top: 6px; font-weight: 640; text-decoration: underline; text-underline-offset: 4px; }
+.promises:active { transform: scale(.985); }
+.opening .scope { margin-top: 12px; font-size: .95rem; }
+/* ---------- the reading list ---------- */
+.reading { width: min(720px, 100%); margin: 0 auto; }
+.reading h1 { font-size: clamp(2.4rem, 11vw, 3.6rem); margin-top: 8px; }
+.reading .lead { margin-top: 14px; font-size: 1.2rem; }
+.reading .small { max-width: 40em; }
+.reading article { margin-top: 40px; padding-top: 20px; border-top: 1.5px solid var(--line); }
+.reading article h2 { font-size: 1.6rem; }
+.reading article .promise { margin-top: 8px; font-size: 1.1rem; }
+.reading .engine { margin-top: 8px; font-weight: 640; }
+.counts { margin-top: 12px; }
+.counts div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-top: 1px solid var(--line); font-size: .95rem; }
+.counts dt { color: var(--muted); }
+.counts dd { flex: none; font-weight: 680; }
+.places { margin-top: 8px; }
+.places li { display: grid; padding: 6px 0; border-top: 1px solid var(--line); min-width: 0; }
+.places .place { display: inline-flex; align-items: center; min-height: 44px; font-size: .92rem; overflow-wrap: anywhere; }
+.places code { font-size: .8rem; }
+.terms summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; cursor: pointer; font-weight: 620; list-style: none; }
+.terms summary::-webkit-details-marker { display: none; }
+.terms summary::after { content: ""; width: 9px; height: 9px; margin-right: 6px; border: solid currentColor; border-width: 0 2.2px 2.2px 0; transform: rotate(45deg); }
+.terms[open] summary::after { transform: rotate(-135deg); }
+.reading article > .link { margin-top: 4px; }
+.files > li { padding: 8px 0; border-top: 1px solid var(--line); }
+.files code { font-size: .8rem; }
+.ranges { display: flex; flex-wrap: wrap; column-gap: 16px; }
+.ranges .place { display: inline-flex; align-items: center; min-height: 44px; font-size: .92rem; }
+
+/* ---------- the promise, line by line ---------- */
+.q .lines { margin-top: 24px; }
+.lines h2 { font-size: 1.35rem; }
+.lines .when { margin-top: 8px; max-width: 36em; color: var(--muted); font-size: .95rem; }
+.pairs { margin-top: 12px; }
+.pairs li { display: grid; gap: 8px; padding: 14px 0; border-top: 1px solid var(--line); min-width: 0; }
+.pairs p { max-width: 34em; font-size: 1.08rem; font-weight: 640; line-height: 1.3; }
+.pairs code { display: block; padding: 8px 10px; background: var(--plate); color: var(--ink); font-size: .78rem; line-height: 1.5; white-space: pre-wrap; }
+.lines .whole .place { display: inline-flex; align-items: center; min-height: 44px; font-weight: 620; font-size: .95rem; overflow-wrap: anywhere; }
+
+/* ---------- what is still relied on ---------- */
+.rely { width: min(720px, 100%); margin: 56px 0 0; padding-top: 40px; border-top: 1.5px solid var(--line); }
+.rely h2 { font-size: clamp(2rem, 8vw, 2.8rem); font-stretch: 70%; font-weight: 780; }
+.rely .lead { max-width: 30em; }
+.rely dl { margin-top: 24px; }
+.rely dl div { padding: 14px 0; border-top: 1.5px solid var(--line); }
+.rely dt { font-size: 1.15rem; font-weight: 700; font-stretch: 88%; }
+.rely dd { margin-top: 4px; max-width: 36em; color: var(--muted); }
+.rely .limits { margin-top: 8px; padding-top: 14px; border-top: 1.5px solid var(--line); }
+.rely + .end { margin-top: 24px; }
+
+@media (min-width: 900px) and (min-height: 600px) {
+  .opening { width: min(600px, 100%); }
+  .q .lines { max-width: 900px; }
+}
+/* Field and board side by side. */
+@media (min-width: 1100px) and (min-height: 600px) {
+  .home { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 64px; align-items: start; }
+  .home .opening { width: 100%; }
+  .opening h1 { font-size: 3.6rem; }
+  .opening .go { display: none; }
+  .field canvas { height: clamp(260px, 100svh - 540px, 460px); }
+  :is(.home .board-view, .board-view.ghost) { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 24px; min-height: 0; padding: 8px 0 40px; }
+  :is(.home .board-view, .board-view.ghost) h2 { font-size: clamp(2.6rem, 3.4vw, 3.4rem); }
+  :is(.home, .board-view.ghost) .board { width: 100%; justify-self: stretch; }
+}
+@media (max-width: 370px) { .promises { padding-inline: 12px; } }
