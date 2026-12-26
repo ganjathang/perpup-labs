@@ -1,0 +1,21 @@
+PerpUp protocol
+Copyright 2026 The PerpUp Authors
+
+"The PerpUp Authors" means ganjathang, who founded and maintains PerpUp, and the
+people and organisations who have contributed to PerpUp Protocol.
+https://github.com/ganjathang/perpup-protocol/blob/99a45e49856b28bce0fb95f179e3591c1a5a6c95/AUTHORS
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+"PerpUp" and the PerpUp logo are not licensed under the Apache License; see
+section 6 of the licence.
+
+This experiment includes the unchanged Lean interface and synthetic fixtures
+from PerpUp Protocol commit 99a45e49856b28bce0fb95f179e3591c1a5a6c95.
+The full protocol notice covers other components as well.
+https://github.com/ganjathang/perpup-protocol/blob/99a45e49856b28bce0fb95f179e3591c1a5a6c95/NOTICE
+
+The test patch adds cases to percolator-cli tests/next/core.test.ts.
+The context lines are from percolator-cli at 9aa6ff63b80e403426ba4390a1e23ddefb0c7159.
+https://github.com/aeyakovenko/percolator-cli
+https://github.com/aeyakovenko/percolator-lean
+https://github.com/aeyakovenko/lean-svm

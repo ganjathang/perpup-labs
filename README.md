@@ -10,6 +10,7 @@ For the current markets, go to [PerpUp Protocol](https://github.com/ganjathang/p
 
 | Project | What to check |
 | --- | --- |
+| [Percolator client tests](experiments/percolator-r17/README.md) | Test the R17 collateral instruction builders and compare 28 of 43 Lean examples. |
 | [ProofTab](prooftab/README.md) | Pick a question about your money and let your own browser check the proof. [Open the page](https://prooftab.perpup.fun/) or [use it for your own proofs](prooftab/WALKTHROUGH.md). |
 | [Devnet proof models](proofs/devnet/README.md) | Run Lean models and examples covering curve, vault and margin arithmetic. The checker verifies historical source excerpts by hash. |
 | [Wallet reservations](proofs/README.md) | See why a successful cancellation in the model preserves other wallets' orders. |

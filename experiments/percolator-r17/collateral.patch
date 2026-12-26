@@ -1,0 +1,44 @@
+diff --git a/tests/next/core.test.ts b/tests/next/core.test.ts
+index 0d04e90..e291710 100644
+--- a/tests/next/core.test.ts
++++ b/tests/next/core.test.ts
+@@ -83,3 +83,39 @@ test("the terms of a market have 209 bytes, the keys last", () => {
+   for (let i = 0; i < 10; i++) assert.equal(ix.data.readBigUInt64LE(1 + 8 * i), BigInt(i + 1));
+   assert.ok(ix.data.subarray(177).equals(key(14).toBuffer()));
+ });
++
++// Spelled out here, so that the expected token program does not come from the code under test.
++const SPL_TOKEN = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
++const AMOUNT = 0x0102030405060708n;
++const AMOUNT_LE = [8, 7, 6, 5, 4, 3, 2, 1];
++
++const row = (k: PublicKey, use: "read" | "write" | "signer") => [k.toBase58(), use === "signer", use === "write"];
++const accounts = (ix: ReturnType<typeof core.depositCollateral>) =>
++  ix.keys.map((k) => [k.pubkey.toBase58(), k.isSigner, k.isWritable]);
++const moneyAccounts = (signer: PublicKey) => [
++  row(d.dex, "read"), row(key(8), "write"), row(signer, "signer"), row(key(6), "write"), row(d.mint, "read"),
++  row(d.vault, "write"), row(SPL_TOKEN, "read"),
++];
++
++test("a collateral deposit is signed by the payer and passes no market", () => {
++  const ix = core.depositCollateral(d, key(8), key(7), key(6), AMOUNT);
++  assert.ok(ix.programId.equals(d.program));
++  assert.deepEqual([...ix.data], [6, ...AMOUNT_LE]);
++  assert.deepEqual(accounts(ix), moneyAccounts(key(7)));
++});
++
++const withdrawals: [string, Record<number, core.MarketRef>, core.MarketRef[]][] = [
++  ["no market", {}, []],
++  ["one market", { 0: m2 }, [m2]],
++  ["two markets by number, not by place or address", { 0: m2, 1: m1 }, [m1, m2]],
++];
++for (const [title, places, markets] of withdrawals) {
++  test(`a collateral withdrawal is signed by the owner and passes ${title}`, () => {
++    // The lower-numbered market has the higher address, so sorting by address would fail.
++    assert.ok(m1.market.toBase58() > m2.market.toBase58());
++    const ix = core.withdrawCollateral(d, key(8), portfolio(9, places), key(6), AMOUNT);
++    assert.ok(ix.programId.equals(d.program));
++    assert.deepEqual([...ix.data], [7, ...AMOUNT_LE]);
++    assert.deepEqual(accounts(ix), [...moneyAccounts(key(9)), ...markets.map((m) => row(m.market, "read"))]);
++  });
++}
