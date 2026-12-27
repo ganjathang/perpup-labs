@@ -8,6 +8,10 @@ Don't take our word for it. ProofTab checks the Lean proofs of [PerpUp](https://
 
 Built by PerpUp Labs. Checked by [nanoda](https://github.com/ammkrn/nanoda_lib), an independent open-source Lean checker.
 
+## Can I get my money back?
+
+The page starts with nine plain answers for trading money, curve shares and pool shares: when you can leave, what you wait for, who else has a say, and what is still open. Every line of evidence says whether it was proven in Lean, read on Solana, simulated or compared with our build. [Where the answers come from](page/README.md#nine-plain-answers).
+
 ## Ten questions
 
 1. Can a sale pay out less than its minimum?
