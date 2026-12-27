@@ -180,7 +180,7 @@ h1 { font-size: clamp(2rem, 9.6vw, 2.6rem); font-stretch: 70%; font-weight: 780;
 .end .ahead { grid-column: 1 / -1; padding-block: 64px 72px; }
 .ahead h2 { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; color: var(--muted); font-size: 1.1rem; font-stretch: 88%; font-weight: 680; letter-spacing: 0; }
 .ahead h2::before { content: ""; flex: none; width: 15px; height: 18px; background: var(--pool); }
-.end .ahead .big { margin: 0; max-width: 15em; font-size: clamp(2.35rem, 7.4vw, 6rem); font-stretch: 68%; font-weight: 780; letter-spacing: -.026em; line-height: .95; text-wrap: balance; }
+.end .ahead .big { margin: 0; max-width: 15em; font-size: clamp(min(2.35rem, 12vw), 7.4vw, 6rem); font-stretch: 68%; font-weight: 780; letter-spacing: -.026em; line-height: .95; text-wrap: balance; }
 .end .ahead .big + .big { margin-top: .16em; color: var(--muted); }
 .end .ahead .then { margin-top: 32px; max-width: 26em; font-size: clamp(1.15rem, 1.7vw, 1.5rem); line-height: 1.35; }
 

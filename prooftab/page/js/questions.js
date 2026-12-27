@@ -110,7 +110,7 @@ export const QUESTIONS = [
     promise: "The only position, healthy, in a market with a minimum margin: liquidation is refused.",
     result: "In the code you just checked, liquidation of an account's only active position is refused while it is healthy and the market requires a positive minimum margin. All accounts stay unchanged.",
     open: "With several positions, a weak one can be taken over while the rest are fine. Winding a market down or deleveraging can still reach a healthy position.",
-    note: "The biggest proof here. About 11 seconds and 1 GB of memory on our laptop.",
+    note: "One of the biggest proofs here. About 11 seconds and 1 GB of memory on our laptop.",
   },
 ];
 

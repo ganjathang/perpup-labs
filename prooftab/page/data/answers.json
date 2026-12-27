@@ -1,0 +1,4251 @@
+{
+ "commits": {
+  "evidence": {
+   "repository": "https://github.com/ganjathang/perpup-protocol",
+   "commit": "71541e3c09e26a6b71c802e022fd9ac0efe931fd"
+  },
+  "checkedProofs": "392babae2288043f95161fb702afa4442b7697ad",
+  "builtPrograms": "39b7c3de5049875e42bb155da5bb22c7060711b0"
+ },
+ "recordedReads": "data/recorded-reads.json",
+ "states": {
+  "yes": "Yes",
+  "no": "No",
+  "partly": "Partly",
+  "open": "Open"
+ },
+ "holdings": {
+  "trading": "Trading money",
+  "curve": "Curve shares",
+  "pool": "Pool shares"
+ },
+ "versions": {
+  "released": "Live on Devnet",
+  "next": "Next version, not deployed"
+ },
+ "questions": [
+  {
+   "id": "disappear",
+   "question": "What happens if PerpUp disappears?",
+   "asks": "Can you still leave?",
+   "note": "Leaving means receiving what your holding is worth at that moment, which can be less than you paid.",
+   "released": {
+    "answers": [
+     {
+      "holdings": [
+       "trading"
+      ],
+      "state": "partly",
+      "short": "Free money can be withdrawn, and an open trade may have to wait until its market has ended.",
+      "lead": [
+       "You can withdraw money that is free after your account is updated.",
+       "You may still close a trade while the last price report is recent enough.",
+       "Otherwise, anyone can start to end the market after about 36 minutes without a price update."
+      ],
+      "more": [
+       "The programs keep running, but our price updates stop.",
+       "Recent enough means a price report that is at most 60 seconds old.",
+       "The 36 minutes are 9,001 slots of Solana's clock at the pace of Devnet, which is an estimate and not proved.",
+       "The count starts again whenever the market accepts a price update.",
+       "Ending a market takes several steps that anyone can send: start the wind-down, clear every open position left in it, resolve it, and claim gains that are still unpaid.",
+       "After a market ends, a gain may be paid only in part.",
+       "Prices of the released version come from one key of ours.",
+       "You need your key, the public client, the settings for your coin, a Solana node that lists accounts, and SOL for fees and account rent."
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "state": "yes",
+      "short": "You can sell without a new price while the curve is open, and sales pause after it first fills up.",
+      "lead": [
+       "The programs keep running, and selling curve shares needs no price.",
+       "The first time a curve fills up, sales pause, and after 10 minutes without a market start anyone can reopen it.",
+       "If the market starts first, your shares become pool shares."
+      ],
+      "more": [
+       "Reopening takes a transaction, and starting a market needs a recent price.",
+       "A sale pays the curve's price less the fee, which can be less than you paid.",
+       "A very small sale can pay nothing, and the client asks before it burns those shares.",
+       "You need your key, the public client, the settings for your coin, a Solana node that lists accounts, and SOL for fees and account rent."
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "state": "partly",
+      "short": "Payments already set aside can be collected, and other shares may have to wait until the market has ended.",
+      "lead": [
+       "You can collect payments that are already set aside for you.",
+       "An earlier request may still go through, and locked shares may still be settled.",
+       "Other shares may have to wait until the market has ended."
+      ],
+      "more": [
+       "The programs keep running, but our price updates stop.",
+       "A request that does not go through can be cancelled after a wait.",
+       "Anyone can start to end the market about 36 minutes after its last price update.",
+       "The 36 minutes are 9,001 slots of Solana's clock at the pace of Devnet, which is an estimate and not proved.",
+       "The count starts again whenever the market accepts a price update.",
+       "Ending a market takes several steps that anyone can send: start the wind-down, clear every open position left in it, resolve it, and claim gains that are still unpaid.",
+       "Once the market is resolved, locked shares are settled first and then you redeem.",
+       "Prices of the released version come from one key of ours.",
+       "You need your key, the public client, the settings for your coin, a Solana node that lists accounts, and SOL for fees and account rent."
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "label": "Verified on-chain",
+      "text": "None of the eight released programs has an upgrade authority.",
+      "scope": "Read once on Devnet, on 27 December 2026.",
+      "model": false,
+      "reads": {
+       "authority.register": "none",
+       "authority.bonding-curve": "none",
+       "authority.price-feed": "none",
+       "authority.verifier": "none",
+       "authority.wrapper": "none",
+       "authority.core": "none",
+       "authority.adapter": "none",
+       "authority.matcher": "none"
+      },
+      "refs": []
+     },
+     {
+      "label": "Simulated",
+      "text": "After publishing stops, holdings leave with no service of ours running.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "case",
+        "file": "protocol/generations/g0003/harness/tests/exits/alone.rs",
+        "name": "EXIT-NOSERVICE"
+       },
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/coexistence/holder.rs",
+        "name": "a_released_position_and_its_money_leave_with_the_key"
+       },
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/coexistence/move.rs",
+        "name": "a_holder_leaves_a_released_market_after_its_end"
+       }
+      ]
+     },
+     {
+      "label": "Open",
+      "text": "The released price program accepts one publisher key that is built into it.",
+      "scope": "Read in the source.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0003/sources/feed/README.md",
+        "contains": "is compiled in"
+       },
+       {
+        "kind": "file",
+        "file": "protocol/devnet/releases/2026-12-24-g0003-devnet.json",
+        "contains": "\"feedPublisher\""
+       }
+      ]
+     },
+     {
+      "label": "Open",
+      "text": "The command line of the exits has not run against a public node.",
+      "scope": "The simulator runs the exit instructions of the client, not its command line.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0004/README.md",
+        "contains": "command line of the exits against a real node"
+       }
+      ],
+      "issue": "ganjathang/perpup-protocol#42"
+     }
+    ],
+    "changesWhen": [
+     "The vault or your token account is frozen.",
+     "No Solana node you can reach lists accounts.",
+     "The market accepts another price update, which starts the 9,001 slots again."
+    ],
+    "assumptions": [
+     "Solana keeps running.",
+     "You have your key, a copy of the public client and the settings for your coin.",
+     "A Solana node that you can reach lists accounts.",
+     "You have enough SOL for network fees and account rent.",
+     "Somebody sends each step."
+    ],
+    "open": [
+     {
+      "text": "We have not yet run the exit commands against a public Solana node.",
+      "issue": "ganjathang/perpup-protocol#42"
+     }
+    ]
+   },
+   "next": {
+    "notice": "The next version is not deployed.",
+    "answers": [
+     {
+      "holdings": [
+       "trading"
+      ],
+      "state": "partly",
+      "short": "In the simulator you leave with your own key, and without new prices an open trade may have to wait until its market has ended.",
+      "lead": [
+       "In the simulator, you leave with your own key and without any of our services.",
+       "Without new prices, an open trade may have to wait until its market has ended.",
+       "Your free money can wait too, until somebody starts to end that market."
+      ],
+      "more": [
+       "Once the last price of a market is more than 9,000 slots old, about 36 minutes on Devnet, anyone can start its wind-down.",
+       "From then on, a withdrawal waits while you hold a trade in that market, until a new price arrives or the wind-down has started.",
+       "Some trades that shrink the pool's position can still close at the old price.",
+       "The draft uses the price program of the released version, and its tests use a test publisher.",
+       "Who will publish prices for a deployment is not decided."
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "state": "yes",
+      "short": "In the simulator, curve shares leave without a market and without our services.",
+      "lead": [
+       "In the simulator, curve shares leave without a market and without our services.",
+       "The first time a curve fills up, sales pause, and after 10 minutes without a market start anyone can reopen it.",
+       "If the market starts first, your shares become pool shares."
+      ],
+      "more": [
+       "A very small sale can pay nothing, and the client asks before it burns those shares."
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "state": "partly",
+      "short": "In the simulator you leave with your own key, and without new prices your shares may have to wait until the market has ended.",
+      "lead": [
+       "In the simulator, you leave with your own key and without any of our services.",
+       "Payments that are already set aside can be collected without a new price.",
+       "Other shares may have to wait until the market has ended."
+      ],
+      "more": [
+       "Once the last price of a market is more than 9,000 slots old, about 36 minutes on Devnet, anyone can start its wind-down.",
+       "The draft uses the price program of the released version, and its tests use a test publisher.",
+       "Who will publish prices for a deployment is not decided."
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "label": "Simulated",
+      "text": "Every kind of holding leaves after the price stopped.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/exits/journeys.rs",
+        "name": "every_holding_leaves_after_the_price_stopped"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Simulated",
+      "text": "A holder gets out with only the key and the node.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/exits/keyonly.rs",
+        "name": "a_holder_gets_out_with_the_key_and_the_node_alone"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "label": "Simulated",
+      "text": "Curve shares leave without a market.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/exits/journeys.rs",
+        "name": "curve_shares_leave_without_a_market"
+       }
+      ]
+     },
+     {
+      "label": "Open",
+      "text": "The publisher and the price settings of a deployment are not decided.",
+      "scope": "The draft uses the price program of the released version. Its tests use a test publisher.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0004/README.md",
+        "contains": "FEED and the quote mint are the released line's, unchanged"
+       }
+      ],
+      "issue": "ganjathang/perpup-protocol#34"
+     }
+    ],
+    "changesWhen": [
+     "The next version is deployed."
+    ],
+    "assumptions": [
+     "The simulator behaves like Solana.",
+     "You have your key, a copy of the public client and the settings for your coin.",
+     "A Solana node that you can reach lists accounts.",
+     "You have enough SOL for network fees and account rent.",
+     "Somebody sends each step."
+    ],
+    "open": [
+     {
+      "text": "The next version has not been deployed.",
+      "issue": "ganjathang/perpup-protocol#26"
+     },
+     {
+      "text": "It is not decided who publishes its prices, or with which settings.",
+      "issue": "ganjathang/perpup-protocol#34"
+     }
+    ]
+   }
+  },
+  {
+   "id": "money",
+   "question": "Who can move my money, and what can stop it?",
+   "asks": "Only you?",
+   "released": {
+    "answers": [
+     {
+      "holdings": [
+       "trading"
+      ],
+      "state": "no",
+      "short": "A withdrawal takes your key, but others can settle losses, take over your trade or end the market without you.",
+      "lead": [
+       "A withdrawal from your trading account takes your key.",
+       "Without your signature, others can settle losses, take over or close a trade that runs short of money, or end a market without fresh prices.",
+       "The issuer of the test USDC can freeze accounts, and a frozen account can neither pay nor receive."
+      ],
+      "more": [
+       "A loss on the other side can also shrink your winning trade.",
+       "That a withdrawal takes your key was read in the source, not proved.",
+       "The trading vault holds trading money and pool capital, and freezing it stops transfers through it.",
+       "For a withdrawal, collection or cancellation that you send yourself, you may then need another usable account of yours."
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "state": "partly",
+      "short": "You can sell and choose which account is paid, and so can anyone you allowed to spend your shares.",
+      "lead": [
+       "You can sell your shares and choose which account is paid.",
+       "Anyone you allowed to spend your shares can do the same.",
+       "The issuer of the test USDC can freeze accounts, and a frozen account can neither pay nor receive."
+      ],
+      "more": [
+       "A curve holds its money in accounts of its own, and while they are frozen it pays nobody."
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "state": "no",
+      "short": "You sign the request, others can carry it out or sometimes cancel it, and the payment goes to your wallet or stays owed to you.",
+      "lead": [
+       "You sign the request to withdraw, but anyone can carry it out, and sometimes others can cancel it.",
+       "The payment is ordered to an account of your wallet or stays owed to you.",
+       "The issuer of the test USDC can freeze accounts, and a frozen account can neither pay nor receive."
+      ],
+      "more": [
+       "An order is not proof that the money arrived.",
+       "The trading vault holds trading money and pool capital, and freezing it stops transfers through it.",
+       "Some pool payments are held in separate accounts.",
+       "If your own account is frozen, a request can finish with the payment recorded as owed to you.",
+       "For a withdrawal, collection or cancellation that you send yourself, you may then need another usable account of yours."
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Open",
+      "text": "No theorem or test named here shows that only the owner can withdraw trading money.",
+      "scope": "The client refuses the account of another owner. The trading program comes from upstream, and its own statement about this is only mentioned in our notes.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0003/sources/policy/proofs/trader/README.md",
+        "contains": "withdrawal limited to free balance"
+       },
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0004/client/refreshed.mjs",
+        "contains": "the portfolio has another owner"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Simulated",
+      "text": "A losing position is liquidated without its owner's signature.",
+      "scope": "One case in the simulator. It does not show every state.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "case",
+        "file": "protocol/generations/g0003/harness/tests/exits/traders.rs",
+        "name": "EXIT-DELEVERAGED"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "label": "Proven in Lean",
+      "text": "A sale orders the payment to the account named in the signed sale.",
+      "scope": "About the source functions, for a run that succeeds. An order to move tokens is not proof that they arrive.",
+      "model": false,
+      "question": 1,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0003/sources/curve/proofs/CurveHandlers.lean",
+        "name": "sell_runs"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "label": "Proven in Lean",
+      "text": "Inside the curve, only a sale lowers a share balance, with a signer that the token program accepts for that amount.",
+      "scope": "A statement about a model of the curve, not about the compiled program.",
+      "model": true,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0003/sources/curve/proofs/CurveModel.lean",
+        "name": "th30_only_an_authorised_sale"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Proven in Lean",
+      "text": "Cancelling a request orders its whole amount back to the recorded wallet, or records it as owed.",
+      "scope": "About the source functions, for a run that succeeds. An order to move tokens is not proof that they arrive.",
+      "model": false,
+      "question": 5,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0003/sources/wrapper/proofs/LpReturn.lean",
+        "name": "cancel_request"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Proven in Lean",
+      "text": "Collecting a finished request orders payment only to accounts owned by the recorded wallet.",
+      "scope": "Assumes limits on what called programs change. The page's question checks an earlier statement of this theorem.",
+      "model": false,
+      "question": null,
+      "earlierQuestion": 2,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0003/sources/wrapper/proofs/LpDistinct.lean",
+        "name": "collect_request_owner"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Proven in Lean",
+      "text": "A redemption paid outside the pool's holding account is ordered to the recorded wallet's account.",
+      "scope": "Under stated conditions on accounts and called programs. The page's question checks an earlier statement of this theorem.",
+      "model": false,
+      "question": null,
+      "earlierQuestion": 5,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0003/sources/wrapper/proofs/LpOwner.lean",
+        "name": "execute_redemption_owner"
+       }
+      ]
+     },
+     {
+      "label": "Simulated",
+      "text": "With the vault or a pool or curve account frozen, the affected payments are refused and work again after the thaw.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "case",
+        "file": "protocol/generations/g0003/harness/tests/exits/alone.rs",
+        "name": "EXIT-FROZEN"
+       }
+      ]
+     },
+     {
+      "label": "Verified on-chain",
+      "text": "At the recorded read, the test USDC had a freeze authority.",
+      "scope": "Read once on Devnet, on 27 December 2026.",
+      "model": false,
+      "reads": {
+       "quoteMint.freezeAuthority": "CJtyoKSLrktozQzjERTiK3btQtiTK3nN4QrqGHLidyCT"
+      },
+      "refs": []
+     },
+     {
+      "label": "Verified on-chain",
+      "text": "At the recorded read, the vault was not frozen, was its own owner, and had no delegate and no close authority.",
+      "scope": "Read once on Devnet, on 27 December 2026. It changes if the issuer freezes it.",
+      "model": false,
+      "reads": {
+       "vault.owner": "Gxc77La8pq36TYvaopZvB5UgXoF7UFvruNiUMTTwp6pm",
+       "vault.delegate": "none",
+       "vault.closeAuthority": "none",
+       "vault.state": "initialized"
+      },
+      "refs": []
+     }
+    ],
+    "changesWhen": [
+     "You approve someone to spend from one of your token accounts.",
+     "An account is frozen."
+    ],
+    "assumptions": [
+     "The token program moves tokens only for an owner or an approved spender.",
+     "Solana undoes a transaction that fails."
+    ],
+    "open": [
+     {
+      "text": "No named theorem or test here shows who may withdraw trading money."
+     },
+     {
+      "text": "Some ways money moves are read in the source, not proved."
+     }
+    ]
+   },
+   "next": {
+    "notice": "The next version is not deployed.",
+    "answers": [
+     {
+      "holdings": [
+       "trading"
+      ],
+      "state": "no",
+      "short": "A withdrawal takes your key, but others can settle losses, take over your trade or end the market without you.",
+      "lead": [
+       "A withdrawal from your trading account takes your key.",
+       "Without your signature, others can settle losses, take over or close a trade that runs short of money, or end a market without fresh prices.",
+       "The issuer of the test USDC can freeze accounts, and a frozen account can neither pay nor receive."
+      ],
+      "more": [
+       "A loss on the other side can also shrink your winning trade.",
+       "That a withdrawal takes your key was read in the source, not proved.",
+       "The trading vault holds trading money and pool capital, and freezing it stops transfers through it.",
+       "For a withdrawal, collection or cancellation that you send yourself, you may then need another usable account of yours."
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "state": "partly",
+      "short": "You can sell and choose which account is paid, and so can anyone you allowed to spend your shares.",
+      "lead": [
+       "You can sell your shares and choose which account is paid.",
+       "Anyone you allowed to spend your shares can do the same.",
+       "The issuer of the test USDC can freeze accounts, and a frozen account can neither pay nor receive."
+      ],
+      "more": [
+       "A curve holds its money in accounts of its own, and while they are frozen it pays nobody."
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "state": "no",
+      "short": "You sign the request, others can carry it out or sometimes cancel it, and the payment goes to your wallet or stays owed to you.",
+      "lead": [
+       "You sign the request to withdraw, but anyone can carry it out, and sometimes others can cancel it.",
+       "The payment is ordered to an account of your wallet or stays owed to you.",
+       "The issuer of the test USDC can freeze accounts, and a frozen account can neither pay nor receive."
+      ],
+      "more": [
+       "An order is not proof that the money arrived.",
+       "The trading vault holds trading money and pool capital, and freezing it stops transfers through it.",
+       "Some pool payments are held in separate accounts.",
+       "If your own account is frozen, a request can finish with the payment recorded as owed to you.",
+       "For a withdrawal, collection or cancellation that you send yourself, you may then need another usable account of yours."
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Open",
+      "text": "No theorem or test named here shows that only the owner can withdraw trading money.",
+      "scope": "The client refuses the account of another owner. The theorem named here is about the amounts, not about the owner.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0004/sources/proofs/CoreCalls.lean",
+        "contains": "yourFreeMoneyPays"
+       },
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0004/client/refreshed.mjs",
+        "contains": "the portfolio has another owner"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Simulated",
+      "text": "An insolvent position is left by liquidation.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/exits/safety.rs",
+        "name": "an_insolvent_position_is_left_by_liquidation"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "label": "Proven in Lean",
+      "text": "A sale orders the payment out of the curve to the account named in the sale.",
+      "scope": "The orders, not the token balances. The seller need not own that account.",
+      "model": false,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0004/sources/curve/proofs/CurveHandlers.lean",
+        "name": "sell_pays"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "label": "Proven in Lean",
+      "text": "Inside the curve, only a sale lowers a share balance, with a signer that the token program accepts for that amount.",
+      "scope": "A statement about a model of the curve, not about the compiled program.",
+      "model": true,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0004/sources/curve/proofs/CurveModel.lean",
+        "name": "th30_only_an_authorised_sale"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Proven in Lean",
+      "text": "Each payout of the pool is ordered to one account of the person entitled to it.",
+      "scope": "For the instructions that pay a holder or user, under the conditions of each. It says nothing about balances.",
+      "model": false,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0004/sources/proofs/LpPayouts.lean",
+        "name": "paid_or_owed"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Proven in Lean",
+      "text": "Cancelling a request orders its whole amount to the user's account, or leaves it recorded for the same user.",
+      "scope": "When a payment is ordered, the account belongs to the recorded wallet and is not frozen.",
+      "model": false,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0004/sources/proofs/LpPayees.lean",
+        "name": "cancel_orders"
+       }
+      ]
+     },
+     {
+      "label": "Simulated",
+      "text": "What a frozen account cannot take stays owed.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/frozen/pool.rs",
+        "name": "what_a_frozen_account_cannot_take_stays_owed"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Simulated",
+      "text": "With a frozen vault, a request can still be cancelled, but a withdrawal is not paid.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/frozen/pool.rs",
+        "name": "executing_and_cancelling_while_no_fee_waits"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Simulated",
+      "text": "A frozen vault stops a trader's payments.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/frozen/trader.rs",
+        "name": "a_traders_collateral_and_the_two_pots"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "label": "Simulated",
+      "text": "A full curve does not start its market into a frozen vault.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/frozen/curve.rs",
+        "name": "a_full_curve_does_not_graduate_into_a_frozen_vault"
+       }
+      ]
+     }
+    ],
+    "changesWhen": [
+     "You approve someone to spend from one of your token accounts.",
+     "An account is frozen."
+    ],
+    "assumptions": [
+     "The token program moves tokens only for an owner or an approved spender.",
+     "An accepted call runs the called program."
+    ],
+    "open": [
+     {
+      "text": "What called programs do is partly assumed.",
+      "issue": "ganjathang/perpup-protocol#37"
+     }
+    ]
+   }
+  },
+  {
+   "id": "rules",
+   "question": "Who can change the rules?",
+   "asks": "Are the rules fixed?",
+   "released": {
+    "answers": [
+     {
+      "holdings": [
+       "trading",
+       "curve",
+       "pool"
+      ],
+      "state": "partly",
+      "lead": [
+       "Nobody can change a deployed program or the terms of an open curve, and a new release moves no existing market.",
+       "One operator key sets target and fee of later curves and chooses the release that new curves use.",
+       "Its choice can apply to new curves at once, because the notice period was set to zero."
+      ],
+      "more": [
+       "The operator key also recommends markets and can name a successor, who has to accept.",
+       "An empty curve takes the current release when someone buys shares, and keeps it while shares remain.",
+       "The source has no instruction that changes the notice period, which was read and not proved."
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "label": "Verified on-chain",
+      "text": "None of the eight released programs has an upgrade authority.",
+      "scope": "Read once on Devnet, on 27 December 2026.",
+      "model": false,
+      "reads": {
+       "authority.register": "none",
+       "authority.bonding-curve": "none",
+       "authority.price-feed": "none",
+       "authority.verifier": "none",
+       "authority.wrapper": "none",
+       "authority.core": "none",
+       "authority.adapter": "none",
+       "authority.matcher": "none"
+      },
+      "refs": []
+     },
+     {
+      "label": "Verified on-chain",
+      "text": "At the recorded read, the operator was one key and the notice was zero seconds.",
+      "scope": "Read from the register's settings account on 27 December 2026.",
+      "model": false,
+      "reads": {
+       "register.operator": "4j4XxCSm3GbDNnB6wYfvNXvrdX5vCiYbiK4nquBe9RcG",
+       "register.noticeSeconds": "0"
+      },
+      "refs": []
+     },
+     {
+      "label": "Verified on-chain",
+      "text": "At the recorded read, no release and no new operator was waiting.",
+      "scope": "Read on 27 December 2026. The operator can propose one at any time.",
+      "model": false,
+      "reads": {
+       "register.pendingRelease": "none",
+       "register.pendingOperator": "none"
+      },
+      "refs": []
+     },
+     {
+      "label": "Verified on-chain",
+      "text": "At the recorded read, new curves had a target of 500 test USDC and a fee of 1 percent.",
+      "scope": "Read on 27 December 2026. The operator can change both for later curves.",
+      "model": false,
+      "reads": {
+       "register.curveTarget": "500000000",
+       "register.curveFeeBps": "100"
+      },
+      "refs": []
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "label": "Proven in Lean",
+      "text": "Target and fee of an open curve never change.",
+      "scope": "A statement about a model of the curve, not about the compiled program.",
+      "model": true,
+      "question": 6,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0003/sources/curve/proofs/CurveModel.lean",
+        "name": "th9_terms_never_change"
+       }
+      ]
+     },
+     {
+      "label": "Proven in Lean",
+      "text": "Activating a release changes no existing market or reservation.",
+      "scope": "A statement about a model of the register. No theorem ties this step to the program.",
+      "model": true,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0003/sources/register/proofs/RegisterModel.lean",
+        "name": "th9_activation_touches_no_market"
+       }
+      ]
+     },
+     {
+      "label": "Proven in Lean",
+      "text": "The operator changes only when the proposed key accepts.",
+      "scope": "A statement about a model of the register. No theorem ties this step to the program.",
+      "model": true,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0003/sources/register/proofs/RegisterModel.lean",
+        "name": "th12_operator_changes_only_by_acceptance"
+       }
+      ]
+     },
+     {
+      "label": "Open",
+      "text": "That no instruction changes the notice was read in the source.",
+      "scope": "The notice is written once, when the register is set up.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0003/sources/register/PerpUpG0003/Register/Governance.lean",
+        "contains": "storeU64 d Cfg.noticeSeconds notice"
+       },
+       {
+        "kind": "field",
+        "file": "protocol/generations/g0003/sources/register/PerpUpG0003/Register/Layout.lean",
+        "name": "noticeSeconds",
+        "read": "register.noticeSeconds"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "label": "Open",
+      "text": "An empty curve takes the current release when someone buys shares, and keeps it while shares remain.",
+      "scope": "Read in the source of the curve.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0003/sources/curve/PerpUpG0003/Curve/Trade.lean",
+        "contains": "errBuyRelease"
+       }
+      ]
+     }
+    ],
+    "changesWhen": [
+     "A program shows an upgrade authority."
+    ],
+    "assumptions": [
+     "The register models match the program for the steps that no theorem connects."
+    ],
+    "open": [
+     {
+      "text": "That no instruction changes the notice is read in the source, not proved."
+     }
+    ]
+   },
+   "next": {
+    "notice": "The next version is not deployed.",
+    "answers": [
+     {
+      "holdings": [
+       "trading",
+       "curve",
+       "pool"
+      ],
+      "state": "partly",
+      "lead": [
+       "The draft keeps target and fee of an open curve fixed, and a new release moves no existing market.",
+       "One operator can change the terms of later curves and choose their release.",
+       "Who that is, how much notice applies and whether programs can be changed is known only after deployment."
+      ],
+      "more": [
+       "The notice period is set once, when the register is set up.",
+       "An empty curve takes the current release when someone buys shares, and keeps it while shares remain.",
+       "Anyone may mark an emptied market, so that its coin can get a new curve."
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "holdings": [
+       "curve"
+      ],
+      "label": "Proven in Lean",
+      "text": "Target and fee of an open curve never change.",
+      "scope": "A statement about a model of the curve, not about the compiled program.",
+      "model": true,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0004/sources/curve/proofs/CurveModel.lean",
+        "name": "th9_terms_never_change"
+       }
+      ]
+     },
+     {
+      "label": "Proven in Lean",
+      "text": "Activating a release changes no existing market or reservation.",
+      "scope": "A statement about a model of the register. No theorem ties this step to the program.",
+      "model": true,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0004/sources/register/proofs/RegisterModel.lean",
+        "name": "th9_activation_touches_no_market"
+       }
+      ]
+     },
+     {
+      "label": "Proven in Lean",
+      "text": "An emptied market is never recommended.",
+      "scope": "A statement about a model of the register. No theorem ties this step to the program.",
+      "model": true,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0004/sources/register/proofs/RegisterModel.lean",
+        "name": "emptied_is_never_recommended"
+       }
+      ]
+     },
+     {
+      "label": "Open",
+      "text": "Nothing is deployed, so there is no operator key, notice or upgrade authority to read.",
+      "scope": "Read in the documentation.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "docs/TRUST.md",
+        "contains": "Next version, not deployed"
+       }
+      ],
+      "issue": "ganjathang/perpup-protocol#26"
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "label": "Open",
+      "text": "An empty curve takes the current release when someone buys shares, and keeps it while shares remain.",
+      "scope": "Read in the source of the curve.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0004/sources/curve/PerpUpG0004/Curve/Trade.lean",
+        "contains": "errBuyRelease"
+       }
+      ]
+     }
+    ],
+    "changesWhen": [
+     "The next version is deployed."
+    ],
+    "assumptions": [
+     "The register models match the program."
+    ],
+    "open": [
+     {
+      "text": "Its operator, notice and authorities are not set until it is deployed.",
+      "issue": "ganjathang/perpup-protocol#26"
+     }
+    ]
+   }
+  },
+  {
+   "id": "backing",
+   "question": "Is the money there for what everybody is owed?",
+   "released": {
+    "answers": [
+     {
+      "holdings": [
+       "trading"
+      ],
+      "state": "open",
+      "short": "The account that holds all trading money has not been compared with everything owed from it.",
+      "lead": [
+       "This page has not compared the account that holds all trading money with everything owed from it.",
+       "A gain shown on your account can still be waiting for others to settle their losses."
+      ],
+      "more": [
+       "After a market ends, a gain may be paid only in part."
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "state": "partly",
+      "short": "In our model, the money of a curve covers its reserve, and live balances have not been compared.",
+      "lead": [
+       "In our model of the curve, the money it holds covers its reserve, and no sale can take more than that reserve.",
+       "This page has not compared the live curves with their records."
+      ],
+      "more": [
+       "What you receive depends on the price of the curve when you sell, and on the fee."
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "state": "partly",
+      "short": "The records cover locked shares whose payout is fixed, but not the tokens behind them.",
+      "lead": [
+       "For locked shares whose payout is fixed, the records of the pool cover every unpaid amount.",
+       "It is not proved that the account behind them holds enough tokens."
+      ],
+      "more": [
+       "This is a statement about a model of the records.",
+       "Other payments of the pool are outside it.",
+       "A gain of the pool that traders have not paid yet is not money yet."
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Proven in Lean",
+      "text": "One pool's count of unpaid money covers every uncollected payout of its settled rounds.",
+      "scope": "A statement about a model of the pool's records. It assumes that other instructions leave them alone, which was read in the source.",
+      "model": true,
+      "question": 7,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0003/sources/wrapper/proofs/LpReach.lean",
+        "name": "holders_covered"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Proven in Lean",
+      "text": "After a market ends, a claim that succeeds credits your funded share, rounded down, and cancels the rest.",
+      "scope": "Assumes the setup the upstream statements require. That the last claim succeeds is not proved.",
+      "model": false,
+      "question": 9,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0003/sources/policy/proofs/trader/TraderFacts.lean",
+        "name": "claim_credits_the_funded_share"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Simulated",
+      "text": "A winning trade stays unpaid until the loser has paid.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "case",
+        "file": "protocol/generations/g0003/harness/tests/exits/traders.rs",
+        "name": "TRD-001"
+       }
+      ]
+     },
+     {
+      "label": "Open",
+      "text": "The vault has not been compared with all accounts at one moment.",
+      "scope": "No statement or read covers it.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "docs/TRUST.md",
+        "contains": "Generation 3"
+       }
+      ],
+      "issue": "ganjathang/perpup-labs#5",
+      "holdings": [
+       "trading",
+       "pool"
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "label": "Proven in Lean",
+      "text": "The money a curve holds is at least its recorded reserve.",
+      "scope": "A statement about a model of the curve, not about the compiled program or a live balance.",
+      "model": true,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0003/sources/curve/proofs/CurveModel.lean",
+        "name": "th11_ledger"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "label": "Proven in Lean",
+      "text": "A sale takes at most the recorded reserve.",
+      "scope": "A statement about a model of an open curve, not about the compiled program.",
+      "model": true,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0003/sources/curve/proofs/CurveModel.lean",
+        "name": "th27_sale_within_reserve"
+       }
+      ]
+     }
+    ],
+    "changesWhen": [
+     "A read shows less in an account than its record."
+    ],
+    "assumptions": [
+     "The records are changed only by the steps the statements name."
+    ],
+    "open": [
+     {
+      "text": "No check here compares the vault with all accounts at one moment.",
+      "issue": "ganjathang/perpup-labs#5"
+     }
+    ]
+   },
+   "next": {
+    "notice": "The next version is not deployed.",
+    "answers": [
+     {
+      "holdings": [
+       "trading"
+      ],
+      "state": "open",
+      "short": "No proof shows that the account for all trading money holds everything owed from it.",
+      "lead": [
+       "No proof shows that the account for all trading money holds everything owed from it.",
+       "A gain shown on your account can still be waiting for others to settle their losses."
+      ],
+      "more": [
+       "After a market ends, a gain may be paid only in part.",
+       "Some proofs assume that this account holds enough to cover what is owed."
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "state": "partly",
+      "short": "In our model, the money of a curve covers its reserve, and there is no live balance to compare.",
+      "lead": [
+       "In our model of the curve, the money it holds covers its reserve, and no sale can take more than that reserve.",
+       "Nothing of this version is live, so there is no balance to compare."
+      ],
+      "more": [
+       "What you receive depends on the price of the curve when you sell, and on the fee."
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "state": "partly",
+      "short": "For locked shares whose payout is fixed, the proof reaches the tokens, and other payments are not covered.",
+      "lead": [
+       "For locked shares whose payout is fixed, the proof also covers the tokens in the account that pays them.",
+       "Other payments of the pool are not covered."
+      ],
+      "more": [
+       "The proof assumes a pool that started correctly, the stated accounts, and that other programs follow their rules.",
+       "A gain of the pool that traders have not paid yet is not money yet."
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Proven in Lean",
+      "text": "The account for settled payouts holds at least the recorded unpaid amount.",
+      "scope": "For every history of a pool that starts empty and runs through the named steps, with stated assumptions about called programs. It covers locked shares whose payout is fixed, and nothing else.",
+      "model": false,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0004/sources/proofs/LpHistory.lean",
+        "name": "history_covered"
+       }
+      ]
+     },
+     {
+      "label": "Open",
+      "text": "That the vault covers what is owed is a premise of a statement, not a result.",
+      "scope": "Read in the source.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0004/sources/proofs/LpWaiting.lean",
+        "name": "locked_shares_wait"
+       },
+       {
+        "kind": "file",
+        "file": "docs/TRUST.md",
+        "contains": "the vault covers what they owe"
+       }
+      ],
+      "issue": "ganjathang/perpup-labs#5",
+      "holdings": [
+       "trading",
+       "pool"
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "label": "Proven in Lean",
+      "text": "The money a curve holds is at least its recorded reserve.",
+      "scope": "A statement about a model of the curve, not about the compiled program or a live balance.",
+      "model": true,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0004/sources/curve/proofs/CurveModel.lean",
+        "name": "th11_ledger"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "label": "Proven in Lean",
+      "text": "A sale takes at most the recorded reserve.",
+      "scope": "A statement about a model of an open curve, not about the compiled program.",
+      "model": true,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0004/sources/curve/proofs/CurveModel.lean",
+        "name": "th27_sale_within_reserve"
+       }
+      ]
+     }
+    ],
+    "changesWhen": [
+     "A theorem covers the vault."
+    ],
+    "assumptions": [
+     "An accepted call runs the called program."
+    ],
+    "open": [
+     {
+      "text": "No check here compares the vault with all accounts at one moment.",
+      "issue": "ganjathang/perpup-labs#5"
+     },
+     {
+      "text": "What called programs do is partly assumed.",
+      "issue": "ganjathang/perpup-protocol#37"
+     }
+    ]
+   }
+  },
+  {
+   "id": "leave",
+   "question": "Can I get out now? Can everybody?",
+   "note": "In our model of a curve, all holders can sell in turn while its market has not started and the conditions for selling are met. In a running pool, some holders may have to wait.",
+   "released": {
+    "answers": [
+     {
+      "holdings": [
+       "trading"
+      ],
+      "state": "partly",
+      "short": "Free money can be withdrawn, but closing a trade needs a fresh price and room in the pool.",
+      "lead": [
+       "You can withdraw money that no trade is using.",
+       "A trade closes only at a price from the last minute, and only as far as the pool can take it.",
+       "Otherwise you wait for another price or until the market has ended."
+      ],
+      "more": [
+       "If the pool can take only a part, the client names the amount and you choose whether to close that part.",
+       "Closing costs the pool's spread and trading charges, and no proof here bounds them.",
+       "The money set aside for open trades stays until they are closed.",
+       "A position that cannot bear its loss cannot be sold, and this client does not send the liquidation for this version."
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "state": "partly",
+      "short": "You can sell while the curve is open, but a full curve pauses sales and may start its market.",
+      "lead": [
+       "You can sell while the curve is open.",
+       "The first time it fills up, sales pause, and after 10 minutes without a market start anyone can reopen it.",
+       "If the market starts first, your shares become pool shares."
+      ],
+      "more": [
+       "What you get depends on when you sell and on the fee.",
+       "A very small sale can pay nothing, and the client asks before it burns those shares.",
+       "Reopening takes a transaction."
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "state": "partly",
+      "short": "You ask and wait for a newer price, leaving early can cost you money, and shares you leave locked have no deadline.",
+      "lead": [
+       "You ask to withdraw and wait for a newer price.",
+       "Leaving early can cost you unpaid profit and a share of the money kept for losses.",
+       "Shares you agree to leave locked have no payment deadline."
+      ],
+      "more": [
+       "You set the least you accept and the most unpaid profit you give up, and if a limit is missed, your shares come back.",
+       "By default they also come back if the pool cannot pay all of them.",
+       "The market keeps a buffer for losses that traders cannot pay.",
+       "Shares paid out while the market runs give up any part of it that they might have received later.",
+       "Your limit on unpaid profit does not limit this loss.",
+       "Shares that come back or are still locked can still benefit from what remains.",
+       "The client does not show the buffer in its estimate for this version.",
+       "If no shares or requests remain after the market has ended, the treasury can receive the remaining money, including any unused buffer.",
+       "Locked shares still gain or lose value until they are settled.",
+       "A smaller position of the pool, another trader taking its side or a large enough deposit can make that possible sooner."
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Simulated",
+      "text": "A winning trader closes within 60 seconds of a price and leaves. Without a price, the trader leaves after the end of the market.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "case",
+        "file": "protocol/generations/g0003/harness/tests/exits/alone.rs",
+        "name": "EXIT-NOSERVICE"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Simulated",
+      "text": "Free money leaves while a position stays open.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/coexistence/holder.rs",
+        "name": "released_free_money_leaves_beside_an_open_position"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "label": "Simulated",
+      "text": "A full curve that never opens is reopened and every holder sells.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "case",
+        "file": "protocol/generations/g0003/harness/tests/exits/alone.rs",
+        "name": "EXIT-NOSERVICE"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "label": "Proven in Lean",
+      "text": "One reopening where needed and one sale per share account empty the curve.",
+      "scope": "A statement about a model of the curve, not about the compiled program. It needs the 10 minutes to have passed and somebody allowed to sell the full balance of every share account. It gives one order of sales and does not say that each one pays something.",
+      "model": true,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0003/sources/curve/proofs/CurveModel.lean",
+        "name": "th7_holders_can_empty_the_curve"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "pool",
+       "trading"
+      ],
+      "label": "Simulated",
+      "text": "In one run, pool holders and traders all leave after the traders closed.",
+      "scope": "One order of steps in the simulator, not every order.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "case",
+        "file": "protocol/generations/g0003/harness/tests/exits/journeys.rs",
+        "name": "LPJ-002"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Simulated",
+      "text": "Locked shares are paid after the trader closed.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "case",
+        "file": "protocol/generations/g0003/harness/tests/exits/journeys.rs",
+        "name": "LPJ-003"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Open",
+      "text": "Shares paid out in a running market give up the matching part of the unpaid profit and any later part of the buffer.",
+      "scope": "Read in the source. The holder can limit the unpaid profit, not the buffer.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0003/sources/wrapper/PerpUpG0003/Wrapper/LpExecute.lean",
+        "contains": "let forfeit :="
+       },
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0003/sources/wrapper/PerpUpG0003/Wrapper/LpFees.lean",
+        "contains": "if !(← marketSwept market) then return 0"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Simulated",
+      "text": "In one test, all holders left before the market ended, and the unused buffer was later credited to the treasury.",
+      "scope": "What is left depends on the losses that the buffer has already paid.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "case",
+        "file": "protocol/generations/g0003/harness/tests/lp/resolved.rs",
+        "name": "LP-ORPHAN"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Simulated",
+      "text": "Locked shares settled before the end of the market had no part in the buffer, and those settled after it had one.",
+      "scope": "Two orders of the same steps in the simulator.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "case",
+        "file": "protocol/generations/g0003/harness/tests/lp/settle.rs",
+        "name": "SETTLE-DIFFERENCE"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Simulated",
+      "text": "Settling fees before or after the end of the market pays holders the same.",
+      "scope": "One case in the simulator, not every order.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "case",
+        "file": "protocol/generations/g0003/harness/tests/exits/journeys.rs",
+        "name": "LPJ-007"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Open",
+      "text": "Locked shares have no deadline.",
+      "scope": "While the market runs, the pool has to keep five times its initial margin after paying the whole locked group, and the share of that group in unpaid profit has to round to zero. Read in the documentation and the source.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "docs/TRUST.md",
+        "contains": "There is no deadline"
+       }
+      ],
+      "issue": "ganjathang/perpup-protocol#9"
+     },
+     {
+      "label": "Open",
+      "text": "Whether other orders of leaving pay everybody the same is not known for released markets.",
+      "scope": "Single exits and a few orders have been run.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0004/README.md",
+        "contains": "How long locked shares can"
+       }
+      ],
+      "issue": "ganjathang/perpup-protocol#41"
+     }
+    ],
+    "changesWhen": [
+     "The pool's position closes, or the market ends.",
+     "An account on the way is frozen."
+    ],
+    "assumptions": [
+     "Somebody sends each step, and fees are paid."
+    ],
+    "open": [
+     {
+      "text": "It is not shown that other orders of leaving pay everybody the same.",
+      "issue": "ganjathang/perpup-protocol#41"
+     }
+    ]
+   },
+   "next": {
+    "notice": "The next version is not deployed.",
+    "answers": [
+     {
+      "holdings": [
+       "trading"
+      ],
+      "state": "partly",
+      "short": "Free money can wait if a market you trade in has no recent price, and a trade closes only as far as the pool can take it.",
+      "lead": [
+       "You can withdraw money that no trade is using, once your account has been updated.",
+       "If you hold a trade in a market that has gone too long without a price, that withdrawal waits too.",
+       "A trade closes only as far as the pool can take it."
+      ],
+      "more": [
+       "Too long means more than 9,000 slots, about 36 minutes on Devnet.",
+       "The wait ends with a new price or once the wind-down of that market has started.",
+       "An update of your account can lower what is free.",
+       "If the pool can take only a part, the client names the amount and you choose whether to close that part.",
+       "After a strong price rise a close can be refused, and you wait for another price or the end of the market.",
+       "Closing costs the pool's spread and trading charges, and no proof here bounds them.",
+       "At an old price or during the wind-down, trades that shrink the position of the pool close at the market price without a spread.",
+       "The money set aside for open trades stays until they are closed."
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "state": "partly",
+      "short": "You can sell while the curve is open, but a full curve pauses sales and may start its market.",
+      "lead": [
+       "You can sell while the curve is open.",
+       "The first time it fills up, sales pause, and after 10 minutes without a market start anyone can reopen it.",
+       "If the market starts first, your shares become pool shares."
+      ],
+      "more": [
+       "What you get depends on when you sell and on the fee.",
+       "A very small sale can pay nothing, and the client asks before it burns those shares.",
+       "Reopening takes a transaction."
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "state": "partly",
+      "short": "You ask and wait for a newer price, leaving early can cost you money, and shares you leave locked have no deadline.",
+      "lead": [
+       "You ask to withdraw and wait for a newer price.",
+       "Leaving early can cost you unpaid profit and a share of the money kept for losses.",
+       "Shares you agree to leave locked have no payment deadline."
+      ],
+      "more": [
+       "You set the least you accept and the most unpaid profit you give up, and if a limit is missed, your shares come back.",
+       "By default they also come back if the pool cannot pay all of them.",
+       "The market keeps a buffer for losses that traders cannot pay.",
+       "Shares paid out while the market runs give up any part of it that they might have received later.",
+       "Your limit on unpaid profit does not limit this loss.",
+       "Shares that come back or are still locked can still benefit from what remains.",
+       "If no shares or requests remain after the market has ended, the treasury can receive the remaining money, including any unused buffer.",
+       "Locked shares still gain or lose value until they are settled.",
+       "A smaller position of the pool, another trader taking its side or a large enough deposit can make that possible sooner."
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Simulated",
+      "text": "A close that the pool cannot take is named and cut to size.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/exits/safety.rs",
+        "name": "a_close_that_the_pool_cannot_take_is_named_and_cut_to_size"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Simulated",
+      "text": "A withdrawal beside a position is refused once the market has had no price for more than 9,000 slots, and works again after the wind-down has started.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/old_price.rs",
+        "name": "an_old_price_on_this_line"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "label": "Simulated",
+      "text": "Curve shares leave without a market.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/exits/journeys.rs",
+        "name": "curve_shares_leave_without_a_market"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "label": "Proven in Lean",
+      "text": "One reopening where needed and one sale per share account empty the curve.",
+      "scope": "A statement about a model of the curve, not about the compiled program. It needs the 10 minutes to have passed and somebody allowed to sell the full balance of every share account. It gives one order of sales and does not say that each one pays something.",
+      "model": true,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0004/sources/curve/proofs/CurveModel.lean",
+        "name": "th7_holders_can_empty_the_curve"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Proven in Lean",
+      "text": "There is a run, as long as you like, in which prices keep arriving and locked shares still cannot be settled.",
+      "scope": "Starts with all shares locked and one pool position open. Prices repeat, nobody deposits or takes over the position, and the program reads the expected margin. The wait can last as long as the example asks, within the range of the clock.",
+      "model": false,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0004/sources/proofs/LpWaiting.lean",
+        "name": "locked_shares_wait"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Simulated",
+      "text": "Locked shares wait while a trader keeps the position.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/lp/wait.rs",
+        "name": "locked_shares_wait_as_long_as_the_position_stays_open"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Open",
+      "text": "Shares paid out in a running market give up the matching part of the unpaid profit and any later part of the buffer.",
+      "scope": "Read in the source. The holder can limit the unpaid profit, not the buffer.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0004/sources/wrapper/PerpUpG0004/Wrapper/LpExecute.lean",
+        "contains": "let forfeit :="
+       },
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0004/README.md",
+        "contains": "A redemption in a running market gives up two things"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Simulated",
+      "text": "In one test, all holders left before the market ended, and the unused buffer went to the treasury.",
+      "scope": "What is left depends on the losses that the buffer has already paid.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/lp/resolved.rs",
+        "name": "what_nobody_owns_goes_to_the_treasury"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Simulated",
+      "text": "In one ended market, six different orders of claims, fees and withdrawals paid holders the same within rounding, and only the share of the treasury stayed in the fee account.",
+      "scope": "One starting state and six orders in the simulator, not every market and not every order.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/lp/resolved.rs",
+        "name": "every_order_out_of_a_resolved_market_pays_the_same_and_leaves_nothing"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Open",
+      "text": "How long locked shares can wait in a running market is not bounded.",
+      "scope": "While the market runs, the pool has to keep five times its initial margin after paying the whole locked group, and the share of that group in unpaid profit has to round to zero. Read in the documentation and the source.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0004/README.md",
+        "contains": "How long locked shares can"
+       }
+      ],
+      "issue": "ganjathang/perpup-protocol#9"
+     }
+    ],
+    "changesWhen": [
+     "The pool's position closes, or the market ends.",
+     "An account on the way is frozen."
+    ],
+    "assumptions": [
+     "Somebody sends each step, and fees are paid."
+    ],
+    "open": [
+     {
+      "text": "Other markets, other starting balances and other orders of leaving are not covered.",
+      "issue": "ganjathang/perpup-protocol#41"
+     }
+    ]
+   }
+  },
+  {
+   "id": "price",
+   "question": "What does a price crash do, and what if prices stop?",
+   "asks": "Can you still leave?",
+   "released": {
+    "answers": [
+     {
+      "holdings": [
+       "trading"
+      ],
+      "state": "partly",
+      "short": "Others can take over or shrink your trade, and without a fresh price you cannot close it.",
+      "lead": [
+       "A large loss can let others take over or close your trade, and a loss on the other side can shrink a winning one.",
+       "The pool lets you close only while the last price report is at most 60 seconds old.",
+       "After that you wait for a new price or until the market has ended."
+      ],
+      "more": [
+       "You can still withdraw money that no trade is using.",
+       "A report can also be up to 30 seconds ahead of the clock.",
+       "The price of the market can lag behind the reports.",
+       "A forced close has its own limit and is refused once the price of the market is more than 9,000 slots old.",
+       "From then on, about 36 minutes on Devnet, anyone can start to end the market.",
+       "A winning trade shrinks when a loss on the other side is larger than the money behind it.",
+       "Whether a reported price is right is not proved."
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "state": "yes",
+      "short": "Until its market starts, a curve pays by its own formula and needs no price from outside.",
+      "lead": [
+       "Until its market starts, a curve pays by its own formula and needs no price from outside.",
+       "Once the market has started, you hold pool shares."
+      ],
+      "more": [
+       "Starting a market needs a recent price.",
+       "Whether a reported price is right is not proved."
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "state": "partly",
+      "short": "The pool loses when traders win, and without a new price a withdrawal waits.",
+      "lead": [
+       "The pool takes the other side of trades, so it loses when traders win.",
+       "Without a new price, a withdrawal waits for one or until the market has ended."
+      ],
+      "more": [
+       "Once the price of the market is more than 9,000 slots old, about 36 minutes on Devnet, anyone can start to end the market.",
+       "Whether a reported price is right is not proved."
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Proven in Lean",
+      "text": "A pool request is priced only with a report that is recent by its own time and slot.",
+      "scope": "About the source function, for a successful run. The time is the one the report states.",
+      "model": false,
+      "question": 3,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0003/sources/wrapper/proofs/LpFreshness.lean",
+        "name": "executeLpRequest_current"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Proven in Lean",
+      "text": "Liquidation is refused on a price older than 9,000 slots.",
+      "scope": "For the upstream liquidation instruction, with this version's market settings.",
+      "model": false,
+      "question": 10,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0003/sources/policy/proofs/trader/TraderFacts.lean",
+        "name": "stale_price_is_refused"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Simulated",
+      "text": "A close on a report older than 60 seconds is refused.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "case",
+        "file": "protocol/generations/g0003/harness/tests/exits/alone.rs",
+        "name": "EXIT-NOSERVICE"
+       }
+      ]
+     },
+     {
+      "label": "Simulated",
+      "text": "Answers of the released programs to old prices are recorded case by case.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/old_price.rs",
+        "name": "an_old_price_on_the_released_line"
+       }
+      ]
+     },
+     {
+      "label": "Open",
+      "text": "Whether a reported price is right is not proved.",
+      "scope": "One key of ours signs the reports on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "docs/TRUST.md",
+        "contains": "It cannot know whether the publisher read the market correctly"
+       }
+      ],
+      "issue": "ganjathang/perpup-protocol#12"
+     }
+    ],
+    "changesWhen": [
+     "A new report, a market update or the start of the wind-down changes which exits are open."
+    ],
+    "assumptions": [
+     "Report times are what the reports say."
+    ],
+    "open": [
+     {
+      "text": "Whether a reported price is right is not proved."
+     }
+    ]
+   },
+   "next": {
+    "notice": "The next version is not deployed.",
+    "answers": [
+     {
+      "holdings": [
+       "trading"
+      ],
+      "state": "partly",
+      "short": "Others can take over or shrink your trade, and without new prices some trades and withdrawals wait.",
+      "lead": [
+       "A large loss can let others take over or close your trade, and a loss on the other side can shrink a winning one.",
+       "Without new prices, some trades can still close, and others wait for a price or until the market has ended.",
+       "Your free money can wait with them."
+      ],
+      "more": [
+       "The last price can be used to open trades until it is more than 9,000 slots old, about 36 minutes on Devnet.",
+       "After that, only trades that shrink the pool's position can still close.",
+       "From then on, a withdrawal waits while you hold a trade in that market, until a new price arrives or the wind-down has started.",
+       "A winning trade shrinks when a loss on the other side is larger than the money behind it.",
+       "Whether a reported price is right is not proved."
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "state": "yes",
+      "short": "Until its market starts, a curve pays by its own formula and needs no price from outside.",
+      "lead": [
+       "Until its market starts, a curve pays by its own formula and needs no price from outside.",
+       "Once the market has started, you hold pool shares."
+      ],
+      "more": [
+       "Starting a market needs a recent price.",
+       "Whether a reported price is right is not proved."
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "state": "partly",
+      "short": "The pool loses when traders win, and without a new price a withdrawal waits.",
+      "lead": [
+       "The pool takes the other side of trades, so it loses when traders win.",
+       "Without a new price, a withdrawal waits for one or until the market has ended.",
+       "Traders can still open trades at the last price while you wait."
+      ],
+      "more": [
+       "They can do so until that price is more than 9,000 slots old, about 36 minutes on Devnet.",
+       "While the market's price is still catching up, a pool with a position prices no request.",
+       "Whether a reported price is right is not proved."
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Proven in Lean",
+      "text": "A request is priced only with a current round posted after the request.",
+      "scope": "About the source function, for a successful run. A pool with a position also needs the market's price to have caught up.",
+      "model": false,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0004/sources/proofs/LpRuns.lean",
+        "name": "executeLpRequest_current"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Simulated",
+      "text": "A wallet with no special role submitted signed price reports, updated a quiet market and opened a trade.",
+      "scope": "The signatures came from the test publisher. The wallet could submit the reports, not choose the price. Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/exits/cuts.rs",
+        "name": "a_third_party_prices_a_quiet_market_and_trades"
+       }
+      ]
+     },
+     {
+      "label": "Simulated",
+      "text": "Answers of this version's programs to old prices are recorded case by case.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/old_price.rs",
+        "name": "an_old_price_on_this_line"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "trading",
+       "pool"
+      ],
+      "label": "Open",
+      "text": "A trade can open on the last price after publishing pauses.",
+      "scope": "Read in the documentation.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0004/README.md",
+        "contains": "a trader can open on"
+       }
+      ],
+      "issue": "ganjathang/perpup-protocol#34"
+     },
+     {
+      "label": "Open",
+      "text": "The publisher and the price settings of a deployment are not decided.",
+      "scope": "The draft uses the price program of the released version. Its tests use a test publisher.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0004/README.md",
+        "contains": "FEED and the quote mint are the released line's, unchanged"
+       }
+      ],
+      "issue": "ganjathang/perpup-protocol#34"
+     }
+    ],
+    "changesWhen": [
+     "The publisher and the price settings of a deployment are decided.",
+     "A new report, a market update or the start of the wind-down changes which exits are open."
+    ],
+    "assumptions": [
+     "Report times are what the reports say."
+    ],
+    "open": [
+     {
+      "text": "It is not decided which publisher and price settings a deployment will use.",
+      "issue": "ganjathang/perpup-protocol#34"
+     }
+    ]
+   }
+  },
+  {
+   "id": "loss",
+   "question": "Can I lose more than I put in?",
+   "asks": "Is it limited to what you put in?",
+   "released": {
+    "answers": [
+     {
+      "holdings": [
+       "trading"
+      ],
+      "state": "partly",
+      "short": "One trade can cost all the free money in your trading account, and in a proved forced close you owe nothing more.",
+      "lead": [
+       "You can lose all the money in your trading account.",
+       "One trade can use up all of its free money, on top of the money set aside for that trade.",
+       "In the forced close that our proofs cover, your other trades keep their money and you owe nothing more."
+      ],
+      "more": [
+       "Such a close also takes the unpaid profit of that trade.",
+       "It does not reach your wallet.",
+       "For losses taken in other ways, such as a trade or a price update, this is not proved.",
+       "Network fees and account rent are extra."
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "state": "yes",
+      "short": "You can lose everything you paid, but holding shares does not require you to pay more.",
+      "lead": [
+       "You can lose everything you paid for your shares, but holding them does not require you to pay more.",
+       "When the market starts, they become pool shares, and their value can fall to zero.",
+       "Network fees and account rent are extra."
+      ],
+      "more": [
+       "This was read in the source, and no theorem states it.",
+       "Anyone you allowed to spend your tokens can still use that permission."
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "state": "yes",
+      "short": "You can lose everything you paid, but holding shares does not require you to pay more.",
+      "lead": [
+       "You can lose everything you paid for your shares.",
+       "Holding them does not require you to pay more.",
+       "Network fees and account rent are extra."
+      ],
+      "more": [
+       "The pool pays trading losses out of its own money.",
+       "This was read in the source, and no theorem states it.",
+       "Anyone you allowed to spend your tokens can still use that permission."
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Proven in Lean",
+      "text": "A bankruptcy liquidation takes the free balance and closes one position, and leaves the others as they were.",
+      "scope": "For the upstream liquidation instruction, under its stated account and market conditions. It also takes the margin and the unpaid profit of that position. Only the fee leaves the vault.",
+      "model": false,
+      "question": 9,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0003/sources/policy/proofs/trader/TraderFacts.lean",
+        "name": "bankruptcy_takes_free_balance_and_one_position"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Proven in Lean",
+      "text": "A takeover changes no trading account besides yours and one that signed it.",
+      "scope": "For the upstream liquidation instruction.",
+      "model": false,
+      "question": 9,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0003/sources/policy/proofs/trader/TraderFacts.lean",
+        "name": "takeover_touches_one_position"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Open",
+      "text": "The complete effect of a trade or a price update on a loss is not proved.",
+      "scope": "Read in the documentation.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0003/sources/policy/proofs/trader/README.md",
+        "contains": "Proved for the liquidation instruction"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "curve",
+       "pool"
+      ],
+      "label": "Open",
+      "text": "Holding shares creates no obligation to pay more into the curve or the pool, and a loss can reduce their value to zero.",
+      "scope": "Read in the source of the purchase, deposit, withdrawal and settlement instructions. No theorem states it. It assumes that the token program follows its rules. Network fees, account rent and spending permissions you have given are separate.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0003/sources/curve/PerpUpG0003/Curve/Trade.lean",
+        "contains": "requireSigner (← acc arr 0)"
+       },
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0003/sources/wrapper/PerpUpG0003/Wrapper/LpRequest.lean",
+        "contains": "requireSigned (← acc arr 0)"
+       },
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0003/sources/wrapper/PerpUpG0003/Wrapper/LpExecute.lean",
+        "contains": "changeShares block"
+       },
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0003/sources/wrapper/PerpUpG0003/Wrapper/LpSettle.lean",
+        "contains": "let pay := shareOf (← loadU64 data 1)"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "curve",
+       "pool"
+      ],
+      "label": "Simulated",
+      "text": "In a test with no money left in the pool, a holder who accepted a payment of zero gave up all requested shares for nothing.",
+      "scope": "The test set the balance of the pool to zero. It does not show how a pool gets there, or that a normal withdrawal accepts zero.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "case",
+        "file": "protocol/generations/g0003/harness/tests/lp/execution.rs",
+        "name": "LP-REDEEM-MATH (constructed)"
+       }
+      ]
+     }
+    ],
+    "changesWhen": [
+     "A theorem covers the open part."
+    ],
+    "assumptions": [
+     "The market settings stay as the market started with them."
+    ],
+    "open": [
+     {
+      "text": "Losses from a trade or a price update are not covered, and no single theorem covers holders of shares."
+     }
+    ]
+   },
+   "next": {
+    "notice": "The next version is not deployed.",
+    "answers": [
+     {
+      "holdings": [
+       "trading"
+      ],
+      "state": "open",
+      "short": "You can lose all the money in your trading account, and that a loss stops there is not proved for this version yet.",
+      "lead": [
+       "You can lose all the money in your trading account.",
+       "That a loss stops there is not proved for this version yet."
+      ],
+      "more": [
+       "One trade can use up the free money that all your trades share.",
+       "Network fees and account rent are extra."
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "state": "yes",
+      "short": "You can lose everything you paid, but holding shares does not require you to pay more.",
+      "lead": [
+       "You can lose everything you paid for your shares, but holding them does not require you to pay more.",
+       "When the market starts, they become pool shares, and their value can fall to zero.",
+       "Network fees and account rent are extra."
+      ],
+      "more": [
+       "This was read in the source, and no theorem states it.",
+       "Anyone you allowed to spend your tokens can still use that permission."
+      ]
+     },
+     {
+      "holdings": [
+       "pool"
+      ],
+      "state": "yes",
+      "short": "You can lose everything you paid, but holding shares does not require you to pay more.",
+      "lead": [
+       "You can lose everything you paid for your shares.",
+       "Holding them does not require you to pay more.",
+       "Network fees and account rent are extra."
+      ],
+      "more": [
+       "The pool pays trading losses out of its own money.",
+       "This was read in the source, and no theorem states it.",
+       "Anyone you allowed to spend your tokens can still use that permission."
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Open",
+      "text": "The released statement about liquidation is not restated for this version.",
+      "scope": "Read in the documentation.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0003/sources/policy/proofs/trader/README.md",
+        "contains": "Proved for the liquidation instruction"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "trading"
+      ],
+      "label": "Simulated",
+      "text": "Positions in two markets were taken over without the signature of their owner.",
+      "scope": "Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/exits/markets.rs",
+        "name": "positions_in_two_markets_are_taken_over_and_the_first_market_closes"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "curve",
+       "pool"
+      ],
+      "label": "Open",
+      "text": "A deposit is at risk as a whole.",
+      "scope": "Read in the documentation.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0004/README.md",
+        "contains": "A deposit is at risk as a whole"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "curve",
+       "pool"
+      ],
+      "label": "Open",
+      "text": "Holding shares creates no obligation to pay more into the curve or the pool, and a loss can reduce their value to zero.",
+      "scope": "Read in the source of the purchase, deposit, withdrawal and settlement instructions. No theorem states it. It assumes that the token program follows its rules. Network fees, account rent and spending permissions you have given are separate.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0004/sources/curve/PerpUpG0004/Curve/Trade.lean",
+        "contains": "requireSigner (← acc arr 0)"
+       },
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0004/sources/wrapper/PerpUpG0004/Wrapper/LpRequest.lean",
+        "contains": "requireSigned (← acc arr 0)"
+       },
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0004/sources/wrapper/PerpUpG0004/Wrapper/LpExecute.lean",
+        "contains": "changeShares block"
+       },
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0004/sources/wrapper/PerpUpG0004/Wrapper/LpSettle.lean",
+        "contains": "let pay := shareOf (← loadU64 data 1)"
+       }
+      ]
+     },
+     {
+      "holdings": [
+       "curve"
+      ],
+      "label": "Simulated",
+      "text": "In one test, the client refused a curve sale that pays nothing until the seller accepted zero.",
+      "scope": "It is about the consent to a sale, not about the limit of a loss. Compiled programs in a local simulator with a fixed set of wallets. Not a run on Devnet.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "test",
+        "file": "protocol/generations/g0004/harness/tests/exits/safety.rs",
+        "name": "curve_dust_is_sold_only_when_the_holder_accepts_nothing"
+       }
+      ]
+     }
+    ],
+    "changesWhen": [
+     "A theorem covers the trader's loss in this version."
+    ],
+    "assumptions": [
+     "The market settings stay as the market started with them."
+    ],
+    "open": [
+     {
+      "text": "A limit on a trader's loss is not proved, and no single theorem covers holders of shares."
+     }
+    ]
+   }
+  },
+  {
+   "id": "proved",
+   "question": "What exactly is proved?",
+   "asks": "Is everything proved?",
+   "released": {
+    "answers": [
+     {
+      "holdings": [
+       "trading",
+       "curve",
+       "pool"
+      ],
+      "state": "no",
+      "lead": [
+       "The proofs cover functions of the source code and models of them, each under the conditions it lists.",
+       "They do not show that every exit succeeds, or that the files on Solana behave exactly like the source."
+      ],
+      "more": [
+       "This page checks ten groups of statements in your browser, with test addresses, from an earlier version of the proof files.",
+       "An order to pay is not proof that the payment arrived."
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "label": "Proven in Lean",
+      "text": "The ten statements, checked in your browser.",
+      "scope": "Test addresses, and an earlier state of the proof files than the one the other lines cite.",
+      "model": false,
+      "tenQuestions": true,
+      "question": null,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0003/proofs/README.md",
+        "contains": "from an earlier version of these proofs"
+       }
+      ]
+     },
+     {
+      "label": "Open",
+      "text": "No theorem shows that a cancellation, settlement or redemption goes through.",
+      "scope": "Read in the documentation.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0003/proofs/README.md",
+        "contains": "an order to Core or the Token program is not proof that it is carried out"
+       }
+      ]
+     },
+     {
+      "label": "Open",
+      "text": "Theorems about runs that call the trading program assume how it behaves.",
+      "scope": "Read in the documentation.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0003/proofs/README.md",
+        "contains": "Results about such runs assume a handler that follows the rules"
+       }
+      ]
+     }
+    ],
+    "changesWhen": [
+     "The next version's theorems are on this page."
+    ],
+    "assumptions": [
+     "The compiler, the Solana runtime and the token program work as described."
+    ],
+    "open": [
+     {
+      "text": "No theorem speaks about the compiled files."
+     }
+    ]
+   },
+   "next": {
+    "notice": "The next version is not deployed.",
+    "answers": [
+     {
+      "holdings": [
+       "trading",
+       "curve",
+       "pool"
+      ],
+      "state": "no",
+      "lead": [
+       "The proofs cover functions of the source code and models of them, each under the conditions it lists.",
+       "They do not show that every exit succeeds, or how the compiled files behave.",
+       "This page does not check the proofs of this version yet."
+      ],
+      "more": [
+       "Some proofs also say how balances change when a transfer succeeds, if the token program follows its rules.",
+       "They are in the public source."
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "holdings": [
+       "pool"
+      ],
+      "label": "Proven in Lean",
+      "text": "A collection that succeeds takes exactly that holder's part out of the paying account.",
+      "scope": "For locked shares whose payout is fixed, after any history of the named steps, with stated assumptions about called programs. It does not say that a collection succeeds.",
+      "model": false,
+      "question": null,
+      "refs": [
+       {
+        "kind": "theorem",
+        "file": "protocol/generations/g0004/sources/proofs/LpHistory.lean",
+        "name": "collection_paid"
+       }
+      ]
+     },
+     {
+      "label": "Open",
+      "text": "The theorems of this version are not on the page.",
+      "scope": "Read in the source.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0004/README.md",
+        "contains": "What is assumed"
+       }
+      ],
+      "issue": "ganjathang/perpup-labs#3"
+     },
+     {
+      "label": "Open",
+      "text": "That an accepted call runs the called program is assumed.",
+      "scope": "Read in the documentation.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "protocol/generations/g0004/README.md",
+        "contains": "An accepted call runs the called program"
+       }
+      ],
+      "issue": "ganjathang/perpup-protocol#37"
+     }
+    ],
+    "changesWhen": [
+     "The next version's theorems are on this page."
+    ],
+    "assumptions": [
+     "The compiler, the Solana runtime and the token program work as described."
+    ],
+    "open": [
+     {
+      "text": "This page does not check these theorems yet.",
+      "issue": "ganjathang/perpup-labs#3"
+     },
+     {
+      "text": "What called programs do is partly assumed.",
+      "issue": "ganjathang/perpup-protocol#37"
+     }
+    ]
+   }
+  },
+  {
+   "id": "build",
+   "question": "Is the program on Solana the one that was built?",
+   "asks": "Same file, and proved to behave as checked?",
+   "released": {
+    "answers": [
+     {
+      "holdings": [
+       "trading",
+       "curve",
+       "pool"
+      ],
+      "state": "partly",
+      "lead": [
+       "All eight files on Devnet matched our published build byte for byte on 24 December 2026.",
+       "Your browser can compare their sizes and hashes with that record.",
+       "Equal files do not show that a proof holds for the running program."
+      ],
+      "more": [
+       "The build was repeated on macOS and on Linux."
+      ]
+     }
+    ],
+    "evidence": [
+     {
+      "label": "Build matched",
+      "text": "All eight files matched the release record and Devnet byte for byte, built on macOS and on Linux.",
+      "scope": "A comparison of files from 24 December 2026. It says nothing about how the program behaves.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "docs/VERIFY.md",
+        "contains": "match the release and Devnet byte for byte"
+       },
+       {
+        "kind": "file",
+        "file": "protocol/devnet/releases/2026-12-24-g0003-devnet.json",
+        "contains": "\"sha256\""
+       }
+      ]
+     },
+     {
+      "label": "Verified on-chain",
+      "text": "None of the eight released programs has an upgrade authority.",
+      "scope": "Read once on Devnet, on 27 December 2026.",
+      "model": false,
+      "reads": {
+       "authority.register": "none",
+       "authority.bonding-curve": "none",
+       "authority.price-feed": "none",
+       "authority.verifier": "none",
+       "authority.wrapper": "none",
+       "authority.core": "none",
+       "authority.adapter": "none",
+       "authority.matcher": "none"
+      },
+      "refs": []
+     },
+     {
+      "label": "Open",
+      "text": "No proof connects the source theorems to the bytes.",
+      "scope": "Read in the documentation.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "docs/TRUST.md",
+        "contains": "Nothing is proved about the executables"
+       }
+      ]
+     }
+    ],
+    "changesWhen": [
+     "A file differs from the published build."
+    ],
+    "assumptions": [
+     "The node returns the account it holds."
+    ],
+    "open": [
+     {
+      "text": "No proof connects a source theorem to the built bytes."
+     }
+    ]
+   },
+   "next": {
+    "notice": "The next version is not deployed.",
+    "answers": [
+     {
+      "holdings": [
+       "trading",
+       "curve",
+       "pool"
+      ],
+      "state": "open",
+      "lead": [
+       "Nothing of this version is on Solana, so there is no file to compare."
+      ],
+      "more": []
+     }
+    ],
+    "evidence": [
+     {
+      "label": "Open",
+      "text": "There is no deployed file of this version.",
+      "scope": "Read in the documentation.",
+      "model": false,
+      "refs": [
+       {
+        "kind": "file",
+        "file": "docs/TRUST.md",
+        "contains": "Next version, not deployed"
+       }
+      ],
+      "issue": "ganjathang/perpup-protocol#26"
+     }
+    ],
+    "changesWhen": [
+     "The next version is deployed."
+    ],
+    "assumptions": [
+     "A release record will name its files."
+    ],
+    "open": [
+     {
+      "text": "It is not deployed, so no files have been compared.",
+      "issue": "ganjathang/perpup-protocol#26"
+     }
+    ]
+   }
+  }
+ ],
+ "powers": {
+  "operator": [
+   {
+    "id": "set-terms",
+    "holder": "operator",
+    "what": "Sets target and fee of curves opened afterwards.",
+    "bound": "A target from 1 to 1,000,000 test USDC and a fee from 0.80 to 1.10 percent. Open curves keep theirs.",
+    "opcode": 1,
+    "instruction": "setParams",
+    "refs": [
+     {
+      "kind": "file",
+      "file": "protocol/generations/g0003/sources/register/PerpUpG0003/Register/Program.lean",
+      "contains": "setParams arr data program"
+     },
+     {
+      "kind": "field",
+      "file": "protocol/generations/g0003/sources/register/PerpUpG0003/Register/Layout.lean",
+      "name": "TARGET_MIN"
+     },
+     {
+      "kind": "field",
+      "file": "protocol/generations/g0003/sources/register/PerpUpG0003/Register/Layout.lean",
+      "name": "TARGET_MAX"
+     },
+     {
+      "kind": "field",
+      "file": "protocol/generations/g0003/sources/register/PerpUpG0003/Register/Layout.lean",
+      "name": "CURVE_FEE_MIN_BPS"
+     },
+     {
+      "kind": "field",
+      "file": "protocol/generations/g0003/sources/register/PerpUpG0003/Register/Layout.lean",
+      "name": "CURVE_FEE_MAX_BPS"
+     }
+    ]
+   },
+   {
+    "id": "propose-operator",
+    "holder": "operator",
+    "what": "Names a successor.",
+    "bound": "Nothing changes until the named key accepts, and the offer ends after at most seven days.",
+    "opcode": 2,
+    "instruction": "proposeOperator",
+    "refs": [
+     {
+      "kind": "file",
+      "file": "protocol/generations/g0003/sources/register/PerpUpG0003/Register/Program.lean",
+      "contains": "proposeOperator arr data program"
+     },
+     {
+      "kind": "field",
+      "file": "protocol/generations/g0003/sources/register/PerpUpG0003/Register/Layout.lean",
+      "name": "OPERATOR_PROPOSAL_MAX_SECONDS"
+     }
+    ]
+   },
+   {
+    "id": "accept-operator",
+    "holder": "the named successor",
+    "what": "Takes over as operator.",
+    "bound": "Only the named key, before the offer ends. A release that is waiting is cancelled.",
+    "opcode": 3,
+    "instruction": "acceptOperator",
+    "refs": [
+     {
+      "kind": "file",
+      "file": "protocol/generations/g0003/sources/register/PerpUpG0003/Register/Program.lean",
+      "contains": "acceptOperator arr program"
+     },
+     {
+      "kind": "theorem",
+      "file": "protocol/generations/g0003/sources/register/proofs/RegisterModel.lean",
+      "name": "th12_operator_changes_only_by_acceptance"
+     }
+    ]
+   },
+   {
+    "id": "cancel-operator",
+    "holder": "operator",
+    "what": "Withdraws the offer to a successor.",
+    "bound": "Changes only the offer.",
+    "opcode": 4,
+    "instruction": "cancelOperator",
+    "refs": [
+     {
+      "kind": "file",
+      "file": "protocol/generations/g0003/sources/register/PerpUpG0003/Register/Program.lean",
+      "contains": "cancelOperator arr program"
+     }
+    ]
+   },
+   {
+    "id": "propose-release",
+    "holder": "operator",
+    "what": "Proposes a new set of programs for later curves.",
+    "bound": "Every named program must have no upgrade authority. Nothing changes until activation.",
+    "opcode": 5,
+    "instruction": "proposeRelease",
+    "refs": [
+     {
+      "kind": "file",
+      "file": "protocol/generations/g0003/sources/register/PerpUpG0003/Register/Program.lean",
+      "contains": "runProposeRelease input arr"
+     },
+     {
+      "kind": "file",
+      "file": "protocol/generations/g0003/sources/register/PerpUpG0003/Register/Release.lean",
+      "contains": "errUpgradeAuthority"
+     }
+    ]
+   },
+   {
+    "id": "activate-release",
+    "holder": "operator",
+    "what": "Selects the release that an empty curve takes when someone buys shares.",
+    "bound": "After the stored notice, which was zero seconds at the recorded read. A curve keeps its release while shares remain, and existing markets are not moved. A coin can then get a new curve, even while an older curve is filling or its market is running.",
+    "opcode": 6,
+    "instruction": "activateRelease",
+    "refs": [
+     {
+      "kind": "file",
+      "file": "protocol/generations/g0003/sources/register/PerpUpG0003/Register/Program.lean",
+      "contains": "activateRelease arr program"
+     },
+     {
+      "kind": "theorem",
+      "file": "protocol/generations/g0003/sources/register/proofs/RegisterModel.lean",
+      "name": "th9_activation_touches_no_market"
+     }
+    ]
+   },
+   {
+    "id": "cancel-release",
+    "holder": "operator",
+    "what": "Drops the proposed release.",
+    "bound": "Changes only the proposal.",
+    "opcode": 7,
+    "instruction": "cancelRelease",
+    "refs": [
+     {
+      "kind": "file",
+      "file": "protocol/generations/g0003/sources/register/PerpUpG0003/Register/Program.lean",
+      "contains": "cancelRelease arr program"
+     }
+    ]
+   },
+   {
+    "id": "recommend-market",
+    "holder": "operator",
+    "what": "Marks which market of a coin is recommended.",
+    "bound": "A label that the client reads. It moves no money and blocks no exit.",
+    "opcode": 11,
+    "instruction": "recommendMarket",
+    "refs": [
+     {
+      "kind": "file",
+      "file": "protocol/generations/g0003/sources/register/PerpUpG0003/Register/Program.lean",
+      "contains": "recommendMarket arr program"
+     }
+    ]
+   },
+   {
+    "id": "clear-recommendation",
+    "holder": "operator",
+    "what": "Removes that mark.",
+    "bound": "A label only.",
+    "opcode": 12,
+    "instruction": "clearRecommendation",
+    "refs": [
+     {
+      "kind": "file",
+      "file": "protocol/generations/g0003/sources/register/PerpUpG0003/Register/Program.lean",
+      "contains": "clearRecommendation arr program"
+     }
+    ]
+   }
+  ],
+  "otherInstructions": [
+   {
+    "opcode": 0,
+    "instruction": "initializeConfig",
+    "why": "Ran once, by a setup key, when the register was created."
+   },
+   {
+    "opcode": 8,
+    "instruction": "reserveCurve",
+    "why": "Sent by the curve program."
+   },
+   {
+    "opcode": 9,
+    "instruction": "commitGraduation",
+    "why": "Sent by the curve program."
+   },
+   {
+    "opcode": 10,
+    "instruction": "markResolved",
+    "why": "Anyone may send it."
+   }
+  ],
+  "others": [
+   {
+    "id": "price-publisher",
+    "holder": "price publisher",
+    "what": "Signs the price reports that start a market, price pool requests and move the market price, which can cause forced closes.",
+    "bound": "It moves no token. With positions open, each market update moves the price by at most 0.75 percent, and several updates can move it further. An empty market takes the reported price in one step. The key is built into the price program.",
+    "refs": [
+     {
+      "kind": "file",
+      "file": "protocol/generations/g0003/sources/feed/README.md",
+      "contains": "is compiled in"
+     },
+     {
+      "kind": "file",
+      "file": "protocol/generations/g0003/sources/feed/README.md",
+      "contains": "An empty market takes the published price in one step"
+     },
+     {
+      "kind": "field",
+      "file": "protocol/generations/g0003/sources/policy/PerpUpG0003/Policy.lean",
+      "name": "MARKET_MAX_MOVE_BPS"
+     }
+    ]
+   },
+   {
+    "id": "token-issuer",
+    "holder": "issuer of the test USDC",
+    "what": "Freezes any account that holds the test USDC.",
+    "bound": "A frozen vault stops every payment through it. No program here can undo a freeze.",
+    "refs": [
+     {
+      "kind": "file",
+      "file": "docs/TRUST.md",
+      "contains": "Circle can freeze accounts of Devnet USDC"
+     },
+     {
+      "kind": "field",
+      "file": "protocol/devnet/releases/2026-12-24-g0003-devnet.json",
+      "name": "quoteMint",
+      "read": "quoteMint.freezeAuthority"
+     }
+    ]
+   },
+   {
+    "id": "treasury",
+    "holder": "treasury",
+    "what": "Can collect its recorded fees, excess money of a curve, and available money of a pool that has no shares and no open requests.",
+    "bound": "The pool receives four fifths of the fee income, with rounding carried forward. The address of the treasury is built into the programs. Money already set aside for settled holders stays separate.",
+    "refs": [
+     {
+      "kind": "theorem",
+      "file": "protocol/generations/g0003/sources/wrapper/proofs/LpHandlers.lean",
+      "name": "claim_fees"
+     },
+     {
+      "kind": "theorem",
+      "file": "protocol/generations/g0003/sources/wrapper/proofs/LpExits.lean",
+      "name": "recover_orphan"
+     },
+     {
+      "kind": "theorem",
+      "file": "protocol/generations/g0003/sources/curve/proofs/CurveHandlers.lean",
+      "name": "sweep_runs"
+     },
+     {
+      "kind": "file",
+      "file": "protocol/generations/g0003/sources/policy/PerpUpG0003/Policy.lean",
+      "contains": "LP_FEE_SHARE_BPS"
+     }
+    ]
+   }
+  ]
+ },
+ "exits": [
+  {
+   "id": "curve-open",
+   "holding": "curve",
+   "name": "Curve shares, curve open",
+   "state": "Curve shares, curve open",
+   "next": {
+    "needs": "An open curve.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "sell",
+      "signer": "you",
+      "text": "Sells your shares to the curve. You set the least you accept with --min."
+     }
+    ],
+    "after": "If your shares would be paid nothing, the sale needs --flags 1 and burns them.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "sell"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/exits/journeys.rs",
+      "name": "curve_shares_leave_without_a_market"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/exits/safety.rs",
+      "name": "curve_dust_is_sold_only_when_the_holder_accepts_nothing"
+     }
+    ]
+   },
+   "released": {
+    "needs": "An open curve.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "sell",
+      "signer": "you",
+      "text": "Sells your shares to the curve. You set the least you accept with --min."
+     }
+    ],
+    "after": "If your shares would be paid nothing, the sale needs --flags 1 and burns them.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "sell"
+     },
+     {
+      "kind": "file",
+      "file": "protocol/generations/g0004/README.md",
+      "contains": "this client sells and reopens curve shares"
+     }
+    ]
+   }
+  },
+  {
+   "id": "curve-full",
+   "holding": "curve",
+   "name": "Shares of a full curve, market not started",
+   "state": "Shares of a full curve, market not started",
+   "next": {
+    "needs": "10 minutes since the curve filled up, and a market that has not started. If the market starts first, you hold pool shares.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "reopen",
+      "signer": "anyone",
+      "text": "Opens the curve again."
+     },
+     {
+      "command": "sell",
+      "signer": "you",
+      "text": "Sells your shares to the curve. You set the least you accept with --min."
+     }
+    ],
+    "after": "If your shares would be paid nothing, the sale needs --flags 1 and burns them.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "reopen"
+     },
+     {
+      "kind": "command",
+      "name": "sell"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/exits/journeys.rs",
+      "name": "curve_shares_leave_without_a_market"
+     }
+    ]
+   },
+   "released": {
+    "needs": "10 minutes since the curve filled up, and a market that has not started. If the market starts first, you hold pool shares.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "reopen",
+      "signer": "anyone",
+      "text": "Opens the curve again."
+     },
+     {
+      "command": "sell",
+      "signer": "you",
+      "text": "Sells your shares to the curve. You set the least you accept with --min."
+     }
+    ],
+    "after": "If your shares would be paid nothing, the sale needs --flags 1 and burns them.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "reopen"
+     },
+     {
+      "kind": "command",
+      "name": "sell"
+     },
+     {
+      "kind": "file",
+      "file": "protocol/generations/g0004/README.md",
+      "contains": "this client sells and reopens curve shares"
+     }
+    ]
+   }
+  },
+  {
+   "id": "free-money",
+   "holding": "trading",
+   "name": "Free trading money",
+   "state": "Free trading money",
+   "next": {
+    "needs": "An update of your trading account that succeeds. If you hold a position in a market whose last price is more than 9,000 slots old, a new price or the start of its wind-down.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "withdraw",
+      "signer": "you",
+      "text": "Pays the free money of your trading account to your wallet."
+     }
+    ],
+    "after": "The money set aside for open positions stays until they are closed.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "withdraw"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/exits/safety.rs",
+      "name": "the_money_of_a_withdrawal_is_that_after_the_refresh"
+     }
+    ]
+   },
+   "released": {
+    "needs": "An update of your trading account that succeeds. If your account cannot bear a loss, that position has to be cleared first.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "withdraw",
+      "signer": "you",
+      "text": "Pays the free money of your trading account to your wallet."
+     }
+    ],
+    "after": "This also works at an old price. The money set aside for open positions stays until they are closed.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "withdraw"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/coexistence/holder.rs",
+      "name": "a_released_position_and_its_money_leave_with_the_key"
+     }
+    ]
+   }
+  },
+  {
+   "id": "position",
+   "holding": "trading",
+   "name": "Position, market running",
+   "state": "Position, market running",
+   "next": {
+    "needs": "A price the market can still use, and room in the pool.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "close",
+      "signer": "you",
+      "text": "Closes against the pool. You set the worst price you accept with --limit."
+     }
+    ],
+    "after": "If the pool can take only a part, the client declines and names the amount. You choose whether to close that part with --amount. If it takes nothing, wait for another price or for the end of the market.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "close"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/exits/safety.rs",
+      "name": "a_close_that_the_pool_cannot_take_is_named_and_cut_to_size"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/exits/cuts.rs",
+      "name": "a_position_on_a_cut_side_is_closed_in_full"
+     }
+    ]
+   },
+   "released": {
+    "needs": "A price report of the last minute, and room in the pool.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "close",
+      "signer": "you",
+      "text": "Closes against the pool. You set the worst price you accept with --limit."
+     }
+    ],
+    "after": "If the pool can take only a part, the client declines and names the amount. You choose whether to close that part with --amount. If it takes nothing, wait for another price or for the end of the market.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "close"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/coexistence/holder.rs",
+      "name": "a_released_position_and_its_money_leave_with_the_key"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/coexistence/holder_cases.rs",
+      "name": "a_released_close_takes_the_way_that_the_pool_side_allows"
+     }
+    ]
+   }
+  },
+  {
+   "id": "position-insolvent",
+   "holding": "trading",
+   "name": "Position that cannot bear its loss",
+   "state": "Position that cannot bear its loss",
+   "next": {
+    "needs": "A position whose loss exceeds the money available to cover it.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "liquidate",
+      "signer": "anyone",
+      "text": "Closes the position."
+     }
+    ],
+    "after": "Check status again. You can withdraw only what is free after your account is updated.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "liquidate"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/exits/safety.rs",
+      "name": "an_insolvent_position_is_left_by_liquidation"
+     }
+    ]
+   },
+   "released": {
+    "needs": "A market that is ending already, or whose last price is more than 9,000 slots old, about 36 minutes on Devnet. Such a position cannot be sold, and this client does not send the liquidation for this version.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "wind-down",
+      "signer": "anyone",
+      "text": "Starts to end the market.",
+      "when": "the market is still running"
+     },
+     {
+      "command": "clear",
+      "signer": "anyone",
+      "text": "Clears your position."
+     },
+     {
+      "command": "withdraw",
+      "signer": "you",
+      "text": "Pays out what is free.",
+      "when": "money is left in your account"
+     }
+    ],
+    "after": "Check status again. You can withdraw only what is free after your account is updated.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "wind-down"
+     },
+     {
+      "kind": "command",
+      "name": "clear"
+     },
+     {
+      "kind": "command",
+      "name": "withdraw"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/coexistence/holder.rs",
+      "name": "a_released_position_under_water_is_named_and_cleared_after_the_end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "gain",
+   "holding": "trading",
+   "name": "Gain of a closed position",
+   "state": "Gain of a closed position",
+   "next": {
+    "needs": "Losing accounts have to settle first.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "refresh",
+      "signer": "anyone",
+      "text": "Settles the losing account that status names. It may take several."
+     },
+     {
+      "command": "withdraw",
+      "signer": "you",
+      "text": "Pays out what is free in your account."
+     }
+    ],
+    "after": "Check your own account before you withdraw. If a gain is still unpaid, you may have to wait for the market to end and claim it then. You may receive only part of it.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "refresh"
+     },
+     {
+      "kind": "command",
+      "name": "withdraw"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/exits/waits.rs",
+      "name": "a_gain_that_waits_for_the_loser_is_told_and_paid"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/exits/waits.rs",
+      "name": "a_gain_behind_two_losers_is_paid_one_refresh_after_the_other"
+     }
+    ]
+   },
+   "released": {
+    "needs": "Losing accounts have to settle first.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "refresh",
+      "signer": "anyone",
+      "text": "Settles the losing account that status names. It may take several."
+     },
+     {
+      "command": "withdraw",
+      "signer": "you",
+      "text": "Pays out what is free in your account."
+     }
+    ],
+    "after": "Check your own account before you withdraw. If a gain is still unpaid, you may have to wait for the market to end and claim it then. You may receive only part of it.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "refresh"
+     },
+     {
+      "kind": "command",
+      "name": "withdraw"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/coexistence/holder_cases.rs",
+      "name": "a_released_gain_that_waits_for_the_loser_is_told_and_paid"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/coexistence/holder_cases.rs",
+      "name": "a_released_gain_behind_two_losers_is_paid_one_refresh_after_the_other"
+     }
+    ]
+   }
+  },
+  {
+   "id": "position-worthless",
+   "holding": "trading",
+   "name": "Position worth no contract after a cut",
+   "state": "Position worth no contract after a cut",
+   "next": {
+    "needs": "A position that counts as zero when the transaction runs.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "clear",
+      "signer": "anyone",
+      "text": "Removes the position."
+     }
+    ],
+    "after": "If its size changes, check status again.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "clear"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/exits/cuts.rs",
+      "name": "a_position_that_is_worth_nothing_is_cleared_not_sold"
+     }
+    ]
+   },
+   "released": {
+    "needs": "A position that counts as zero when the transaction runs.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "clear",
+      "signer": "anyone",
+      "text": "Removes the position."
+     }
+    ],
+    "after": "If its size changes, check status again.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "clear"
+     },
+     {
+      "kind": "case",
+      "file": "protocol/generations/g0003/harness/tests/exits/traders.rs",
+      "name": "EXIT-DELEVERAGED"
+     },
+     {
+      "kind": "file",
+      "file": "protocol/generations/g0004/client/holdings.mjs",
+      "contains": "if (contracts === 0n) return out('clear'"
+     }
+    ]
+   }
+  },
+  {
+   "id": "several-markets",
+   "holding": "trading",
+   "name": "Positions in several markets",
+   "state": "Positions in several markets",
+   "next": {
+    "needs": "The same as for a single position, for each coin.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "close",
+      "signer": "you",
+      "text": "Run it for each coin, with the settings of that coin."
+     }
+    ],
+    "after": "A close may take only a part. Check status for each position and follow the steps that remain for it. Then withdraw what is free.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "close"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/exits/journeys.rs",
+      "name": "every_holding_leaves_after_the_price_stopped"
+     }
+    ]
+   },
+   "released": {
+    "needs": "The same as for a single position, for each coin.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "close",
+      "signer": "you",
+      "text": "Run it for each coin, with the settings of that coin."
+     }
+    ],
+    "after": "A close may take only a part. Check status for each position and follow the steps that remain for it. Then withdraw what is free.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "close"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/coexistence/holder_cases.rs",
+      "name": "a_released_loss_in_one_of_two_markets_is_cleared_with_the_other_refreshed"
+     }
+    ]
+   }
+  },
+  {
+   "id": "request-pending",
+   "holding": "pool",
+   "name": "Pending request",
+   "state": "Pending request",
+   "next": {
+    "needs": "Check status to see which of the two is possible now.",
+    "kind": "choose",
+    "steps": [
+     {
+      "command": "execute",
+      "signer": "you",
+      "text": "Processes the request at a recent price that came after it.",
+      "when": "such a price is there, or the request goes back as described below"
+     },
+     {
+      "command": "cancel",
+      "signer": "you",
+      "text": "Gives back what you put in.",
+      "when": "the wait described below is over"
+     }
+    ],
+    "after": "The program lets anyone execute a request, but this client sends execute and cancel only for the wallet that signs. Without a newer price round that counts, you can cancel after 286 slots, about 1 minute, or after 3,429 slots, about 14 minutes, while a price movement limit is active. After 3,429 slots the program lets anyone send that cancellation, and your money or shares still go back to you. A newer round can count even when it is too old to execute your request. Then you can cancel only after prices stopped for 3,429 slots, or once the request is 411,429 slots old, about 27 hours. Once the wind-down has started, you can cancel at once. Once the wind-down has started or the request is that old, the program also lets anyone execute it, which returns your money or shares without a new price. After an execution there is nothing left to cancel.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "execute"
+     },
+     {
+      "kind": "command",
+      "name": "cancel"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/exits/requests.rs",
+      "name": "guidance_without_a_later_price"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/exits/requests.rs",
+      "name": "guidance_with_a_price_for_the_request"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/exits/requests.rs",
+      "name": "guidance_while_a_movement_limit_is_armed"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/old_price.rs",
+      "name": "an_old_price_on_this_line"
+     }
+    ]
+   },
+   "released": {
+    "needs": "Check status to see which of the two is possible now.",
+    "kind": "choose",
+    "steps": [
+     {
+      "command": "execute",
+      "signer": "you",
+      "text": "Processes the request at a recent price that came after it.",
+      "when": "such a price is there, or the request goes back as described below"
+     },
+     {
+      "command": "cancel",
+      "signer": "you",
+      "text": "Gives back what you put in.",
+      "when": "the wait described below is over"
+     }
+    ],
+    "after": "The program lets anyone execute a request, but this client sends execute and cancel only for the wallet that signs. Without a newer price round that counts, you can cancel after 286 slots, about 1 minute, or after 3,429 slots, about 14 minutes, while a price movement limit is active. After 3,429 slots the program lets anyone send that cancellation, and your money or shares still go back to you. A newer round can count even when it is too old to execute your request. Then you can cancel only after prices stopped for 3,429 slots, or once the request is 411,429 slots old, about 27 hours. Once the wind-down has started, you can cancel at once. Once the wind-down has started or the request is that old, the program also lets anyone execute it, which returns your money or shares without a new price. After an execution there is nothing left to cancel.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "execute"
+     },
+     {
+      "kind": "command",
+      "name": "cancel"
+     },
+     {
+      "kind": "file",
+      "file": "protocol/generations/g0004/README.md",
+      "contains": "work while the market runs"
+     },
+     {
+      "kind": "case",
+      "file": "protocol/generations/g0003/harness/tests/lp/cancel.rs",
+      "name": "LP-CANCEL-WINDOWS"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/old_price.rs",
+      "name": "an_old_price_on_the_released_line"
+     }
+    ]
+   }
+  },
+  {
+   "id": "returned",
+   "holding": "pool",
+   "name": "Returned deposit, owed payout or shares",
+   "state": "Returned deposit, owed payout or shares",
+   "next": {
+    "needs": "A usable account of yours, and the account that holds the payment not frozen. No new price is needed.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "collect",
+      "signer": "you",
+      "text": "Pays out what is owed to you or gives your shares back."
+     }
+    ],
+    "refs": [
+     {
+      "kind": "command",
+      "name": "collect"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/exits/journeys.rs",
+      "name": "every_holding_leaves_after_the_price_stopped"
+     }
+    ]
+   },
+   "released": {
+    "needs": "A usable account of yours, and the account that holds the payment not frozen. No new price is needed.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "collect",
+      "signer": "you",
+      "text": "Pays out what is owed to you or gives your shares back."
+     }
+    ],
+    "refs": [
+     {
+      "kind": "command",
+      "name": "collect"
+     },
+     {
+      "kind": "file",
+      "file": "protocol/generations/g0004/README.md",
+      "contains": "work while the market runs"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pool-shares",
+   "holding": "pool",
+   "name": "Pool shares",
+   "state": "Pool shares",
+   "next": {
+    "needs": "A share account without a spending permission for others.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "request-redeem",
+      "signer": "you",
+      "text": "Asks to withdraw. You set the least you accept with --min and the most unpaid profit you give up with --max-forfeit."
+     },
+     {
+      "command": "execute",
+      "signer": "you",
+      "text": "Processes the request at a recent price that came after it. If the pool holds a position, the market has to have caught up with that price."
+     }
+    ],
+    "after": "If one of your limits is missed, the shares go back to you or stay owed to you. By default that also happens if some of them would stay locked. With --flags 0 the unpaid part can stay locked, without a deadline. A payment of zero has to be accepted: --flags 1 also allows locking, --flags 5 does not. Check status for anything you still have to collect. Shares that are paid also give up any later part of the buffer of the market. The program lets anyone execute a request, but this client sends it only for the wallet that signs.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "request-redeem"
+     },
+     {
+      "kind": "command",
+      "name": "execute"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/exits/markets.rs",
+      "name": "positions_in_two_markets_are_taken_over_and_the_first_market_closes"
+     }
+    ]
+   },
+   "released": {
+    "needs": "A share account without a spending permission for others.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "request-redeem",
+      "signer": "you",
+      "text": "Asks to withdraw. You set the least you accept with --min and the most unpaid profit you give up with --max-forfeit."
+     },
+     {
+      "command": "execute",
+      "signer": "you",
+      "text": "Processes the request at a recent price that came after it. If the pool holds a position, the market has to have caught up with that price."
+     }
+    ],
+    "after": "If one of your limits is missed, the shares go back to you or stay owed to you. By default that also happens if some of them would stay locked. With --flags 0 the unpaid part can stay locked, without a deadline. A payment of zero has to be accepted: --flags 1 also allows locking, --flags 5 does not. Check status for anything you still have to collect. Shares that are paid also give up any later part of the buffer of the market. The client does not show that part for this version. The program lets anyone execute a request, but this client sends it only for the wallet that signs.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "request-redeem"
+     },
+     {
+      "kind": "command",
+      "name": "execute"
+     },
+     {
+      "kind": "file",
+      "file": "protocol/generations/g0004/README.md",
+      "contains": "work while the market runs"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/coexistence/move.rs",
+      "name": "a_holder_leaves_a_released_market_after_its_end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "locked",
+   "holding": "pool",
+   "name": "Locked shares",
+   "state": "Locked shares",
+   "next": {
+    "needs": "In a running market, a recent price and enough money in the pool: it has to keep five times its initial margin after paying the whole locked group, whose share of unpaid profit has to round to zero. During the wind-down, wait until the market is resolved and gains are claimed.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "settle-locked",
+      "signer": "anyone",
+      "text": "Fixes the payout of the whole locked group.",
+      "when": "it is not settled yet"
+     },
+     {
+      "command": "collect-locked",
+      "signer": "you",
+      "text": "Pays you your part."
+     }
+    ],
+    "after": "There is no deadline in a running market. A smaller position of the pool, another trader taking its side or a large enough deposit can make it possible sooner.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "settle-locked"
+     },
+     {
+      "kind": "command",
+      "name": "collect-locked"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/exits/waits.rs",
+      "name": "locked_shares_are_settled_with_the_price_update_in_front"
+     }
+    ]
+   },
+   "released": {
+    "needs": "In a running market, a recent price and enough money in the pool: it has to keep five times its initial margin after paying the whole locked group, whose share of unpaid profit has to round to zero. During the wind-down, wait until the market is resolved and gains are claimed.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "settle-locked",
+      "signer": "anyone",
+      "text": "Fixes the payout of the whole locked group.",
+      "when": "it is not settled yet"
+     },
+     {
+      "command": "collect-locked",
+      "signer": "you",
+      "text": "Pays you your part."
+     }
+    ],
+    "after": "There is no deadline in a running market. A smaller position of the pool, another trader taking its side or a large enough deposit can make it possible sooner.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "settle-locked"
+     },
+     {
+      "kind": "command",
+      "name": "collect-locked"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/coexistence/holder_cases.rs",
+      "name": "released_locked_shares_are_settled_with_the_refreshes_in_front"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/coexistence/holder_cases.rs",
+      "name": "released_locked_shares_are_told_after_core_has_closed_the_market"
+     }
+    ]
+   }
+  },
+  {
+   "id": "shares-ended",
+   "holding": "pool",
+   "name": "Shares of an ended market",
+   "state": "Shares of an ended market",
+   "next": {
+    "needs": "A market that is ending already, or whose last price is more than 9,000 slots old, about 36 minutes on Devnet.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "wind-down",
+      "signer": "anyone",
+      "text": "Starts to end the market.",
+      "when": "the market is still running"
+     },
+     {
+      "command": "settle-fees",
+      "signer": "anyone",
+      "text": "Credits fees to the pool, which can let it cover its loss.",
+      "when": "status names it"
+     },
+     {
+      "command": "clear",
+      "signer": "anyone",
+      "text": "Clears a position that is still open.",
+      "when": "status names it"
+     },
+     {
+      "command": "liquidate",
+      "signer": "anyone",
+      "text": "Closes a position whose loss exceeds the money available to cover it.",
+      "when": "status names it"
+     },
+     {
+      "command": "resolve",
+      "signer": "anyone",
+      "text": "Ends the market once no position is left.",
+      "when": "it is not resolved yet"
+     },
+     {
+      "command": "claim",
+      "signer": "anyone",
+      "text": "Credits an outstanding gain to its trading account.",
+      "when": "status names it"
+     },
+     {
+      "command": "settle-locked",
+      "signer": "anyone",
+      "text": "Settles the locked shares first.",
+      "when": "the pool has locked shares"
+     },
+     {
+      "command": "redeem",
+      "signer": "you",
+      "text": "Pays you for your own shares. You set the least you accept with --min."
+     }
+    ],
+    "after": "Check status after each step and skip what is done already. Anyone can help to end the market, submit outstanding claims and settle locked shares. You sign redeem for your own shares. A payment of zero needs --min 0 --flags 1 and burns the shares.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "wind-down"
+     },
+     {
+      "kind": "command",
+      "name": "settle-fees"
+     },
+     {
+      "kind": "command",
+      "name": "clear"
+     },
+     {
+      "kind": "command",
+      "name": "liquidate"
+     },
+     {
+      "kind": "command",
+      "name": "resolve"
+     },
+     {
+      "kind": "command",
+      "name": "claim"
+     },
+     {
+      "kind": "command",
+      "name": "settle-locked"
+     },
+     {
+      "kind": "command",
+      "name": "redeem"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/exits/journeys.rs",
+      "name": "every_holding_leaves_after_the_price_stopped"
+     }
+    ]
+   },
+   "released": {
+    "needs": "A market that is ending already, or whose last price is more than 9,000 slots old, about 36 minutes on Devnet.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "wind-down",
+      "signer": "anyone",
+      "text": "Starts to end the market.",
+      "when": "the market is still running"
+     },
+     {
+      "command": "clear",
+      "signer": "anyone",
+      "text": "Clears a position that is still open.",
+      "when": "status names it"
+     },
+     {
+      "command": "resolve",
+      "signer": "anyone",
+      "text": "Ends the market once no position is left.",
+      "when": "it is not resolved yet"
+     },
+     {
+      "command": "claim",
+      "signer": "anyone",
+      "text": "Credits an outstanding gain to its trading account.",
+      "when": "status names it"
+     },
+     {
+      "command": "settle-locked",
+      "signer": "anyone",
+      "text": "Settles the locked shares first.",
+      "when": "the pool has locked shares"
+     },
+     {
+      "command": "redeem",
+      "signer": "you",
+      "text": "Pays you for your own shares. You set the least you accept with --min."
+     }
+    ],
+    "after": "Check status after each step and skip what is done already. Anyone can help to end the market, submit outstanding claims and settle locked shares. You sign redeem for your own shares. A payment of zero needs --min 0 --flags 1 and burns the shares.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "wind-down"
+     },
+     {
+      "kind": "command",
+      "name": "clear"
+     },
+     {
+      "kind": "command",
+      "name": "resolve"
+     },
+     {
+      "kind": "command",
+      "name": "claim"
+     },
+     {
+      "kind": "command",
+      "name": "settle-locked"
+     },
+     {
+      "kind": "command",
+      "name": "redeem"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/coexistence/move.rs",
+      "name": "a_holder_leaves_a_released_market_after_its_end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "position-ended",
+   "holding": "trading",
+   "name": "Position in an ended market",
+   "state": "Position in an ended market",
+   "next": {
+    "needs": "A market that is ending already, or whose last price is more than 9,000 slots old, about 36 minutes on Devnet.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "wind-down",
+      "signer": "anyone",
+      "text": "Starts to end the market.",
+      "when": "the market is still running"
+     },
+     {
+      "command": "clear",
+      "signer": "anyone",
+      "text": "Clears a position that is still open.",
+      "when": "status names it"
+     },
+     {
+      "command": "liquidate",
+      "signer": "anyone",
+      "text": "Closes a position whose loss exceeds the money available to cover it.",
+      "when": "status names it"
+     },
+     {
+      "command": "resolve",
+      "signer": "anyone",
+      "text": "Ends the market once no position is left.",
+      "when": "it is not resolved yet"
+     },
+     {
+      "command": "claim",
+      "signer": "anyone",
+      "text": "Credits an outstanding gain to its trading account.",
+      "when": "status names it"
+     },
+     {
+      "command": "withdraw",
+      "signer": "you",
+      "text": "Pays the free money of your trading account to your wallet."
+     }
+    ],
+    "after": "Check status after each step and skip what is done already. Anyone can help to end the market and submit outstanding claims. You sign withdraw for your own account. A gain may be paid only in part.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "wind-down"
+     },
+     {
+      "kind": "command",
+      "name": "clear"
+     },
+     {
+      "kind": "command",
+      "name": "liquidate"
+     },
+     {
+      "kind": "command",
+      "name": "resolve"
+     },
+     {
+      "kind": "command",
+      "name": "claim"
+     },
+     {
+      "kind": "command",
+      "name": "withdraw"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/exits/journeys.rs",
+      "name": "every_holding_leaves_after_the_price_stopped"
+     }
+    ]
+   },
+   "released": {
+    "needs": "A market that is ending already, or whose last price is more than 9,000 slots old, about 36 minutes on Devnet.",
+    "kind": "sequence",
+    "steps": [
+     {
+      "command": "wind-down",
+      "signer": "anyone",
+      "text": "Starts to end the market.",
+      "when": "the market is still running"
+     },
+     {
+      "command": "clear",
+      "signer": "anyone",
+      "text": "Clears a position that is still open.",
+      "when": "status names it"
+     },
+     {
+      "command": "resolve",
+      "signer": "anyone",
+      "text": "Ends the market once no position is left.",
+      "when": "it is not resolved yet"
+     },
+     {
+      "command": "claim",
+      "signer": "anyone",
+      "text": "Credits an outstanding gain to its trading account.",
+      "when": "status names it"
+     },
+     {
+      "command": "withdraw",
+      "signer": "you",
+      "text": "Pays the free money of your trading account to your wallet."
+     }
+    ],
+    "after": "Check status after each step and skip what is done already. Anyone can help to end the market and submit outstanding claims. You sign withdraw for your own account. A gain may be paid only in part.",
+    "refs": [
+     {
+      "kind": "command",
+      "name": "wind-down"
+     },
+     {
+      "kind": "command",
+      "name": "clear"
+     },
+     {
+      "kind": "command",
+      "name": "resolve"
+     },
+     {
+      "kind": "command",
+      "name": "claim"
+     },
+     {
+      "kind": "command",
+      "name": "withdraw"
+     },
+     {
+      "kind": "test",
+      "file": "protocol/generations/g0004/harness/tests/coexistence/holder.rs",
+      "name": "a_position_in_a_released_market_that_wound_down_leaves"
+     }
+    ]
+   }
+  }
+ ]
+}

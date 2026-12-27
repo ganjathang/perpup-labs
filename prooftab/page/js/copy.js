@@ -185,7 +185,7 @@ export const TEN = {
   offline: { title: "You're offline.", text: (k) => `${k ? `The ${count(k)} ${k === 1 ? "piece" : "pieces"} already checked ${k === 1 ? "is" : "are"} kept. ` : ""}Connect and carry on.`, button: "Try again" },
   memory: { title: "Your device ran out of memory.", text: (k) => `That says nothing about the proof.${k ? ` The ${count(k)} ${k === 1 ? "piece" : "pieces"} already checked ${k === 1 ? "is" : "are"} kept.` : ""}`, less: "Continue with less memory" },
   lost: { title: "The last check stopped.", text: "Carry on here.", button: "Continue" },
-  phone: { title: "About a minute on a recent phone.", text: (size) => `This is the biggest proof here: ${size} and about 1 GB of memory. Keep this tab open.`, start: (size) => `Check it here · ${size}`, line: "About a minute", send: "Send it to my computer", copied: "Link copied.", slow: "About a minute on a recent phone. Keep this tab open." },
+  phone: { title: "About a minute on a recent phone.", text: (size) => `This is one of the biggest proofs here: ${size} and about 1 GB of memory. Keep this tab open.`, start: (size) => `Check it here · ${size}`, line: "About a minute", send: "Send it to my computer", copied: "Link copied.", slow: "About a minute on a recent phone. Keep this tab open." },
   unsupported: { title: "This browser can't run the checker.", text: "Everything here reads the same. To check for yourself, open the page in a current Chrome, Safari or Firefox." },
   solana: { title: `Now on Solana ${CLUSTER_NAME}.`, text: CHAIN_STATUS.solana, link: "Try the Solana step on an earlier program" },
   guidedBack: "Back to the ten questions",
@@ -364,4 +364,11 @@ export const PIECE_INFO = {
   count: (n) => `${n} pieces together.`,
   first: "Some of what it checks:",
   tick: (text) => `✓ ${text}`,
+};
+
+/** The line on a question of the ten that a plain answer led to. */
+export const PLAIN = {
+  back: "Back to your answer",
+  from: (question) => `For your question \u201c${question}\u201d:`,
+  earlier: (question) => `For your question \u201c${question}\u201d. This check is an earlier version of the statement:`,
 };

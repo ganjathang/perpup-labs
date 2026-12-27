@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="ten.css">
 <link rel="stylesheet" href="read.css">
+<link rel="stylesheet" href="plain.css">
+<script src="js/first.js"></script>
 <script type="module" src="js/app.js"></script>
 </head>
 <body>
@@ -21,7 +23,7 @@ STORY: A visitor reads one rule, starts, watches the own device check each page,
 FIRST VIEWPORT: The slab and one button. It keeps its place; the words change beneath it, or stack up beside it on a wide screen. See DESIGN-NOTES.md.
 -->
 <a class="skip" href="#main">Skip to the questions</a>
-<header class="top"><p><svg class="slab" viewBox="0 0 30 36" aria-hidden="true"><path class="body" d="M0 0h30v36H0z"/><path class="keys" d="M9 7h2v4H9zM19 7h2v4h-2zM9 25h2v4H9zM19 25h2v4h-2zM3 17h4v2H3zM13 17h4v2h-4zM23 17h4v2h-4z"/></svg><b>ProofTab</b> by PerpUp Labs</p><a class="link guided-back" data-guided href="./" hidden></a></header>
+<header class="top"><p><svg class="slab" viewBox="0 0 30 36" aria-hidden="true"><path class="body" d="M0 0h30v36H0z"/><path class="keys" d="M9 7h2v4H9zM19 7h2v4h-2zM9 25h2v4H9zM19 25h2v4h-2zM3 17h4v2H3zM13 17h4v2h-4zM23 17h4v2h-4z"/></svg><b>ProofTab</b> <span class="pa-by">by PerpUp Labs</span></p><a class="link pa-top" href="#questions" data-ten data-scripted hidden>Ten questions</a><a class="link guided-back" data-guided href="./" hidden></a></header>
 <details class="demo" data-guided>
   <summary><b class="demo-mode"></b> <span class="demo-note"></span> <span class="demo-now"></span> <b class="demo-made"></b></summary>
   <form>
@@ -32,6 +34,50 @@ FIRST VIEWPORT: The slab and one button. It keeps its place; the words change be
   </form>
 </details>
 <main id="main" tabindex="-1">
+<section class="pa" data-ten aria-labelledby="pa-title">
+  <div class="pa-rail">
+    <h1 class="pa-h" id="pa-title">Can I get my money back?</h1>
+    <fieldset class="pa-hold" data-scripted hidden disabled>
+      <legend>What do you hold?</legend>
+      <div class="pa-choice">
+        <label><input type="radio" name="holding" value="trading" checked><span>Trading money</span></label>
+        <label><input type="radio" name="holding" value="curve"><span>Curve shares</span></label>
+        <label><input type="radio" name="holding" value="pool"><span>Pool shares</span></label>
+      </div>
+    </fieldset>
+    <p class="pa-scope-line">This release runs on Solana Devnet with test USDC. What you receive when you leave can be less than you paid.</p>
+    <noscript><p class="pa-noscript">Scripts are off. You can read the first answer here. The other answers and the ten checks need scripts.</p></noscript>
+    <p class="sr pa-live" aria-live="polite" aria-atomic="true"></p>
+    <p class="pa-problem" hidden>The other answers could not be loaded. Reload the page.</p>
+  </div>
+  <div class="pa-main">
+    <div class="pa-list">
+<!-- first:start -->
+      <details class="pa-q" data-id="disappear" open>
+        <summary><h2 class="pa-title"><span class="pa-n" aria-hidden="true">01</span><span class="pa-ask">What happens if PerpUp disappears?</span></h2></summary>
+        <div class="pa-in">
+          <div class="pa-mine"><p class="pa-asks">Can you still leave?</p><p class="pa-state"><b class="pa-word" data-state="partly">Partly</b><span class="pa-who"><span class="sr">. For </span>Trading money</span></p><p class="pa-lead">You can withdraw money that is free after your account is updated. You may still close a trade while the last price report is recent enough. Otherwise, anyone can start to end the market after about 36 minutes without a price update.</p></div>
+          <div class="pa-other"><div class="pa-head"><h3>Curve shares</h3><p class="pa-state"><b class="pa-word" data-state="yes">Yes</b></p></div><p class="pa-short">You can sell without a new price while the curve is open, and sales pause after it first fills up.</p></div>
+          <div class="pa-other"><div class="pa-head"><h3>Pool shares</h3><p class="pa-state"><b class="pa-word" data-state="partly">Partly</b></p></div><p class="pa-short">Payments already set aside can be collected, and other shares may have to wait until the market has ended.</p></div>
+          <p class="pa-note">Leaving means receiving what your holding is worth at that moment, which can be less than you paid.</p>
+          <p class="pa-open"><b>Still open:</b> We have not yet run the exit commands against a public Solana node.</p>
+          <details class="pa-fold" data-key="details"><summary>Details</summary><div class="pa-body">
+            <div class="pa-more"><p>The programs keep running, but our price updates stop.</p><p>Recent enough means a price report that is at most 60 seconds old.</p><p>The 36 minutes are 9,001 slots of Solana's clock at the pace of Devnet, which is an estimate and not proved.</p><p>The count starts again whenever the market accepts a price update.</p><p>Ending a market takes several steps that anyone can send: start the wind-down, clear every open position left in it, resolve it, and claim gains that are still unpaid.</p><p>After a market ends, a gain may be paid only in part.</p><p>Prices of the released version come from one key of ours.</p></div>
+            <div class="pa-part"><h3>Curve shares</h3><div><p>The programs keep running, and selling curve shares needs no price. The first time a curve fills up, sales pause, and after 10 minutes without a market start anyone can reopen it. If the market starts first, your shares become pool shares.</p><div class="pa-more"><p>Reopening takes a transaction, and starting a market needs a recent price.</p><p>A sale pays the curve's price less the fee, which can be less than you paid.</p><p>A very small sale can pay nothing, and the client asks before it burns those shares.</p></div></div></div>
+            <div class="pa-part"><h3>Pool shares</h3><div><p>You can collect payments that are already set aside for you. An earlier request may still go through, and locked shares may still be settled. Other shares may have to wait until the market has ended.</p><div class="pa-more"><p>The programs keep running, but our price updates stop.</p><p>A request that does not go through can be cancelled after a wait.</p><p>Anyone can start to end the market about 36 minutes after its last price update.</p><p>The 36 minutes are 9,001 slots of Solana's clock at the pace of Devnet, which is an estimate and not proved.</p><p>The count starts again whenever the market accepts a price update.</p><p>Ending a market takes several steps that anyone can send: start the wind-down, clear every open position left in it, resolve it, and claim gains that are still unpaid.</p><p>Once the market is resolved, locked shares are settled first and then you redeem.</p><p>Prices of the released version come from one key of ours.</p></div></div></div>
+            <p class="pa-shared">You need your key, the public client, the settings for your coin, a Solana node that lists accounts, and SOL for fees and account rent.</p>
+            <div class="pa-part"><h3>Assumes</h3><ul><li>Solana keeps running.</li><li>You have your key, a copy of the public client and the settings for your coin.</li><li>A Solana node that you can reach lists accounts.</li><li>You have enough SOL for network fees and account rent.</li><li>Somebody sends each step.</li></ul></div>
+            <div class="pa-part"><h3>This changes when</h3><ul><li>The vault or your token account is frozen.</li><li>No Solana node you can reach lists accounts.</li><li>The market accepts another price update, which starts the 9,001 slots again.</li></ul></div>
+            <div class="pa-part"><h3>Still open</h3><ul><li><span>We have not yet run the exit commands against a public Solana node. <a class="pa-issue" href="https://github.com/ganjathang/perpup-protocol/issues/42" target="_blank" rel="noopener noreferrer">Issue perpup-protocol#42</a></span></li></ul></div>
+          </div></details>
+        </div>
+      </details>
+<!-- first:end -->
+    </div>
+    <div class="pa-facts"></div>
+  </div>
+  <a class="pa-step" href="#questions" data-scripted hidden><svg class="pa-blocks" viewBox="0 0 96 84" aria-hidden="true"><path d="M1 1H95V83H1Z M1 33H12v3h8v-3h56v3h8v-3H95 M1 58H12v3h8v-3h56v3h8v-3H95 M32 1v12h3v8h-3v12 M64 1v12h3v8h-3v12 M24 33v9h3v7h-3v9 M48 33v9h3v7h-3v9 M72 33v9h3v7h-3v9 M32 58v9h3v7h-3v9 M64 58v9h3v7h-3v9"/></svg><span>See the ten questions</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5.5 12.5L12 19l6.5-6.5"/></svg></a>
+</section>
 <div id="guided" hidden>
   <section class="run" aria-labelledby="title">
     <p class="kicker"></p>
@@ -84,6 +130,7 @@ FIRST VIEWPORT: The slab and one button. It keeps its place; the words change be
     <div class="q-screen">
       <div class="q-first">
         <p class="q-back"><button type="button" class="link back"></button></p>
+        <p class="q-from" hidden></p>
         <p class="kicker"></p>
         <div class="say">
           <h1 id="title" tabindex="-1"></h1>

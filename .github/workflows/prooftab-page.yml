@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 The PerpUp Authors
+name: prooftab-page
+
+on:
+  push:
+    paths: ['prooftab/**', '.github/workflows/prooftab-page.yml']
+  pull_request:
+    paths: ['prooftab/**', '.github/workflows/prooftab-page.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  page:
+    name: Page tests and answer sources
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: labs
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Page tests
+        working-directory: labs/prooftab
+        run: node --test 'page/tests/*.test.mjs'
+
+      - name: Read the commit that the answers name
+        id: evidence
+        run: |
+          commit="$(node -p 'require("./labs/prooftab/page/data/answers.json").commits.evidence.commit')"
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ganjathang/perpup-protocol
+          ref: ${{ steps.evidence.outputs.commit }}
+          fetch-depth: 0
+          path: protocol
+          persist-credentials: false
+
+      - name: Hold the answers to their sources
+        run: node labs/prooftab/page/tools/check-answers.mjs protocol

@@ -1,0 +1,152 @@
+{
+ "recordedBy": "PerpUp",
+ "network": "devnet",
+ "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+ "endpoint": "https://api.devnet.solana.com",
+ "commitment": "finalized",
+ "slot": 537654617,
+ "time": "2026-12-27T11:39:49.000Z",
+ "reads": [
+  {
+   "id": "authority.register",
+   "account": "9PQ11TUAEJoPyfbqzMWq4PCWcRHncaQm3BQGLMy8SsC9",
+   "accountName": "Register program",
+   "field": "upgradeAuthority",
+   "value": "none",
+   "programData": "5aMMvdRxmPXsQPcuu4TPoToe4dCNTQzUXjfPU8FbaGWc"
+  },
+  {
+   "id": "authority.bonding-curve",
+   "account": "3vr7e4dosDtbgv5cVcjXxpRahiVz9NCeqmnYNZaJJuP5",
+   "accountName": "Bonding curve program",
+   "field": "upgradeAuthority",
+   "value": "none",
+   "programData": "64hLzKJPmmZmbWiaFm7ra9zLxF1EBCrm7wj5dKTUjmQL"
+  },
+  {
+   "id": "authority.price-feed",
+   "account": "DcY23VYvDFq5QXZBjJmZZSLZGs91H5MvFGvVxQa7QmmQ",
+   "accountName": "Price feed program",
+   "field": "upgradeAuthority",
+   "value": "none",
+   "programData": "3jDXVpa4TyRTFWMXaSRCRpDMTM2urfWsRY6U9NApxA7b"
+  },
+  {
+   "id": "authority.verifier",
+   "account": "AS2rB8yYwqCRJRHFxgFCwuqSxneQ5zcytFN7PjVmyzmJ",
+   "accountName": "Verifier program",
+   "field": "upgradeAuthority",
+   "value": "none",
+   "programData": "Bm9GGxV3AShfFenKtL451bbTYrRBbH5MbLu1ghrAFpeh"
+  },
+  {
+   "id": "authority.wrapper",
+   "account": "24uNuMySbzzCcGYgvggMA9GB7MUnYKVdVF6CH4yJbhhb",
+   "accountName": "Wrapper program",
+   "field": "upgradeAuthority",
+   "value": "none",
+   "programData": "41EYchJ3VAYBrEeMD2r5zo1PFaA5Xm8VkB3F6z8Bb4mk"
+  },
+  {
+   "id": "authority.core",
+   "account": "5K8nJxdXfWCfa7rz5QnwkaZKJv6qzLfDgGp9127M5W18",
+   "accountName": "Core program",
+   "field": "upgradeAuthority",
+   "value": "none",
+   "programData": "8wSYGmKqXn8ibjKGZP1p6pSdLawM34be6pXncNkmKGTB"
+  },
+  {
+   "id": "authority.adapter",
+   "account": "3cu8J1AfYqSwYuLhtZtZaQjZtDVSGhzmKBdWGBAjvbnb",
+   "accountName": "Adapter program",
+   "field": "upgradeAuthority",
+   "value": "none",
+   "programData": "Cky1WpxE3SyvtTiWDzPqvs7M6RVPxYzXWhdvztMUEM2x"
+  },
+  {
+   "id": "authority.matcher",
+   "account": "BF8KE3S1ZgnLy6L2XuQPZR2WKiYb8KFoXeCNREAfChFs",
+   "accountName": "Matcher program",
+   "field": "upgradeAuthority",
+   "value": "none",
+   "programData": "266JRHUWBsEa9dZsvTD5bz4MQgUPR4cDzq6WVuM8nhbJ"
+  },
+  {
+   "id": "register.operator",
+   "account": "Hbrv8iXc1Jm8PEevB9b1PJ2DmK5CGEogNQu76enBv2Ns",
+   "accountName": "Register config",
+   "field": "operator",
+   "value": "4j4XxCSm3GbDNnB6wYfvNXvrdX5vCiYbiK4nquBe9RcG"
+  },
+  {
+   "id": "register.pendingOperator",
+   "account": "Hbrv8iXc1Jm8PEevB9b1PJ2DmK5CGEogNQu76enBv2Ns",
+   "accountName": "Register config",
+   "field": "pendingOperator",
+   "value": "none"
+  },
+  {
+   "id": "register.pendingRelease",
+   "account": "Hbrv8iXc1Jm8PEevB9b1PJ2DmK5CGEogNQu76enBv2Ns",
+   "accountName": "Register config",
+   "field": "pendingRelease",
+   "value": "none"
+  },
+  {
+   "id": "register.curveTarget",
+   "account": "Hbrv8iXc1Jm8PEevB9b1PJ2DmK5CGEogNQu76enBv2Ns",
+   "accountName": "Register config",
+   "field": "curveTarget",
+   "value": "500000000"
+  },
+  {
+   "id": "register.curveFeeBps",
+   "account": "Hbrv8iXc1Jm8PEevB9b1PJ2DmK5CGEogNQu76enBv2Ns",
+   "accountName": "Register config",
+   "field": "curveFeeBps",
+   "value": "100"
+  },
+  {
+   "id": "register.noticeSeconds",
+   "account": "Hbrv8iXc1Jm8PEevB9b1PJ2DmK5CGEogNQu76enBv2Ns",
+   "accountName": "Register config",
+   "field": "noticeSeconds",
+   "value": "0"
+  },
+  {
+   "id": "quoteMint.freezeAuthority",
+   "account": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+   "accountName": "Quote token mint",
+   "field": "freezeAuthority",
+   "value": "CJtyoKSLrktozQzjERTiK3btQtiTK3nN4QrqGHLidyCT"
+  },
+  {
+   "id": "vault.owner",
+   "account": "Gxc77La8pq36TYvaopZvB5UgXoF7UFvruNiUMTTwp6pm",
+   "accountName": "Vault",
+   "field": "owner",
+   "value": "Gxc77La8pq36TYvaopZvB5UgXoF7UFvruNiUMTTwp6pm"
+  },
+  {
+   "id": "vault.delegate",
+   "account": "Gxc77La8pq36TYvaopZvB5UgXoF7UFvruNiUMTTwp6pm",
+   "accountName": "Vault",
+   "field": "delegate",
+   "value": "none"
+  },
+  {
+   "id": "vault.closeAuthority",
+   "account": "Gxc77La8pq36TYvaopZvB5UgXoF7UFvruNiUMTTwp6pm",
+   "accountName": "Vault",
+   "field": "closeAuthority",
+   "value": "none"
+  },
+  {
+   "id": "vault.state",
+   "account": "Gxc77La8pq36TYvaopZvB5UgXoF7UFvruNiUMTTwp6pm",
+   "accountName": "Vault",
+   "field": "state",
+   "value": "initialized"
+  }
+ ]
+}
