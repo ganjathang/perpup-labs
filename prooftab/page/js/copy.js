@@ -170,7 +170,7 @@ export const TEN = {
     grouped: (n, g) => `${count(n)} pieces, shown here in ${g} groups.` },
   replay: { title: (ms) => `Done in ${clock(ms)}.`, text: "Here's what your browser just did.", button: "Skip" },
   joining: { title: "Putting it together", text: (n) => `All ${count(n)} pieces have to fit and prove this exact rule.` },
-  result: { title: "It checks out.", own: "You didn't have to take our word for it. Your own device did the math.", open: "Still open", next: "Next question", seeAll: "See all ten", again: "Run it again", earlier: (when) => `Checked earlier on ${day.format(when)}.` },
+  result: { title: "It checks out.", own: "You didn't have to take our word for it. Your own device did the math.", open: "Next to close", next: "Next question", seeAll: "See all ten", again: "Run it again", earlier: (when) => `Checked earlier on ${day.format(when)}.` },
   hallmark: (n, checks) => `${count(n)} ${n === 1 ? "piece" : "pieces"} · ${steps(checks)}`,
   pause: "Pause",
   paused: { title: "Paused.", text: "Pick up where you left off.", button: "Continue" },

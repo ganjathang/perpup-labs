@@ -16,7 +16,7 @@ async function inside(folder, file) {
 
 const PUBLISHED = "https://prooftab.perpup.fun";
 const root = import.meta.dirname, kit = join(root, "../kit");
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".woff2": "font/woff2", ".wasm": "application/wasm", ".gz": "application/octet-stream", ".so": "application/octet-stream" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".woff2": "font/woff2", ".wasm": "application/wasm", ".gz": "application/octet-stream", ".so": "application/octet-stream" };
 
 export function serve({ port = 8848, fetchMissing = true } = {}) {
   const server = createServer(async (req, res) => {

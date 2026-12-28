@@ -1,4 +1,4 @@
-// The first layer of the page: "Can I get my money back?" and nine answers in plain words. It asks for no proof and
+// The first layer of the page: "Where your money stands" and nine answers in plain words. It asks for no proof and
 // reads no chain. The answers come from data/answers.json; the recorded reads are fetched when evidence is opened.
 import { node } from "./dom.js";
 import { drawPrograms } from "./programs.js";
@@ -168,7 +168,7 @@ export function initPlain({ root, toQuestions, openProof }) {
 
   const noteOf = (q, version) => paragraph("pa-note", [version.note ?? q.note].filter(Boolean));
 
-  const stillOpen = (version) => node("p", "pa-open", node("b", "", "Still open:"), ` ${version.open.map((o) => o.text).join(" ")}`);
+  const stillOpen = (version) => node("p", "pa-open", node("b", "", "Next to close:"), ` ${version.open.map((o) => o.text).join(" ")}`);
 
   /** Everything else about an answer: the longer sentences of each holding, assumptions, changes and open issues. */
   function details(version) {
@@ -181,7 +181,7 @@ export function initPlain({ root, toQuestions, openProof }) {
       paragraph("pa-shared", shared),
       part("Assumes", list("", version.assumptions)),
       part("This changes when", list("", version.changesWhen)),
-      tracked.length ? part("Still open", list("", tracked.map((o) => node("span", "", o.text, " ", issueLink(o.issue))))) : null,
+      tracked.length ? part("Next to close", list("", tracked.map((o) => node("span", "", o.text, " ", issueLink(o.issue))))) : null,
     ].filter(Boolean);
   }
 

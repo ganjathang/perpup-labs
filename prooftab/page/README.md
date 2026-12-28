@@ -11,7 +11,7 @@ It uses the kit in `../kit`. The proof pieces are not in the repository; the ser
 
 ## Nine plain answers
 
-Above the ten questions the page answers "Can I get my money back?" through nine questions: what happens if PerpUp disappears, who can move your money and what can stop it, who can change the rules, whether the money is there for what everybody is owed, whether you and everybody else can get out now, what a price crash or a stop of prices does, whether you can lose more than you put in, what exactly is proved, and whether the program on Solana is the one that was built. Each answer says what is still open.
+Above the ten questions the page shows "Where your money stands" in nine questions: what happens if PerpUp disappears, who can move your money and what can stop it, who can change the rules, whether the money is there for what everybody is owed, whether you and everybody else can get out now, what a price crash or a stop of prices does, whether you can lose more than you put in, what exactly is proved, and whether the program on Solana is the one that was built. Each answer says what is next to close.
 
 The words and the evidence behind them are in `data/answers.json`. Its on-chain lines rest on `data/recorded-reads.json`, one finalized read from Devnet that `node page/tools/record-reads.mjs` makes again. Opening the answers checks no proof and reads nothing from Solana.
 

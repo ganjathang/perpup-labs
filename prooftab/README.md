@@ -8,9 +8,9 @@ Don't take our word for it. ProofTab checks the Lean proofs of [PerpUp](https://
 
 Built by PerpUp Labs. Checked by [nanoda](https://github.com/ammkrn/nanoda_lib), an independent open-source Lean checker.
 
-## Can I get my money back?
+## Where your money stands
 
-The page starts with nine plain answers for trading money, curve shares and pool shares: when you can leave, what you wait for, who else has a say, and what is still open. Every line of evidence says whether it was proven in Lean, read on Solana, simulated or compared with our build. [Where the answers come from](page/README.md#nine-plain-answers).
+The page starts with nine plain answers for trading money, curve shares and pool shares: when you can leave, what you wait for, who else has a say, and what is next to close. Every line of evidence says whether it was proven in Lean, read on Solana, simulated or compared with our build. [Where the answers come from](page/README.md#nine-plain-answers).
 
 ## Ten questions
 
@@ -25,7 +25,7 @@ The page starts with nine plain answers for trading money, curve shares and pool
 9. How much can a liquidation take?
 10. Can a healthy position be liquidated?
 
-Pick one and press the button. Your browser loads the proof in pieces and checks every step of each piece. Then it checks that the pieces fit together and prove exactly the rule on the screen. The answer comes with what is still open.
+Pick one and press the button. Your browser loads the proof in pieces and checks every step of each piece. Then it checks that the pieces fit together and prove exactly the rule on the screen. The answer comes with what is next to close.
 
 The [full answers](https://github.com/ganjathang/perpup-protocol/blob/main/protocol/generations/g0003/proofs/README.md) name every theorem and its limits.
 

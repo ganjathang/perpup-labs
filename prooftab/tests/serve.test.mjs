@@ -32,6 +32,10 @@ test("a file of the folder is served, also through a link that stays inside", as
   assert.equal(await status(servers[0], "/kit/live.js"), 200);
 });
 
+test("the page's icon is served", async () => {
+  assert.equal(await status(servers[1], "/favicon.svg"), 200);
+});
+
 test("a link that leads out of the folder is not followed", async () => {
   assert.equal(await status(servers[0], "/file-link.json"), 404);
   assert.equal(await status(servers[0], "/folder-link/private.json"), 404);

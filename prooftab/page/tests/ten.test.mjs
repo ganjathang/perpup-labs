@@ -6,7 +6,7 @@ import { PIECE } from "../js/copy.js";
 import { nameOf, pieceInfo, subjectOf } from "../js/piece-info.js";
 import { PIECES } from "../js/piece-names.js";
 import { PINS } from "../js/pins.js";
-import { nextUnchecked, recordValid, sizeText, statements, tile } from "../js/board.js";
+import { nextUnchecked, recordValid, sizeText, statements, takesPress, tile } from "../js/board.js";
 import { QUESTIONS } from "../js/questions.js";
 import { scene, spoken } from "../js/ten-story.js";
 import { createWatch } from "../js/watch.js";
@@ -234,4 +234,23 @@ test("the same failure twice on a device offers the next question first, without
   assert.deepEqual([first.button.action, first.text], ["retry", "Your device couldn't finish a piece of “Basic math”."]);
   assert.deepEqual([second.button.action, second.link.action], ["next", "retry"]);
   assert.match(second.text, /needs another browser or a computer\. That says nothing about the proof\./);
+});
+
+test("a press on a check is taken at once, unless the same button was just pressed", () => {
+  const press = (over) => takesPress({ action: "check", now: 1000, pressable: 1300, pressedAt: -Infinity, repeated: false, gap: 350, ...over });
+  assert.equal(press(), true, "a question that has just opened");
+  assert.equal(press({ pressedAt: 900 }), false, "the second press on “Next question”");
+  assert.equal(press({ repeated: true }), false, "the second click of a double click");
+  assert.equal(press({ pressedAt: 900, now: 1300 }), true, "after the gap");
+  assert.equal(press({ action: "pause" }), false, "another button that has just appeared");
+  assert.equal(press({ action: "next", now: 1300 }), true);
+});
+
+test("a press that is kept while pieces are cleaned up leaves nothing to press", () => {
+  const input = { step: "picture", question: QUESTIONS[0], proof: { status: "ready", parts: parts(3) }, known: new Set(), truth: initial(), shown: initial(), checker: { total: 1, cost: 1 }, supported: true };
+  assert.equal(scene(input).button.action, "check");
+  const now = scene({ ...input, pressed: true });
+  assert.deepEqual([now.button, now.link], [undefined, undefined]);
+  assert.match(now.small, /^Starting/);
+  assert.equal(scene({ ...input, question: { ...QUESTIONS[0], heavy: true }, phone: true, pressed: true }).button, undefined);
 });
