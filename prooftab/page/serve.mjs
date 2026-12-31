@@ -16,18 +16,22 @@ async function inside(folder, file) {
 
 const PUBLISHED = "https://prooftab.perpup.fun";
 const root = import.meta.dirname, kit = join(root, "../kit");
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".woff2": "font/woff2", ".wasm": "application/wasm", ".gz": "application/octet-stream", ".so": "application/octet-stream" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".woff2": "font/woff2", ".wasm": "application/wasm", ".gz": "application/octet-stream", ".so": "application/octet-stream", ".lean": "text/plain; charset=utf-8" };
 
 export function serve({ port = 8848, fetchMissing = true } = {}) {
   const server = createServer(async (req, res) => {
     let path;
     try { path = normalize(new URL(req.url, "http://x").pathname); } catch { return res.writeHead(400).end(); }
-    const file = path.startsWith(`${sep}kit${sep}`) ? join(kit, path.slice(4)) : join(root, path === sep ? "index.html" : path);
+    // The lists and pieces of 2027 are served under /kit/data and lie under 2027/data.
+    const year = /^[\\/]kit[\\/]data[\\/](2027-[\w-]+\.manifest\.json|parts[\\/]2027[\\/][\w.]+)$/.exec(path)?.[1];
+    const ofKit = !year && path.startsWith(`${sep}kit${sep}`);
+    const file = year ? join(root, "2027/data", year) : ofKit ? join(kit, path.slice(4))
+      : join(root, path === sep ? "index.html" : /^[\\/]2027[\\/]?$/.test(path) ? "2027/index.html" : path);
     // Cross-origin isolation: Firefox needs it for deep proofs.
     const headers = { "content-type": TYPES[extname(file)], "cache-control": "no-store", "cross-origin-opener-policy": "same-origin", "cross-origin-embedder-policy": "require-corp" };
     if (!headers["content-type"]) return res.writeHead(404).end();
     try {
-      const body = await inside(path.startsWith(`${sep}kit${sep}`) ? kit : root, file);
+      const body = await inside(ofKit ? kit : root, file);
       return res.writeHead(200, headers).end(body);
     } catch {
       if (!fetchMissing || !path.startsWith(`${sep}kit${sep}data${sep}`)) return res.writeHead(404).end();

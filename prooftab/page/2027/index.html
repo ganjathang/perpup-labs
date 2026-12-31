@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>2027 · ProofTab by PerpUp Labs</title>
+<meta name="description" content="2027, and we can prove it. A little arithmetic about the new year, checked on your own device.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/font/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/plain.css">
+<link rel="stylesheet" href="/2027/year.css">
+<script type="module" src="/2027/year.js"></script>
+</head>
+<body>
+<header class="top year-top"><p><svg class="slab" viewBox="0 0 30 36" aria-hidden="true"><path class="body" d="M0 0h30v36H0z"/><path class="keys" d="M9 7h2v4H9zM19 7h2v4h-2zM9 25h2v4H9zM19 25h2v4h-2zM3 17h4v2H3zM13 17h4v2h-4zM23 17h4v2h-4z"/></svg><b>ProofTab</b> <span class="year-by">by PerpUp Labs</span></p><a class="link" href="/">Back to ProofTab</a></header>
+<main class="year">
+  <div class="year-slab">
+    <h1><span class="year-number">2027</span> <span class="year-claim">And we can prove it.</span></h1>
+    <svg class="year-keys" viewBox="0 0 120 12" aria-hidden="true"><path d="M6 0h4v12H6zM22 0h4v12h-4zM38 4h12v4H38zM58 0h4v12h-4zM70 4h12v4H70zM94 0h4v12h-4zM110 0h4v12h-4z"/></svg>
+  </div>
+  <div class="year-words">
+    <ul class="year-facts">
+      <li><b>2027</b> is prime.</li>
+      <li>Its twin, <b>2029</b>, is prime.</li>
+      <li>Half of 2026 is <b>1013</b>, also prime.</li>
+      <li>It is the <b>307th</b> prime, and 307 is prime too.</li>
+    </ul>
+    <p class="year-only">From 179 to 4787, only <b>179, 2027 and 4787</b> are primes with all three: a twin, a prime half of the number before, and a prime place. A twin may be two below or two above.</p>
+
+    <noscript><p class="year-only">The check needs scripts. The Lean source below can be read without them.</p></noscript>
+    <p class="year-load">The check has not loaded. <a class="link" href="/2027">Reload the page</a></p>
+    <div class="year-check">
+      <button class="btn main" type="button" data-run="proof" hidden>Check the proof</button>
+      <div class="year-result" data-result="proof" role="status"></div>
+    </div>
+    <div class="year-check">
+      <button class="btn" type="button" data-run="altered" hidden>Try the altered proof</button>
+      <div class="year-result" data-result="altered" role="status"></div>
+    </div>
+
+    <details class="year-details">
+      <summary>Details</summary>
+      <h2>The statement</h2>
+<pre><code>theorem special :
+    prime 2027 = true ∧ 2027 + 2 = 2029 ∧ prime 2029 = true ∧
+    (2027 - 1) / 2 = 1013 ∧ prime 1013 = true ∧
+    (scan 2027).1 = 307 ∧ prime 307 = true ∧
+    (scan 4787).2 = [4787, 2027, 179]</code></pre>
+      <p><code>prime</code> tries every divisor whose square is not larger than the number. <code>scan n</code> counts the primes up to <code>n</code> and lists those from 179 on that have all three, latest first.</p>
+      <p>Your browser loads the proof and a checker, and the checker goes through every step on your device.</p>
+      <p>Fingerprint of the statement<br><code data-statement></code></p>
+      <div data-raw hidden><h2>What the checker said</h2></div>
+    </details>
+
+    <p class="year-source"><a class="link" href="/2027/Year.lean" download="Year.lean">Download Year.lean</a> <span>Lean 4.36.0</span></p>
+  </div>
+</main>
+</body>
+</html>

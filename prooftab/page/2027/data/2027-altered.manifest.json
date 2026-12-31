@@ -1,0 +1,14 @@
+{
+ "format": "prooftab/1",
+ "theorem": "Year.special",
+ "parts": [
+  {
+   "file": "parts/2027/3446135d1556835eaabc07c657fb0d17.part.gz",
+   "sha256": "3446135d1556835eaabc07c657fb0d17ffb33b38c060ccd0e64a03167e897f33",
+   "bytes": 70672,
+   "unpacked": 476716,
+   "checks": 240,
+   "check": "0-239"
+  }
+ ]
+}
