@@ -2,7 +2,7 @@
 // Writes the first question of data/answers.json into index.html, where it is read before and without scripts.
 // Run it after every change of the answers; a test holds the page to the file.
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
-import { answersFor, issueUrl } from "../js/plain-model.js";
+import { answersFor, askOf, issueUrl } from "../js/plain-model.js";
 
 const START = "<!-- first:start -->\n", END = "<!-- first:end -->";
 const file = (path) => new URL(`../${path}`, import.meta.url);
@@ -17,25 +17,26 @@ export function staticFirst(data) {
   const { mine, others, shared } = answersFor(version, holdings[0]);
   const names = (a) => esc(a.holdings.map((h) => data.holdings[h]).join(" and "));
   const word = (a) => `<b class="pa-word" data-state="${esc(a.state)}">${esc(data.states[a.state])}</b>`;
-  const who = mine.holdings.length === holdings.length ? "" : `<span class="pa-who"><span class="sr">. For </span>${names(mine)}</span>`;
-  const note = version.note ?? q.note, tracked = version.open.filter((o) => o.issue);
+  const who = mine.holdings.length === holdings.length ? "" : `<span class="pa-who">${mine.state ? `<span class="sr">. For </span>` : ""}${names(mine)}</span>`;
+  const verdict = mine.state || who ? `<p class="pa-state${mine.state ? "" : " pa-plain"}">${mine.state ? word(mine) : ""}${who}</p>` : "";
+  const other = (a) => (askOf(q, a) && askOf(q, a) !== askOf(q, mine) ? `<p class="pa-asks">${esc(askOf(q, a))}</p>` : "");
+  const note = version.note ?? q.note, asks = askOf(q, mine);
   const part = (title, content) => `<div class="pa-part"><h3>${title}</h3>${content}</div>`;
-  const issue = (o) => `<li><span>${esc(o.text)} <a class="pa-issue" href="${esc(issueUrl(o.issue) ?? "")}" target="_blank" rel="noopener noreferrer">Issue ${esc(o.issue.split("/")[1])}</a></span></li>`;
+  const issue = (o) => (o.issue ? ` <a class="pa-issue" href="${esc(issueUrl(o.issue) ?? "")}" target="_blank" rel="noopener noreferrer">Issue ${esc(o.issue.split("/")[1])}</a>` : "");
   return [
     `      <details class="pa-q" data-id="${esc(q.id)}" open>`,
     `        <summary><h2 class="pa-title"><span class="pa-n" aria-hidden="true">01</span><span class="pa-ask">${esc(q.question)}</span></h2></summary>`,
     `        <div class="pa-in">`,
-    `          <div class="pa-mine">${q.asks ? `<p class="pa-asks">${esc(q.asks)}</p>` : ""}<p class="pa-state">${word(mine)}${who}</p><p class="pa-lead">${esc(mine.lead.join(" "))}</p></div>`,
-    ...others.map((a) => `          <div class="pa-other"><div class="pa-head"><h3>${names(a)}</h3><p class="pa-state">${word(a)}</p></div><p class="pa-short">${esc(a.short)}</p></div>`),
-    ...(note ? [`          <p class="pa-note">${esc(note)}</p>`] : []),
-    `          <p class="pa-open"><b>Next to close:</b> ${esc(version.open.map((o) => o.text).join(" "))}</p>`,
+    `          <div class="pa-mine">${asks ? `<p class="pa-asks">${esc(asks)}</p>` : ""}${verdict}<p class="pa-lead">${esc(mine.lead.join(" "))}</p></div>`,
+    ...others.map((a) => `          <div class="pa-other"><div class="pa-head"><h3>${names(a)}</h3>${a.state ? `<p class="pa-state">${word(a)}</p>` : ""}</div>${other(a)}<p class="pa-short">${esc(a.short)}</p></div>`),
     `          <details class="pa-fold" data-key="details"><summary>Details</summary><div class="pa-body">`,
     `            ${sentences(mine.more)}`,
     ...others.map((a) => `            ${part(names(a), `<div><p>${esc(a.lead.join(" "))}</p>${sentences(a.more)}</div>`)}`),
     ...(shared.length ? [`            <p class="pa-shared">${esc(shared.join(" "))}</p>`] : []),
+    ...(note ? [`            <p class="pa-note">${esc(note)}</p>`] : []),
     `            ${part("Assumes", `<ul>${items(version.assumptions)}</ul>`)}`,
     `            ${part("This changes when", `<ul>${items(version.changesWhen)}</ul>`)}`,
-    ...(tracked.length ? [`            ${part("Next to close", `<ul>${tracked.map(issue).join("")}</ul>`)}`] : []),
+    ...(version.open.length ? [`            <p class="pa-next"><b>Next:</b>${version.open.map((o) => ` ${esc(o.text)}${issue(o)}`).join("")}</p>`] : []),
     `          </div></details>`,
     `        </div>`,
     `      </details>`,

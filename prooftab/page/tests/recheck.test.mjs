@@ -39,8 +39,8 @@ test("a result from an earlier visit is told as one", () => {
 
 test("the reviewed wording", () => {
   const ask = (id) => QUESTIONS.find((q) => q.id === id);
-  assert.match(ask(3).open, /The signing slot it states has to be recent too: at most 286 slots, one to two minutes\./);
-  assert.doesNotMatch(ask(3).open + CLAIMS.price.sentence, /freshly signed|signed at most/);
+  assert.match(ask(3).assumes, /The signing slot it states has to be recent too: at most 286 slots, one to two minutes\./);
+  assert.doesNotMatch(ask(3).open + ask(3).assumes + CLAIMS.price.sentence, /freshly signed|signed at most/);
   assert.equal(ask(10).promise, "The only position, healthy, in a market with a minimum margin: liquidation is refused.");
   assert.deepEqual(PIECE.math, ["Market calculations", "How the market updates its records."]);
 });

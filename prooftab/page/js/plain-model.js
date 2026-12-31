@@ -14,6 +14,9 @@ export function answersFor(version, chosen) {
   return { mine, others: own.filter((a) => a !== mine), shared };
 }
 
+/** The narrower question that a verdict answers. Without a verdict there is none. */
+export const askOf = (q, a) => (a.state ? a.asks ?? q.asks : undefined);
+
 /** The lines about the chosen holding, or about all of them, come first. The number is the line's place in the file. */
 export function linesFor(version, chosen) {
   const lines = version.evidence.map((line, at) => ({ line, at }));
@@ -74,8 +77,8 @@ export function drawable(data) {
   if (!isObject(data) || !isObject(data.states) || !isObject(data.holdings) || !isObject(data.commits?.evidence)) return false;
   if (!Object.values(data.states).every(isText) || !Object.values(data.holdings).every(isText)) return false;
   const holdings = Object.keys(data.holdings);
-  const answer = (a, many) => isObject(a) && a.state in data.states && texts(a.holdings) && texts(a.lead)
-    && may(a.more, texts) && (!many || isText(a.short));
+  const answer = (a, many) => isObject(a) && (a.state === undefined || a.state in data.states) && texts(a.holdings) && texts(a.lead)
+    && may(a.more, texts) && may(a.asks, isText) && (!many || isText(a.short));
   // Everything that drawing a line reads, down to the parts of a reference.
   const ref = (r) => isObject(r) && isText(r.kind) && may(r.file, isText) && may(r.name, isText);
   const line = (l) => isObject(l) && isText(l.label) && isText(l.text) && isText(l.scope)
@@ -91,7 +94,7 @@ export function drawable(data) {
   });
   const power = (p) => isText(p?.holder) && isText(p?.what) && isText(p?.bound);
   return every(data.questions, (q) => isText(q?.id) && isText(q?.question) && may(q.asks, string) && may(q.note, string)
-    && version(q.released) && version(q.next) && isText(q.next.notice))
+    && version(q.released) && version(q.next) && isText(q.next.notice) && isText(q.next.line))
     && data.questions.length > 0 && every(data.exits, exit) && every(data.powers?.operator, power) && every(data.powers?.others, power);
 }
 

@@ -9,9 +9,9 @@ import { DEPLOYED } from "../js/deployed.js";
 const real = loadAll();
 const copy = () => structuredClone(real);
 const HEADINGS = [
-  "What happens if PerpUp disappears?", "Who can move my money, and what can stop it?", "Who can change the rules?",
-  "Is the money there for what everybody is owed?", "Can I get out now? Can everybody?",
-  "What does a price crash do, and what if prices stop?", "Can I lose more than I put in?", "What exactly is proved?",
+  "What happens if PerpUp disappears?", "Who can move my money?", "Who can change the rules?",
+  "Where does the money for payouts come from?", "Can I get out now? Can everybody?",
+  "What does a price crash do, and what if prices stop?", "Can I lose more than I put in?", "Can I check the proofs myself?",
   "Is the program on Solana the one that was built?",
 ];
 
@@ -40,8 +40,8 @@ test("a line without a label, with two, or with another one fails", () => {
 });
 
 test("an unknown state, a fourth lead sentence and two sentences in one fail", () => {
-  assert.match(after((all) => { released(all, "price").answers[0].state = "mostly"; }), /unknown state "mostly"/);
-  assert.match(after((all) => { released(all, "price").answers[0].lead.push("One more."); }), /4 lead sentences/);
+  assert.match(after((all) => { released(all, "leave").answers[0].state = "mostly"; }), /unknown state "mostly"/);
+  assert.match(after((all) => { all.answers.questions.find((q) => q.id === "price").next.answers[0].lead.push("One more."); }), /4 lead sentences/);
   assert.match(after((all) => { released(all, "price").answers[0].lead[0] = "One thing. Another thing."; }), /not one sentence/);
 });
 
@@ -91,9 +91,9 @@ test("a lead that is long or speaks the language of the programs fails, and the 
   assert.equal(after((all) => { released(all, "price").answers[0].more.push("Then the wind-down starts."); }), "");
 });
 
-test("a yes to the limit of a loss says that it was read and that no theorem states it", () => {
+test("a limit of a loss says that it was read and that no theorem states it", () => {
   const drop = (all, version) => { const v = all.answers.questions.find((q) => q.id === "loss")[version]; v.evidence = v.evidence.filter((l) => !/No theorem states it/.test(l.scope)); };
-  for (const version of ["released", "next"]) assert.match(after((all) => drop(all, version)), new RegExp(`loss.${version}: "yes" for curve needs an open line`));
+  for (const version of ["released", "next"]) assert.match(after((all) => drop(all, version)), new RegExp(`loss.${version}: "${version === "released" ? "no" : "yes"}" for curve needs an open line`));
 });
 
 test("an exit has a name, what it needs, a kind and steps that can be taken in that order", () => {
@@ -303,10 +303,50 @@ test("a curve share is not said to be sellable through the pause of a full curve
   assert.match(curve.short, /while the curve is open, and sales pause after it first fills up/);
 });
 
-test("what is still open is said in a sentence with a verb", () => {
+test("what comes next is said as the step itself, in one sentence", () => {
   for (const q of real.answers.questions) {
-    for (const { text } of [...q.released.open, ...q.next.open]) {
-      assert.match(text, /^[A-Z].*\b(is|are|has|have|does|do|shows|covers|compares|connects|speaks)\b.*\.$/, text);
-    }
+    for (const { text } of [...q.released.open, ...q.next.open]) assert.match(text, /^[A-Z][a-z]+ [^.]*\.$/, text);
   }
+  assert.match(after((all) => { released(all, "build").open[0].text = "No proof connects a source theorem to the built bytes."; }), /say the next step/);
+  assert.equal(after((all) => { released(all, "build").open = []; }), "", "without an issue or a place in the plan there is no line");
+});
+
+test("a verdict stands only under a heading that asks yes or no, and it is yes or no", () => {
+  assert.match(after((all) => { released(all, "leave").answers[0].state = "partly"; }), /"partly" is no verdict/);
+  assert.match(after((all) => { released(all, "leave").answers[0].state = "open"; }), /"open" is no verdict/);
+  assert.match(after((all) => { delete released(all, "leave").answers[0].state; }), /unknown state/);
+  assert.match(after((all) => { released(all, "price").answers[0].state = "yes"; }), /asks no yes or no/);
+  assert.match(after((all) => { released(all, "price").answers[0].asks = "Can you still leave?"; }), /needs a verdict/);
+  assert.match(after((all) => { all.answers.questions.find((q) => q.id === "rules").asks = "Are they fixed?"; }), /needs a verdict/);
+  const shown = real.answers.questions.flatMap((q) => q.released.answers.map((a) => a.state)).filter(Boolean);
+  assert.ok(shown.includes("yes") && shown.includes("no") && shown.length < 21, "not every answer is a verdict");
+});
+
+test("a first answer carries no warning, and a question beside it is a question", () => {
+  for (const word of real.words.notInFirst) {
+    assert.match(after((all) => { released(all, "price").answers[0].lead = [`What you get ${word} here.`]; }), /is a warning/, word);
+    assert.match(after((all) => { released(all, "price").answers[0].short = `What you get ${word} here.`; }), /is a warning/, word);
+    assert.equal(after((all) => { released(all, "price").answers[0].more.push(`What you get ${word} here.`); }), "", word);
+  }
+  assert.match(after((all) => { released(all, "leave").answers[0].asks = "Only you."; }), /is a question/);
+});
+
+test("a statement proved by the author of the trading program says so, with the credit, and is not called open", () => {
+  const lines = real.answers.questions.flatMap((q) => q.released.evidence).filter((l) => l.label === "Proved by its author");
+  assert.equal(lines.length, 2);
+  assert.ok(!real.answers.questions.flatMap((q) => q.released.evidence).some((l) => l.label === "Open" && /author of the trading program proved/.test(l.text)));
+  const line = (all) => released(all, "money").evidence.find((l) => l.label === "Proved by its author");
+  assert.match(after((all) => { line(all).text = "The author proved it."; }), /says "not checked on this page"/);
+  assert.match(after((all) => { line(all).scope = "For its source."; }), /carries the credit/);
+  assert.match(after((all) => { line(all).refs = []; }), /a reference is needed/);
+});
+
+test("the next version is told in one short line", () => {
+  assert.match(after((all) => { delete all.answers.questions[0].next.line; }), /told in one short line/);
+  assert.match(after((all) => { all.answers.questions[0].next.line = "One thing. Another thing."; }), /told in one short line/);
+});
+
+test("the limit of a trader's loss rests on a proven line about that holding", () => {
+  const drop = (all) => { const v = released(all, "loss"); v.evidence = v.evidence.filter((l) => !(l.label === "Proven in Lean" && l.holdings?.includes("trading"))); };
+  assert.match(after(drop), /loss.released: "no" for trading needs an open line/);
 });

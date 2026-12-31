@@ -15,7 +15,7 @@ export const QUESTIONS = [
     spoken: "Example. The sale says at least 10. The code orders 10 or more.",
     promise: "A sale goes through only at the minimum it names, or more.",
     result: "In the code you just checked, a sale on the curve that goes through meets the minimum it names. Only a sale that clearly accepts zero can end without a payment order.",
-    open: "Whoever signs the sale names the minimum and the account that gets paid. That can be someone you allowed to sell for you. Buying and pool withdrawals have proofs of their own and come to this page next.",
+    open: "Buying and pool withdrawals have proofs of their own and come to this page next. Whoever signs the sale names the minimum and the account that gets paid, and that can be someone you allowed to sell for you.",
   },
   {
     id: 2, pack: "collect", readme: 2, needs: [t("LpDistinct.collect_request_owner")],
@@ -25,7 +25,7 @@ export const QUESTIONS = [
     spoken: "Example. A finished request still owes 10. It is ordered to an account owned by the wallet on record.",
     promise: "Collection orders payment only to accounts owned by the wallet on record.",
     result: "In the code you just checked, collecting from a finished request orders payment only to accounts whose owner is the wallet recorded in that request.",
-    open: "The proof assumes strict limits on what other programs write. We haven't shown yet that real runs meet them. Some amounts wait until you collect them. A sale on the curve orders payment to the account its signer names.",
+    open: "Some amounts wait until you collect them, and a sale on the curve orders payment to the account its signer names. The limits this proof assumes for other programs are the part still to show for real runs.",
     assumes: "Assumes strict limits on what called programs write, not yet shown for real runs, and that the share destination differs from the quote escrow and the quote destination.",
   },
   {
@@ -36,7 +36,8 @@ export const QUESTIONS = [
     spoken: "Example. A price report says 61 seconds old. A pool deposit isn't priced with it.",
     promise: "The pool prices a request only with a report 60 seconds old at most.",
     result: "In the code you just checked, when a pool deposit or withdrawal goes through with a price, that price reports a time at most 60 seconds old or 30 seconds ahead.",
-    open: "The time is the one the report states. The signing slot it states has to be recent too: at most 286 slots, one to two minutes. This proof can't tell whether the price is right. Trades have lighter protection today.",
+    open: "This proof is about the age of a price for pool deposits and withdrawals. Markets whose price is read on chain, without a key of ours, come with the next version.",
+    assumes: "The time is the one the report states. The signing slot it states has to be recent too: at most 286 slots, one to two minutes. The proof says how old a price may be, not whether it is right, and it covers pool requests, not trades.",
   },
   {
     id: 4, pack: "q1", readme: 1, needs: [t("LpPool.withdraw_runs"), t("CurveHandlers.sell_runs")],
@@ -46,7 +47,7 @@ export const QUESTIONS = [
     spoken: "Example. The pool holds 100. A withdrawal asks for 10. One order for 10 to the named account.",
     promise: "A pool withdrawal makes at most one payment order, for the stated amount.",
     result: "In the code you just checked, a pool withdrawal makes at most one order: the stated amount, never more than the pool's capital, into the stated account.",
-    open: "You checked two of the ways money moves, this one and the sale. The full list has more rows, and some are still verified by reading the code. Anyone you allow to sell your shares chooses where the proceeds go.",
+    open: "You checked two of the ways money moves, this one and the sale. The other rows of the list follow, and some are read in the code for now. Anyone you allow to sell your shares chooses where the proceeds go.",
   },
   {
     id: 5, pack: "q2", readme: 5, needs: [t("LpReturn.cancel_request")],
@@ -56,7 +57,7 @@ export const QUESTIONS = [
     spoken: "Example. A request for 10 is cancelled. The code orders 10 back, or records 10 as owed.",
     promise: "Cancellation orders everything back or records the full amount as owed.",
     result: "In the code you just checked, a cancelled request orders the whole amount back to an account owned by the wallet recorded in it, or records all of it as owed to that wallet.",
-    open: "You can't cancel at every moment. That cancelling and collecting always go through is the next part to prove.",
+    open: "The next part to prove is that cancelling and collecting go through. A request can be cancelled at set moments, not at every one.",
   },
   {
     id: 6, pack: "q10", readme: 10, needs: [t("LpHandlers.claim_fees"), t("CurveHandlers.sell_runs")],
@@ -66,7 +67,7 @@ export const QUESTIONS = [
     spoken: "Example. A sale of 1,000 at a stored rate of 1 percent. The fee is at most 10.",
     promise: "A sale's fee stays within the stored rate, rounded up to the smallest unit.",
     result: "In the code you just checked, a sale that goes through is charged at most the curve's stored rate, rounded up to the next smallest unit. The pool orders its treasury fees only to the named treasury, never more than it has recorded for it.",
-    open: "This is the curve and the pool's fee account. Trading charges and the spread in a running market aren't capped by a proof yet.",
+    open: "This covers the curve and the pool's fee account. Trading charges and the spread in a running market have no proof of their own yet.",
   },
   {
     id: 7, pack: "q6", readme: 6, needs: [t("LpReach.holders_covered"), t("LpReach.reached_follows")],
@@ -76,7 +77,8 @@ export const QUESTIONS = [
     spoken: "Example. Three payouts are still owed: 10, 20 and 30. The pool's books say 60 or more.",
     promise: "After settlement, the pool's books cover all uncollected payouts from settled rounds.",
     result: "In the code you just checked, the pool's count of unpaid money covers every payout of a settled round that nobody has collected yet, all of them together.",
-    open: "This is about the books. Whether the tokens sit behind them is a separate question this proof doesn't answer. It also relies on the pool's other instructions leaving the books alone, which we checked by reading, and on strict limits on what other programs write, which we haven't shown for real runs yet.",
+    open: "This proof is about the books. Comparing the records of a pool with its accounts, live in your browser, is the step that follows.",
+    assumes: "Relies on the pool's other instructions leaving the books alone, which we checked by reading, and on strict limits on what other programs write, not yet shown for real runs. Whether the tokens sit behind the books is a separate question.",
     rule: "Everyone counted",
     note: "A few seconds on our laptop, longer on a phone.",
   },
@@ -88,7 +90,7 @@ export const QUESTIONS = [
     spoken: "Example. The pool is worth 50 and one withdrawal holds every share left. 50 is worked out for it.",
     promise: "The last shares are worked out as the pool's whole value.",
     result: "In the code you just checked, when a withdrawal burns all of the pool's shares, the amount calculated for it is the whole of the pool's equity.",
-    open: "That's the calculation, not the arrival. No proof yet says that a settlement or a withdrawal goes through, and holders collect their payments themselves.",
+    open: "This is the calculation. Holders collect their payments themselves, and that a settlement or a withdrawal goes through is the next part to prove.",
   },
   {
     id: 9, pack: "q8", readme: 8, heavy: true, needs: [t("Trader.bankruptcy_takes_free_balance_and_one_position")],
@@ -98,7 +100,7 @@ export const QUESTIONS = [
     spoken: "Example. Bankruptcy. Free balance 100, this position 40, another position 60. The 100 goes. This position closes. The 60 stays untouched.",
     promise: "Bankruptcy closes one position and leaves the others untouched.",
     result: "In the code you just checked, a bankruptcy liquidation takes the whole free balance and closes one position. Every other position stays exactly as it was.",
-    open: "Your positions share that free balance, and the closed position's margin and unpaid profit go with it. This check covers bankruptcy liquidation only.",
+    open: "Your positions share that free balance, and the closed position's margin and unpaid profit go with it. This check covers bankruptcy liquidation.",
     note: "The biggest proof here. About 11 seconds and 1 GB of memory on our laptop.",
   },
   {
@@ -109,7 +111,7 @@ export const QUESTIONS = [
     spoken: "Example. The only position needs 10 after losses and has 15. Liquidation is refused. Accounts stay unchanged.",
     promise: "The only position, healthy, in a market with a minimum margin: liquidation is refused.",
     result: "In the code you just checked, liquidation of an account's only active position is refused while it is healthy and the market requires a positive minimum margin. All accounts stay unchanged.",
-    open: "With several positions, a weak one can be taken over while the rest are fine. Winding a market down or deleveraging can still reach a healthy position.",
+    open: "This check covers an account with one position. With several, a weak one can be taken over while the rest stay as they are, and a market that winds down or deleverages closes positions by its own rules.",
     note: "One of the biggest proofs here. About 11 seconds and 1 GB of memory on our laptop.",
   },
 ];

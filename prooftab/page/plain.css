@@ -43,6 +43,7 @@
 .pa-word[data-state="partly"]::before { border-left-width: .32em; }
 .pa-word[data-state="no"]::before { height: .18em; background: currentColor; }
 .pa-word[data-state="open"]::before { border-right-width: 0; }
+.pa-plain .pa-who { margin-left: 0; }
 .pa-asks { margin-bottom: .3rem; color: var(--quiet); font-size: .92rem; font-weight: 660; }
 .pa-who { margin-left: auto; color: var(--quiet); font-size: .86rem; font-weight: 680; }
 .pa-mine :is(.pa-asks, .pa-who) { color: var(--light-quiet); }
@@ -55,7 +56,7 @@
 .top:has(.pa-top) { flex-wrap: wrap; }
 .pa-other .pa-word { font-size: 1.25rem; }
 .pa-short { font-size: .95rem; }
-.pa-open { padding-block: .6rem; border-bottom: 1px solid var(--rule); font-size: .95rem; }
+.pa-next { padding-top: .75rem; border-top: 1px solid var(--rule); font-size: .95rem; }
 .pa-part .pa-more { margin-top: .35rem; }
 .pa-shared { padding-block: .75rem; border-bottom: 1px solid var(--rule); }
 .pa-body > .pa-more { padding-bottom: .75rem; border-bottom: 1px solid var(--rule); }

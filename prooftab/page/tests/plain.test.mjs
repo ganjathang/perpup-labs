@@ -20,11 +20,24 @@ test("the first question stands in the page as the answers give it (node tools/s
 test("the static block says what the state answers before the state, and escapes what it is given", () => {
   const made = structuredClone(data);
   made.questions[0].asks = "Is <this> it & that?";
+  for (const answer of made.questions[0].released.answers) answer.state = "yes";
   made.questions[0].note = "For everybody.";
   const block = staticFirst(made);
   assert.ok(block.includes("Is &lt;this&gt; it &amp; that?"));
   assert.ok(block.indexOf("pa-asks") < block.indexOf("pa-state"));
   assert.equal(block.split("For everybody.").length, 2, "a note stands once");
+});
+
+test("the static block gives one verdict, the question of the chosen holding, and what comes next inside the details", () => {
+  const made = structuredClone(data);
+  for (const answer of made.questions[0].released.answers) answer.state = "yes";
+  made.questions[0].released.answers[0].asks = "Is this mine?";
+  made.questions[0].released.answers[1].asks = "Is that theirs?";
+  const block = staticFirst(made), fold = block.indexOf('data-key="details"');
+  assert.ok(block.includes("Is this mine?") && block.includes("Is that theirs?") && !block.includes("pa-open") && !block.includes("Next to close"));
+  assert.ok(!staticFirst(data).includes("pa-word"), "a heading that asks no yes or no gets no verdict");
+  assert.ok(fold > 0 && block.indexOf("pa-next") > fold && block.indexOf("pa-note") > fold);
+  for (const state of ["partly", "open"]) assert.ok(!staticFirst(data).includes(`data-state="${state}"`), state);
 });
 
 test("the answers can be drawn whole, and a broken file is refused before anything is replaced", () => {

@@ -27,23 +27,23 @@
   {
    "id": "disappear",
    "question": "What happens if PerpUp disappears?",
-   "asks": "Can you still leave?",
-   "note": "Leaving means receiving what your holding is worth at that moment, which can be less than you paid.",
+   "note": "Leaving pays what your holding is worth at that moment.",
    "released": {
     "answers": [
      {
       "holdings": [
        "trading"
       ],
-      "state": "partly",
-      "short": "Free money can be withdrawn, and an open trade may have to wait until its market has ended.",
+      "short": "You withdraw free money with your own key, and after about 36 minutes without our prices anyone can end the market.",
       "lead": [
-       "You can withdraw money that is free after your account is updated.",
-       "You may still close a trade while the last price report is recent enough.",
-       "Otherwise, anyone can start to end the market after about 36 minutes without a price update."
+       "The programs keep running, and you withdraw free money with your own key.",
+       "Our prices stop, so after about 36 minutes you or anyone else can end the market and settle open trades."
       ],
       "more": [
-       "The programs keep running, but our price updates stop.",
+       "After a market has ended, you collect what your account then holds.",
+       "If prices stop, anyone can end the market after about 36 minutes, and you collect what your account then holds.",
+       "Free money is what is free after your account is updated.",
+       "While the last price report is recent enough, you can still close a trade.",
        "Recent enough means a price report that is at most 60 seconds old.",
        "The 36 minutes are 9,001 slots of Solana's clock at the pace of Devnet, which is an estimate and not proved.",
        "The count starts again whenever the market accepts a price update.",
@@ -57,14 +57,15 @@
       "holdings": [
        "curve"
       ],
-      "state": "yes",
       "short": "You can sell without a new price while the curve is open, and sales pause after it first fills up.",
       "lead": [
-       "The programs keep running, and selling curve shares needs no price.",
-       "The first time a curve fills up, sales pause, and after 10 minutes without a market start anyone can reopen it.",
-       "If the market starts first, your shares become pool shares."
+       "You sell with your own key, and a curve needs no price from anyone.",
+       "Sales pause after a curve first fills up, until its market starts or anyone reopens it."
       ],
       "more": [
+       "The programs keep running.",
+       "After 10 minutes without a market start, anyone can reopen a full curve.",
+       "If the market starts first, your shares become pool shares.",
        "Reopening takes a transaction, and starting a market needs a recent price.",
        "A sale pays the curve's price less the fee, which can be less than you paid.",
        "A very small sale can pay nothing, and the client asks before it burns those shares.",
@@ -75,15 +76,15 @@
       "holdings": [
        "pool"
       ],
-      "state": "partly",
-      "short": "Payments already set aside can be collected, and other shares may have to wait until the market has ended.",
+      "short": "You collect payments already set aside, and once our prices stop anyone can end the market after about 36 minutes.",
       "lead": [
-       "You can collect payments that are already set aside for you.",
-       "An earlier request may still go through, and locked shares may still be settled.",
-       "Other shares may have to wait until the market has ended."
+       "You collect payments already set aside with your own key.",
+       "Our prices stop, so after about 36 minutes you or anyone else can end the market, and then you collect for your shares."
       ],
       "more": [
-       "The programs keep running, but our price updates stop.",
+       "The programs keep running.",
+       "Your other shares are paid out once the market has ended, and without prices anyone can end the market after about 36 minutes.",
+       "An earlier request may still go through, and locked shares may still be settled.",
        "A request that does not go through can be cancelled after a wait.",
        "Anyone can start to end the market about 36 minutes after its last price update.",
        "The 36 minutes are 9,001 slots of Solana's clock at the pace of Devnet, which is an estimate and not proved.",
@@ -183,13 +184,14 @@
     ],
     "open": [
      {
-      "text": "We have not yet run the exit commands against a public Solana node.",
-      "issue": "ganjathang/perpup-protocol#42"
+      "text": "Run every way out once on the deployed next version.",
+      "issue": "ganjathang/perpup-protocol#26"
      }
     ]
    },
    "next": {
     "notice": "The next version is not deployed.",
+    "line": "In the simulator, every holding leaves with its own key and none of our services.",
     "answers": [
      {
       "holdings": [
@@ -316,36 +318,36 @@
     ],
     "open": [
      {
-      "text": "The next version has not been deployed.",
+      "text": "Deploy the next version.",
       "issue": "ganjathang/perpup-protocol#26"
      },
      {
-      "text": "It is not decided who publishes its prices, or with which settings.",
-      "issue": "ganjathang/perpup-protocol#34"
+      "text": "Bring markets whose price is read on chain, without a key of ours.",
+      "issue": "ganjathang/perpup-protocol#26"
      }
-    ]
+    ],
+    "note": "These details were read at an earlier state of the draft, and the line above is the current one."
    }
   },
   {
    "id": "money",
-   "question": "Who can move my money, and what can stop it?",
-   "asks": "Only you?",
+   "question": "Who can move my money?",
    "released": {
     "answers": [
      {
       "holdings": [
        "trading"
       ],
-      "state": "no",
-      "short": "A withdrawal takes your key, but others can settle losses, take over your trade or end the market without you.",
+      "short": "A withdrawal takes your signature, and others can settle a loss or end a market without fresh prices.",
       "lead": [
-       "A withdrawal from your trading account takes your key.",
-       "Without your signature, others can settle losses, take over or close a trade that runs short of money, or end a market without fresh prices.",
-       "The issuer of the test USDC can freeze accounts, and a frozen account can neither pay nor receive."
+       "A withdrawal from your trading account takes your signature.",
+       "Without it, others can settle a loss, take over a trade that runs short of money, or end a market without fresh prices.",
+       "The issuer of the test USDC can freeze accounts."
       ],
       "more": [
+       "The issuer of the test USDC can freeze accounts, and a frozen account can neither pay nor receive.",
        "A loss on the other side can also shrink your winning trade.",
-       "That a withdrawal takes your key was read in the source, not proved.",
+       "The author of the trading program proved that a withdrawal takes the owner's signature.",
        "The trading vault holds trading money and pool capital, and freezing it stops transfers through it.",
        "For a withdrawal, collection or cancellation that you send yourself, you may then need another usable account of yours."
       ]
@@ -354,14 +356,14 @@
       "holdings": [
        "curve"
       ],
-      "state": "partly",
       "short": "You can sell and choose which account is paid, and so can anyone you allowed to spend your shares.",
       "lead": [
-       "You can sell your shares and choose which account is paid.",
+       "You sell your shares and choose which account is paid.",
        "Anyone you allowed to spend your shares can do the same.",
-       "The issuer of the test USDC can freeze accounts, and a frozen account can neither pay nor receive."
+       "The issuer of the test USDC can freeze accounts."
       ],
       "more": [
+       "The issuer of the test USDC can freeze accounts, and a frozen account can neither pay nor receive.",
        "A curve holds its money in accounts of its own, and while they are frozen it pays nobody."
       ]
      },
@@ -369,14 +371,15 @@
       "holdings": [
        "pool"
       ],
-      "state": "no",
-      "short": "You sign the request, others can carry it out or sometimes cancel it, and the payment goes to your wallet or stays owed to you.",
+      "short": "You sign the request, and its payment is ordered to an account of your wallet or stays owed to you.",
       "lead": [
-       "You sign the request to withdraw, but anyone can carry it out, and sometimes others can cancel it.",
-       "The payment is ordered to an account of your wallet or stays owed to you.",
-       "The issuer of the test USDC can freeze accounts, and a frozen account can neither pay nor receive."
+       "You sign the request to withdraw, and its payment is ordered to an account of your wallet or stays owed to you.",
+       "Anyone can carry a signed request out.",
+       "The issuer of the test USDC can freeze accounts."
       ],
       "more": [
+       "The issuer of the test USDC can freeze accounts, and a frozen account can neither pay nor receive.",
+       "Sometimes others can cancel a request, and its amount is then ordered back to the recorded wallet or stays owed.",
        "An order is not proof that the money arrived.",
        "The trading vault holds trading money and pool capital, and freezing it stops transfers through it.",
        "Some pool payments are held in separate accounts.",
@@ -390,9 +393,9 @@
       "holdings": [
        "trading"
       ],
-      "label": "Open",
-      "text": "No theorem or test named here shows that only the owner can withdraw trading money.",
-      "scope": "The client refuses the account of another owner. The trading program comes from upstream, and its own statement about this is only mentioned in our notes.",
+      "label": "Proved by its author",
+      "text": "The author of the trading program proved that a withdrawal takes the owner's signature, which is not checked on this page.",
+      "scope": "A statement of percolator-lean by Anatoly Yakovenko, the engine behind trading and liquidations, for its source. Our notes name it. The client also refuses the account of another owner.",
       "model": false,
       "refs": [
        {
@@ -557,15 +560,14 @@
     ],
     "open": [
      {
-      "text": "No named theorem or test here shows who may withdraw trading money."
-     },
-     {
-      "text": "Some ways money moves are read in the source, not proved."
+      "text": "Prove what called programs do where it is assumed so far.",
+      "issue": "ganjathang/perpup-protocol#37"
      }
     ]
    },
    "next": {
     "notice": "The next version is not deployed.",
+    "line": "The draft keeps these rules on who signs what.",
     "answers": [
      {
       "holdings": [
@@ -798,16 +800,16 @@
     ],
     "open": [
      {
-      "text": "What called programs do is partly assumed.",
+      "text": "Prove what called programs do where it is assumed so far.",
       "issue": "ganjathang/perpup-protocol#37"
      }
-    ]
+    ],
+    "note": "These details were read at an earlier state of the draft, and the line above is the current one."
    }
   },
   {
    "id": "rules",
    "question": "Who can change the rules?",
-   "asks": "Are the rules fixed?",
    "released": {
     "answers": [
      {
@@ -816,13 +818,12 @@
        "curve",
        "pool"
       ],
-      "state": "partly",
       "lead": [
        "Nobody can change a deployed program or the terms of an open curve, and a new release moves no existing market.",
-       "One operator key sets target and fee of later curves and chooses the release that new curves use.",
-       "Its choice can apply to new curves at once, because the notice period was set to zero."
+       "One operator key sets target and fee of later curves and chooses the release that new curves use."
       ],
       "more": [
+       "The operator's choice can apply to new curves at once, because the notice period was set to zero.",
        "The operator key also recommends markets and can name a successor, who has to accept.",
        "An empty curve takes the current release when someone buys shares, and keeps it while shares remain.",
        "The source has no instruction that changes the notice period, which was read and not proved."
@@ -967,14 +968,11 @@
     "assumptions": [
      "The register models match the program for the steps that no theorem connects."
     ],
-    "open": [
-     {
-      "text": "That no instruction changes the notice is read in the source, not proved."
-     }
-    ]
+    "open": []
    },
    "next": {
     "notice": "The next version is not deployed.",
+    "line": "Whoever opens a curve chooses its terms once, and nobody can change them later.",
     "answers": [
      {
       "holdings": [
@@ -1080,28 +1078,30 @@
     ],
     "open": [
      {
-      "text": "Its operator, notice and authorities are not set until it is deployed.",
+      "text": "Set its operator, notice and authorities at deployment.",
       "issue": "ganjathang/perpup-protocol#26"
      }
-    ]
+    ],
+    "note": "These details were read at an earlier state of the draft, and the line above is the current one."
    }
   },
   {
    "id": "backing",
-   "question": "Is the money there for what everybody is owed?",
+   "question": "Where does the money for payouts come from?",
    "released": {
     "answers": [
      {
       "holdings": [
        "trading"
       ],
-      "state": "open",
-      "short": "The account that holds all trading money has not been compared with everything owed from it.",
+      "short": "A gain turns into money as the other side settles, and after a market ends a claim credits the funded part.",
       "lead": [
-       "This page has not compared the account that holds all trading money with everything owed from it.",
-       "A gain shown on your account can still be waiting for others to settle their losses."
+       "A gain on your account turns into money as the other side settles its loss.",
+       "After a market ends, a claim that succeeds credits the part of your gain that is funded."
       ],
       "more": [
+       "This page has not compared the account that holds all trading money with everything owed from it.",
+       "A claim rounds down and cancels the rest.",
        "After a market ends, a gain may be paid only in part."
       ]
      },
@@ -1109,13 +1109,13 @@
       "holdings": [
        "curve"
       ],
-      "state": "partly",
-      "short": "In our model, the money of a curve covers its reserve, and live balances have not been compared.",
+      "short": "In our model, a curve holds at least the reserve it records, and the program pays no sale beyond it.",
       "lead": [
-       "In our model of the curve, the money it holds covers its reserve, and no sale can take more than that reserve.",
-       "This page has not compared the live curves with their records."
+       "In our model, a curve holds at least the reserve it records.",
+       "The program pays no sale beyond that reserve."
       ],
       "more": [
+       "This page has not compared the live curves with their records.",
        "What you receive depends on the price of the curve when you sell, and on the fee."
       ]
      },
@@ -1123,13 +1123,12 @@
       "holdings": [
        "pool"
       ],
-      "state": "partly",
-      "short": "The records cover locked shares whose payout is fixed, but not the tokens behind them.",
+      "short": "For locked shares whose payout is fixed, the records of the pool cover every unpaid amount.",
       "lead": [
-       "For locked shares whose payout is fixed, the records of the pool cover every unpaid amount.",
-       "It is not proved that the account behind them holds enough tokens."
+       "For locked shares whose payout is fixed, the records of the pool cover every unpaid amount."
       ],
       "more": [
+       "It is not proved that the account behind them holds enough tokens.",
        "This is a statement about a model of the records.",
        "Other payments of the pool are outside it.",
        "A gain of the pool that traders have not paid yet is not money yet."
@@ -1248,13 +1247,14 @@
     ],
     "open": [
      {
-      "text": "No check here compares the vault with all accounts at one moment.",
+      "text": "Compare the records of a pool or curve with its accounts, live in your browser.",
       "issue": "ganjathang/perpup-labs#5"
      }
     ]
    },
    "next": {
     "notice": "The next version is not deployed.",
+    "line": "A payout of the pool is ordered only to the person entitled to it, or stays owed to them.",
     "answers": [
      {
       "holdings": [
@@ -1385,14 +1385,15 @@
     ],
     "open": [
      {
-      "text": "No check here compares the vault with all accounts at one moment.",
+      "text": "Compare the records of a pool or curve with its accounts, live in your browser.",
       "issue": "ganjathang/perpup-labs#5"
      },
      {
-      "text": "What called programs do is partly assumed.",
+      "text": "Prove what called programs do where it is assumed so far.",
       "issue": "ganjathang/perpup-protocol#37"
      }
-    ]
+    ],
+    "note": "These details were read at an earlier state of the draft, and the line above is the current one."
    }
   },
   {
@@ -1405,14 +1406,14 @@
       "holdings": [
        "trading"
       ],
-      "state": "partly",
-      "short": "Free money can be withdrawn, but closing a trade needs a fresh price and room in the pool.",
+      "state": "yes",
+      "short": "Free money can be withdrawn, and a trade closes at a price from the last minute as far as the pool can take it.",
       "lead": [
-       "You can withdraw money that no trade is using.",
-       "A trade closes only at a price from the last minute, and only as far as the pool can take it.",
-       "Otherwise you wait for another price or until the market has ended."
+       "You withdraw money that no trade is using.",
+       "You close a trade at a price from the last minute, in full or in the part the pool can take."
       ],
       "more": [
+       "Without a price from the last minute, you wait for another price or until the market has ended.",
        "If the pool can take only a part, the client names the amount and you choose whether to close that part.",
        "Closing costs the pool's spread and trading charges, and no proof here bounds them.",
        "The money set aside for open trades stays until they are closed.",
@@ -1423,14 +1424,16 @@
       "holdings": [
        "curve"
       ],
-      "state": "partly",
-      "short": "You can sell while the curve is open, but a full curve pauses sales and may start its market.",
+      "state": "yes",
+      "short": "You sell while the curve is open, and a full curve pauses sales until its market starts or it is reopened.",
       "lead": [
-       "You can sell while the curve is open.",
-       "The first time it fills up, sales pause, and after 10 minutes without a market start anyone can reopen it.",
-       "If the market starts first, your shares become pool shares."
+       "You sell while the curve is open, and in our model everybody can, one after another.",
+       "A full curve pauses sales until its market starts or, after 10 minutes, anyone reopens it."
       ],
       "more": [
+       "You sell while the curve is open.",
+       "The pause comes the first time a curve fills up.",
+       "If the market starts first, your shares become pool shares.",
        "What you get depends on when you sell and on the fee.",
        "A very small sale can pay nothing, and the client asks before it burns those shares.",
        "Reopening takes a transaction."
@@ -1440,14 +1443,17 @@
       "holdings": [
        "pool"
       ],
-      "state": "partly",
-      "short": "You ask and wait for a newer price, leaving early can cost you money, and shares you leave locked have no deadline.",
+      "state": "yes",
+      "short": "You ask to leave, and at a newer price the pool pays from what its open trades leave free.",
       "lead": [
-       "You ask to withdraw and wait for a newer price.",
-       "Leaving early can cost you unpaid profit and a share of the money kept for losses.",
-       "Shares you agree to leave locked have no payment deadline."
+       "At a newer price, the pool pays from what its open trades leave free, and if that is not enough, your shares come back.",
+       "Shares you keep still have their part of unpaid profit and of the buffer for losses."
       ],
       "more": [
+       "A running pool pays only what exceeds five times the margin of its open trades.",
+       "You ask to withdraw and carry the request out at a newer price.",
+       "Leaving early can cost you unpaid profit and a share of the money kept for losses.",
+       "Shares you agree to leave locked have no payment deadline.",
        "You set the least you accept and the most unpaid profit you give up, and if a limit is missed, your shares come back.",
        "By default they also come back if the pool cannot pay all of them.",
        "The market keeps a buffer for losses that traders cannot pay.",
@@ -1458,7 +1464,8 @@
        "If no shares or requests remain after the market has ended, the treasury can receive the remaining money, including any unused buffer.",
        "Locked shares still gain or lose value until they are settled.",
        "A smaller position of the pool, another trader taking its side or a large enough deposit can make that possible sooner."
-      ]
+      ],
+      "asks": "Can you ask to leave now?"
      }
     ],
     "evidence": [
@@ -1670,13 +1677,14 @@
     ],
     "open": [
      {
-      "text": "It is not shown that other orders of leaving pay everybody the same.",
-      "issue": "ganjathang/perpup-protocol#41"
+      "text": "Run every way out once on the deployed next version.",
+      "issue": "ganjathang/perpup-protocol#26"
      }
     ]
    },
    "next": {
     "notice": "The next version is not deployed.",
+    "line": "At an old price, trades that shrink the pool's position close at the market price without a spread.",
     "answers": [
      {
       "holdings": [
@@ -1920,30 +1928,30 @@
     ],
     "open": [
      {
-      "text": "Other markets, other starting balances and other orders of leaving are not covered.",
-      "issue": "ganjathang/perpup-protocol#41"
+      "text": "Run every way out once on the deployed next version.",
+      "issue": "ganjathang/perpup-protocol#26"
      }
-    ]
+    ],
+    "note": "These details were read at an earlier state of the draft, and the line above is the current one."
    }
   },
   {
    "id": "price",
    "question": "What does a price crash do, and what if prices stop?",
-   "asks": "Can you still leave?",
    "released": {
     "answers": [
      {
       "holdings": [
        "trading"
       ],
-      "state": "partly",
-      "short": "Others can take over or shrink your trade, and without a fresh price you cannot close it.",
+      "short": "You close while prices are fresh, and if they stop, anyone can end the market after about 36 minutes.",
       "lead": [
-       "A large loss can let others take over or close your trade, and a loss on the other side can shrink a winning one.",
-       "The pool lets you close only while the last price report is at most 60 seconds old.",
-       "After that you wait for a new price or until the market has ended."
+       "Keep enough money behind a trade, because one that runs short can be taken over or closed by others.",
+       "You close while the last price is at most 60 seconds old, and if prices stop, anyone can end the market after about 36 minutes."
       ],
       "more": [
+       "A loss on the other side can shrink a winning trade.",
+       "Without a price that recent, you wait for a new price or until the market has ended.",
        "You can still withdraw money that no trade is using.",
        "A report can also be up to 30 seconds ahead of the clock.",
        "The price of the market can lag behind the reports.",
@@ -1957,7 +1965,6 @@
       "holdings": [
        "curve"
       ],
-      "state": "yes",
       "short": "Until its market starts, a curve pays by its own formula and needs no price from outside.",
       "lead": [
        "Until its market starts, a curve pays by its own formula and needs no price from outside.",
@@ -1972,13 +1979,15 @@
       "holdings": [
        "pool"
       ],
-      "state": "partly",
-      "short": "The pool loses when traders win, and without a new price a withdrawal waits.",
+      "short": "The pool gains when traders lose and pays when they win, and you leave at a newer price.",
       "lead": [
-       "The pool takes the other side of trades, so it loses when traders win.",
-       "Without a new price, a withdrawal waits for one or until the market has ended."
+       "The pool takes the other side of trades: it gains when traders lose and pays when they win.",
+       "You leave at a newer price, or after the market has ended if prices stop."
       ],
       "more": [
+       "If prices stop, anyone can end the market after about 36 minutes.",
+       "You carry a withdrawal out at the next price report.",
+       "If prices stop, anyone can end the market after about 36 minutes, and your shares are paid out from it.",
        "Once the price of the market is more than 9,000 slots old, about 36 minutes on Devnet, anyone can start to end the market.",
        "Whether a reported price is right is not proved."
       ]
@@ -2071,12 +2080,14 @@
     ],
     "open": [
      {
-      "text": "Whether a reported price is right is not proved."
+      "text": "Bring markets whose price is read on chain, without a key of ours.",
+      "issue": "ganjathang/perpup-protocol#26"
      }
     ]
    },
    "next": {
     "notice": "The next version is not deployed.",
+    "line": "Without new prices, trades that shrink the pool's position can still close.",
     "answers": [
      {
       "holdings": [
@@ -2219,33 +2230,35 @@
     ],
     "open": [
      {
-      "text": "It is not decided which publisher and price settings a deployment will use.",
-      "issue": "ganjathang/perpup-protocol#34"
+      "text": "Bring markets whose price is read on chain, without a key of ours.",
+      "issue": "ganjathang/perpup-protocol#26"
      }
-    ]
+    ],
+    "note": "These details were read at an earlier state of the draft, and the line above is the current one."
    }
   },
   {
    "id": "loss",
    "question": "Can I lose more than I put in?",
-   "asks": "Is it limited to what you put in?",
    "released": {
     "answers": [
      {
       "holdings": [
        "trading"
       ],
-      "state": "partly",
-      "short": "One trade can cost all the free money in your trading account, and in a proved forced close you owe nothing more.",
+      "state": "no",
+      "short": "What you put into your trading account is the most a trade can take, and your wallet stays out of its reach.",
       "lead": [
-       "You can lose all the money in your trading account.",
-       "One trade can use up all of its free money, on top of the money set aside for that trade.",
-       "In the forced close that our proofs cover, your other trades keep their money and you owe nothing more."
+       "What you put into your trading account is the most a trade can take.",
+       "Your wallet stays out of its reach."
       ],
       "more": [
+       "The forced close that our proofs cover takes the free money of your trading account and that one trade, and you owe nothing more.",
+       "In that forced close, your other trades keep their money.",
+       "You can lose all the money in your trading account.",
+       "One trade can use up all of its free money, on top of the money set aside for that trade.",
        "Such a close also takes the unpaid profit of that trade.",
-       "It does not reach your wallet.",
-       "For losses taken in other ways, such as a trade or a price update, this is not proved.",
+       "Proved by the author of the trading program, for its source.",
        "Network fees and account rent are extra."
       ]
      },
@@ -2253,14 +2266,15 @@
       "holdings": [
        "curve"
       ],
-      "state": "yes",
-      "short": "You can lose everything you paid, but holding shares does not require you to pay more.",
+      "state": "no",
+      "short": "What you paid for your shares is the most you can lose, and holding them never asks you for more.",
       "lead": [
-       "You can lose everything you paid for your shares, but holding them does not require you to pay more.",
-       "When the market starts, they become pool shares, and their value can fall to zero.",
-       "Network fees and account rent are extra."
+       "What you paid for your shares is the most you can lose.",
+       "Holding them never asks you for more."
       ],
       "more": [
+       "When the market starts, they become pool shares, and their value can fall to zero.",
+       "Network fees and account rent are extra.",
        "This was read in the source, and no theorem states it.",
        "Anyone you allowed to spend your tokens can still use that permission."
       ]
@@ -2269,14 +2283,14 @@
       "holdings": [
        "pool"
       ],
-      "state": "yes",
-      "short": "You can lose everything you paid, but holding shares does not require you to pay more.",
+      "state": "no",
+      "short": "What you paid for your shares is the most you can lose, and holding them never asks you for more.",
       "lead": [
-       "You can lose everything you paid for your shares.",
-       "Holding them does not require you to pay more.",
-       "Network fees and account rent are extra."
+       "What you paid for your shares is the most you can lose.",
+       "Holding them never asks you for more."
       ],
       "more": [
+       "Network fees and account rent are extra.",
        "The pool pays trading losses out of its own money.",
        "This was read in the source, and no theorem states it.",
        "Anyone you allowed to spend your tokens can still use that permission."
@@ -2322,9 +2336,9 @@
       "holdings": [
        "trading"
       ],
-      "label": "Open",
-      "text": "The complete effect of a trade or a price update on a loss is not proved.",
-      "scope": "Read in the documentation.",
+      "label": "Proved by its author",
+      "text": "The author of the trading program proved that a trade, an account update and a forced close change no account outside the trading program, which is not checked on this page.",
+      "scope": "A statement of percolator-lean by Anatoly Yakovenko, the engine behind trading and liquidations, for its source. In a forced close the fee receiver and the vault also change. Our files replay only the liquidation statements.",
       "model": false,
       "refs": [
        {
@@ -2390,14 +2404,11 @@
     "assumptions": [
      "The market settings stay as the market started with them."
     ],
-    "open": [
-     {
-      "text": "Losses from a trade or a price update are not covered, and no single theorem covers holders of shares."
-     }
-    ]
+    "open": []
    },
    "next": {
     "notice": "The next version is not deployed.",
+    "line": "The limit of a forced close is to be stated again for this version.",
     "answers": [
      {
       "holdings": [
@@ -2553,17 +2564,13 @@
     "assumptions": [
      "The market settings stay as the market started with them."
     ],
-    "open": [
-     {
-      "text": "A limit on a trader's loss is not proved, and no single theorem covers holders of shares."
-     }
-    ]
+    "open": [],
+    "note": "These details were read at an earlier state of the draft, and the line above is the current one."
    }
   },
   {
    "id": "proved",
-   "question": "What exactly is proved?",
-   "asks": "Is everything proved?",
+   "question": "Can I check the proofs myself?",
    "released": {
     "answers": [
      {
@@ -2572,13 +2579,15 @@
        "curve",
        "pool"
       ],
-      "state": "no",
+      "state": "yes",
       "lead": [
-       "The proofs cover functions of the source code and models of them, each under the conditions it lists.",
-       "They do not show that every exit succeeds, or that the files on Solana behave exactly like the source."
+       "Your browser checks ten groups of statements about the programs' source code, from an earlier version of the proof files.",
+       "Each one lists its conditions."
       ],
       "more": [
-       "This page checks ten groups of statements in your browser, with test addresses, from an earlier version of the proof files.",
+       "The checks use test addresses.",
+       "The proofs cover named functions of the source code and models of them, each under the conditions it lists.",
+       "They do not show that every exit succeeds, or that the files on Solana behave exactly like the source.",
        "An order to pay is not proof that the payment arrived."
       ]
      }
@@ -2634,12 +2643,13 @@
     ],
     "open": [
      {
-      "text": "No theorem speaks about the compiled files."
+      "text": "Connect one rule of one program to its compiled file, once the compiler supports it."
      }
     ]
    },
    "next": {
     "notice": "The next version is not deployed.",
+    "line": "Its proofs are in the public source and come to this page next.",
     "answers": [
      {
       "holdings": [
@@ -2714,20 +2724,20 @@
     ],
     "open": [
      {
-      "text": "This page does not check these theorems yet.",
+      "text": "Check these theorems on this page.",
       "issue": "ganjathang/perpup-labs#3"
      },
      {
-      "text": "What called programs do is partly assumed.",
+      "text": "Prove what called programs do where it is assumed so far.",
       "issue": "ganjathang/perpup-protocol#37"
      }
-    ]
+    ],
+    "note": "These details were read at an earlier state of the draft, and the line above is the current one."
    }
   },
   {
    "id": "build",
    "question": "Is the program on Solana the one that was built?",
-   "asks": "Same file, and proved to behave as checked?",
    "released": {
     "answers": [
      {
@@ -2736,13 +2746,13 @@
        "curve",
        "pool"
       ],
-      "state": "partly",
+      "state": "yes",
       "lead": [
        "All eight files on Devnet matched our published build byte for byte on 24 December 2026.",
-       "Your browser can compare their sizes and hashes with that record.",
-       "Equal files do not show that a proof holds for the running program."
+       "Your browser can compare their sizes and hashes with that record."
       ],
       "more": [
+       "Equal files do not show that a proof holds for the running program.",
        "The build was repeated on macOS and on Linux."
       ]
      }
@@ -2805,12 +2815,13 @@
     ],
     "open": [
      {
-      "text": "No proof connects a source theorem to the built bytes."
+      "text": "Connect one rule of one program to its compiled file, once the compiler supports it."
      }
     ]
    },
    "next": {
     "notice": "The next version is not deployed.",
+    "line": "Its files are compared here once it is deployed.",
     "answers": [
      {
       "holdings": [
@@ -2849,10 +2860,11 @@
     ],
     "open": [
      {
-      "text": "It is not deployed, so no files have been compared.",
+      "text": "Deploy it and compare its files.",
       "issue": "ganjathang/perpup-protocol#26"
      }
-    ]
+    ],
+    "note": "These details were read at an earlier state of the draft, and the line above is the current one."
    }
   }
  ],

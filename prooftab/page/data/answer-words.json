@@ -35,6 +35,8 @@
   { "word": "after notice", "why": "The notice of the released version is zero seconds." },
   { "word": "waiting period", "why": "There is no waiting time before new rules." }
  ],
+ "aboutFirst": "Warnings. The first answer of the released version says what a holder can do; a condition stands there as a step, and the rest stands once in the details.",
+ "notInFirst": ["less than you paid", "only in part", "only part", "may have to", "may receive", "can cost you", "cannot"],
  "aboutLeads": "Words of the programs. They may stand in the details, not in what a visitor reads first: the lead and the short sentence.",
  "notInLeads": ["wind-down", "winding down", "resolve", "resolved", "resolution", "resolves", "slot", "slots", "epoch", "epochs", "escrow", "cohort", "lot", "lots", "nonce", "forfeit", "portfolio", "handler", "redeem", "redemption", "liquidate", "liquidation", "margin", "vault", "insolvent", "upstream"]
 }

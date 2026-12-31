@@ -9,8 +9,14 @@ import { PINS } from "../js/pins.js";
 import { QUESTIONS } from "../js/questions.js";
 import { ACCOUNTS, CONFIG } from "./record-reads.mjs";
 
-export const LABELS = ["Proven in Lean", "Verified on-chain", "Simulated", "Build matched", "Open"];
+export const LABELS = ["Proven in Lean", "Verified on-chain", "Simulated", "Build matched", "Proved by its author", "Open"];
+/** A statement of the trading engine's own proofs: credited, and said not to be checked here. */
+const BY_AUTHOR = "Proved by its author";
 export const STATES = ["yes", "no", "partly", "open"];
+/** What a visitor reads first is one clear verdict and at most two sentences. The next version is told in one line. */
+export const VERDICTS = ["yes", "no"];
+/** A heading that asks yes or no gets a verdict. Any other heading is answered by the first sentence. */
+export const asksVerdict = (question) => /^(Can|Is|Are|Do|Does)\b/.test(question ?? "");
 export const HOLDINGS = ["trading", "curve", "pool"];
 export const IDS = ["disappear", "money", "rules", "backing", "leave", "price", "loss", "proved", "build"];
 const VERSIONS = { released: "protocol/generations/g0003", next: "protocol/generations/g0004" };
@@ -64,7 +70,7 @@ export const tile = (n) => {
 };
 export const tilesWith = (name) => QUESTIONS.map((q) => q.id).filter((n) => tile(n).includes(name));
 
-const versions = (data) => data.questions.flatMap((q) => Object.keys(VERSIONS).map((v) => ({ at: `${q.id}.${v}`, id: q.id, v, ...q[v] })));
+const versions = (data) => data.questions.flatMap((q) => Object.keys(VERSIONS).map((v) => ({ at: `${q.id}.${v}`, id: q.id, v, heading: q.question, asks: q.asks, ...q[v] })));
 const lines = (data) => versions(data).flatMap((v) => (v.evidence ?? []).map((line, i) => ({ at: `${v.at}.evidence[${i}]`, v: v.v, line })));
 
 const ways = (data) => data.exits.flatMap((e) => Object.keys(VERSIONS).map((v) => ({ at: `exits.${e.id}.${v}`, v, name: e.name, state: e.state, way: e[v] ?? {} })));
@@ -76,8 +82,8 @@ export function plainText(data) {
   add("labels", Object.values(data.states), Object.values(data.holdings), Object.values(data.versions));
   data.questions.forEach((q) => add(q.id, q.question, q.asks, q.note));
   for (const v of versions(data)) {
-    add(v.at, v.notice, v.note, v.changesWhen ?? [], v.assumptions ?? [], (v.open ?? []).map((o) => o.text));
-    for (const answer of v.answers ?? []) add(v.at, answer.short, answer.lead, answer.more);
+    add(v.at, v.notice, v.line, v.note, v.changesWhen ?? [], v.assumptions ?? [], (v.open ?? []).map((o) => o.text));
+    for (const answer of v.answers ?? []) add(v.at, answer.asks, answer.short, answer.lead, answer.more);
   }
   for (const { at, line } of lines(data)) add(at, line.text, line.scope);
   for (const p of [...data.powers.operator, ...data.powers.others]) add(`powers.${p.id}`, p.holder, p.what, p.bound);
@@ -101,11 +107,21 @@ function checkFirst(at, a, terms, problem) {
   for (const text of [...lead, a.short ?? ""]) for (const word of terms) if (names(text, word)) problem(`${at}: "${word}" belongs in the details: "${text}"`);
 }
 
-/** A loss is called limited by a theorem, or by a line that says it was read in the source and that no theorem states it. */
+/** The first answer of the released version carries no warning. */
+function checkCalm(at, a, warnings, problem) {
+  for (const text of [...(a.lead ?? []), a.short ?? ""]) for (const word of warnings) if (names(text, word)) problem(`${at}: "${word}" is a warning, say the step or move it to the details: "${text}"`);
+}
+
+/**
+ * A loss is called limited by a theorem, or by a line that says it was read in the source and that no theorem states it.
+ * The released heading asks whether one can lose more, so its limit is a "no"; the next version keeps the earlier "yes".
+ */
 function checkLimit(v, problem) {
-  for (const h of (v.answers ?? []).filter((a) => a.state === "yes").flatMap((a) => a.holdings)) {
+  const limited = v.v === "released" ? "no" : "yes";
+  for (const h of (v.answers ?? []).filter((a) => a.state === limited).flatMap((a) => a.holdings)) {
     const about = (v.evidence ?? []).filter((l) => !l.holdings || l.holdings.includes(h));
-    if (!about.some((l) => l.label === "Open" && /read in the source/i.test(l.scope) && /no theorem states it/i.test(l.scope))) problem(`${v.at}: "yes" for ${h} needs an open line that says it was read in the source and that no theorem states it`);
+    if (about.some((l) => l.label === "Proven in Lean" && l.holdings?.includes(h))) continue;
+    if (!about.some((l) => l.label === "Open" && /read in the source/i.test(l.scope) && /no theorem states it/i.test(l.scope))) problem(`${v.at}: "${limited}" for ${h} needs an open line that says it was read in the source and that no theorem states it`);
   }
 }
 
@@ -129,20 +145,30 @@ function checkWay({ at, name, state, way }, problem) {
   if (order.includes("claim") && !order.includes("resolve")) problem(`${at}: a claim needs the resolved market`);
 }
 
-function checkAnswer(v, terms, problem) {
+function checkAnswer(v, terms, warnings, problem) {
   const covered = (v.answers ?? []).flatMap((a) => a.holdings);
   if (covered.length !== HOLDINGS.length || !HOLDINGS.every((h) => covered.includes(h))) problem(`${v.at}: every holding needs exactly one answer, found ${covered.join(", ")}`);
   for (const a of v.answers ?? []) {
     checkFirst(v.at, a, terms, problem);
-    if (!STATES.includes(a.state)) problem(`${v.at}: unknown state "${a.state}"`);
+    if (v.v === "released") checkCalm(v.at, a, warnings, problem);
+    const verdict = v.v === "released" && !asksVerdict(v.heading) ? "none" : "one";
+    if (verdict === "none" && a.state !== undefined) problem(`${v.at}: "${v.heading}" asks no yes or no, so the first sentence answers and no verdict stands`);
+    if (verdict === "none" && (a.asks ?? v.asks) !== undefined) problem(`${v.at}: a question beside the answer needs a verdict`);
+    if (verdict === "one" && !STATES.includes(a.state)) problem(`${v.at}: unknown state "${a.state}"`);
     if (!a.lead?.length || a.lead.length > 3) problem(`${v.at}: ${a.lead?.length ?? 0} lead sentences, one to three are allowed`);
+    if (v.v === "released" && !VERDICTS.includes(a.state) && STATES.includes(a.state)) problem(`${v.at}: "${a.state}" is no verdict, narrow the question until the answer is yes or no`);
+    if (a.asks !== undefined && !/^[A-Z].*\?$/.test(a.asks)) problem(`${v.at}: what a state answers is a question: "${a.asks}"`);
     for (const text of [...(a.lead ?? []), ...(a.more ?? [])]) if (!oneSentence(text)) problem(`${v.at}: not one sentence: "${text}"`);
   }
   // Where holdings get different answers, the ones not chosen are told in one sentence each.
   if ((v.answers ?? []).length > 1) for (const a of v.answers) if (!a.short || !oneSentence(a.short)) problem(`${v.at}: ${a.holdings.join(", ")} needs one short sentence`);
-  for (const key of ["changesWhen", "assumptions", "open", "evidence"]) if (!v[key]?.length) problem(`${v.at}: ${key} is missing`);
+  if (!Array.isArray(v.open)) problem(`${v.at}: open is missing`);
+  for (const key of ["changesWhen", "assumptions", "evidence"]) if (!v[key]?.length) problem(`${v.at}: ${key} is missing`);
   if (v.id === "loss") checkLimit(v, problem);
   if (v.v === "next" && !v.notice?.includes("not deployed")) problem(`${v.at}: it has to say that it is not deployed`);
+  if (v.v === "next" && (!v.line || !oneSentence(v.line) || wordsIn(v.line) > SENTENCE_WORDS)) problem(`${v.at}: the next version is told in one short line`);
+  // What comes next is said as the step itself, not as what is missing.
+  for (const o of v.open ?? []) if (!/^[A-Z][a-z]+ .*\.$/.test(o.text ?? "") || !oneSentence(o.text) || /\b(not|no|never)\b/i.test(o.text)) problem(`${v.at}: say the next step: "${o.text}"`);
 }
 
 /** The day of the recorded read, as the scope of a line says it. */
@@ -179,7 +205,10 @@ function checkLine({ at, v, line }, reads, problem) {
     }
   }
   if (line.label === "Simulated" && !refs.some((r) => r.kind === "test" || r.kind === "case")) problem(`${at}: name what was run`);
-  if ((line.label === "Build matched" || line.label === "Open") && !refs.length) problem(`${at}: a reference is needed`);
+  if ((line.label === "Build matched" || line.label === "Open" || line.label === BY_AUTHOR) && !refs.length) problem(`${at}: a reference is needed`);
+  if (line.label === BY_AUTHOR && !/not checked on this page/.test(line.text ?? "")) problem(`${at}: a statement of its author says "not checked on this page"`);
+  if (line.label === BY_AUTHOR && !/percolator-lean by Anatoly Yakovenko/.test(line.scope ?? "")) problem(`${at}: a statement of its author carries the credit`);
+  if (line.label === BY_AUTHOR && v === "next") problem(`${at}: the credit is recorded for the released version only`);
 }
 
 function checkProven(at, v, line, theorems, problem) {
@@ -206,7 +235,7 @@ export function checkAnswers({ answers: data, reads, words, checked }) {
   if (!/^[0-9a-f]{40}$/.test(data.commits.evidence.commit)) problem("the commit of the evidence is not a full commit");
   for (const key of ["network", "slot", "time", "recordedBy"]) if (!reads[key]) problem(`data/recorded-reads.json: ${key} is missing`);
   for (const read of reads.reads) if (!read.account || !read.field || read.value === undefined) problem(`data/recorded-reads.json: ${read.id} is incomplete`);
-  for (const v of versions(data)) checkAnswer(v, words.notInLeads, problem);
+  for (const v of versions(data)) checkAnswer(v, words.notInLeads, words.notInFirst ?? [], problem);
   for (const entry of ways(data)) checkWay(entry, problem);
   for (const entry of lines(data)) checkLine(entry, reads, problem);
   for (const { at, text } of plainText(data)) {

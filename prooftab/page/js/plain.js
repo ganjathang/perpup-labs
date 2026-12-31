@@ -1,9 +1,10 @@
-// The first layer of the page: "Where your money stands" and nine answers in plain words. It asks for no proof and
+// The first layer of the page: "Where your money stands" and nine answers in plain words, each one verdict and what
+// a holder can do; conditions stand once behind "Details". It asks for no proof and
 // reads no chain. The answers come from data/answers.json; the recorded reads are fetched when evidence is opened.
 import { node } from "./dom.js";
 import { drawPrograms } from "./programs.js";
 import {
-  answersFor, commitUrl, drawable, exitsFor, fileUrl, issueUrl, linesFor, powersByHolder, proofOfLine, readStamp, wayOf,
+  answersFor, askOf, commitUrl, drawable, exitsFor, fileUrl, issueUrl, linesFor, powersByHolder, proofOfLine, readStamp, wayOf,
 } from "./plain-model.js";
 import { PUBLIC_COMMIT } from "./public-source.js";
 
@@ -63,19 +64,23 @@ export function initPlain({ root, toQuestions, openProof }) {
   /** Read once, when somebody first opens evidence. */
   const recorded = () => (reads ??= fetched("recorded-reads.json").then((all) => (record = all)));
 
-  /** The chosen holding: what its state answers, the state and the lead. */
+  /**
+   * The chosen holding. A verdict stands only where the heading asks yes or no; a narrower question stands above it.
+   * Elsewhere the first sentence is the answer.
+   */
   function mineAnswer(q, a) {
-    const all = a.holdings.length === Object.keys(data.holdings).length;
+    const all = a.holdings.length === Object.keys(data.holdings).length, asks = askOf(q, a);
+    const who = all ? null : node("span", "pa-who", a.state ? node("span", "sr", ". For ") : null, names(data, a.holdings));
     return node("div", "pa-mine",
-      q.asks ? node("p", "pa-asks", q.asks) : null,
-      node("p", "pa-state", state(data, a.state),
-        all ? null : node("span", "pa-who", node("span", "sr", ". For "), names(data, a.holdings))),
+      asks ? node("p", "pa-asks", asks) : null,
+      a.state || who ? node("p", a.state ? "pa-state" : "pa-state pa-plain", a.state ? state(data, a.state) : null, who) : null,
       paragraph("pa-lead", a.lead));
   }
 
-  /** Another holding: its state and one sentence that stands on its own. */
-  const otherAnswer = (a) => node("div", "pa-other",
-    node("div", "pa-head", node("h3", "", names(data, a.holdings)), node("p", "pa-state", state(data, a.state))),
+  /** Another holding: its verdict where there is one, its own question where it differs, and one sentence. */
+  const otherAnswer = (q, a, mine) => node("div", "pa-other",
+    node("div", "pa-head", node("h3", "", names(data, a.holdings)), a.state ? node("p", "pa-state", state(data, a.state)) : null),
+    askOf(q, a) && askOf(q, a) !== askOf(q, mine) ? node("p", "pa-asks", askOf(q, a)) : null,
     node("p", "pa-short", a.short));
 
   function refLinks(refs = []) {
@@ -168,27 +173,33 @@ export function initPlain({ root, toQuestions, openProof }) {
 
   const noteOf = (q, version) => paragraph("pa-note", [version.note ?? q.note].filter(Boolean));
 
-  const stillOpen = (version) => node("p", "pa-open", node("b", "", "Next to close:"), ` ${version.open.map((o) => o.text).join(" ")}`);
+  /** What comes next, in one line at the end of the details. */
+  const nextLine = (version) => node("p", "pa-next", node("b", "", "Next:"),
+    ...version.open.flatMap((o) => [` ${o.text}`, ...(o.issue ? [" ", issueLink(o.issue)] : [])]));
 
-  /** Everything else about an answer: the longer sentences of each holding, assumptions, changes and open issues. */
-  function details(version) {
+  /**
+   * Everything else about an answer, once: the conditions of each holding, the note, assumptions, changes, and what
+   * comes next. Of a version that is not drawn above, `whole` gives the chosen holding with its lead as well.
+   */
+  function details(q, version, whole = false) {
     const { mine, others, shared } = answersFor(version, holding);
     const part = (title, ...content) => node("div", "pa-part", node("h3", "", title), ...content);
-    const tracked = version.open.filter((o) => o.issue);
+    const full = (a) => part(names(data, a.holdings), node("div", "", paragraph("", a.lead), more(a.more)));
     return [
-      more(mine.more),
-      ...others.map((a) => part(names(data, a.holdings), node("div", "", paragraph("", a.lead), more(a.more)))),
+      whole ? full(mine) : more(mine.more),
+      ...others.map(full),
       paragraph("pa-shared", shared),
+      noteOf(q, version),
       part("Assumes", list("", version.assumptions)),
       part("This changes when", list("", version.changesWhen)),
-      tracked.length ? part("Next to close", list("", tracked.map((o) => node("span", "", o.text, " ", issueLink(o.issue))))) : null,
+      version.open.length ? nextLine(version) : null,
     ].filter(Boolean);
   }
 
-  /** What is seen of an open answer: the chosen holding, the others in a sentence each, and what is open. */
+  /** What is seen of an open question: the chosen holding with its verdict, the others in a sentence each. */
   function answers(q, versionKey) {
     const { mine, others } = answersFor(q[versionKey], holding);
-    return [mineAnswer(q, mine), ...others.map(otherAnswer), noteOf(q, q[versionKey]), stillOpen(q[versionKey])].filter(Boolean);
+    return [mineAnswer(q, mine), ...others.map((a) => otherAnswer(q, a, mine))];
   }
 
   /** The page's own comparison of the eight programs, built once so that a result stays through a new choice. */
@@ -205,15 +216,14 @@ export function initPlain({ root, toQuestions, openProof }) {
 
   function body(q) {
     const released = q.released;
-    const parts = [...answers(q, "released"), fold("details", "Details", () => details(released))];
+    const parts = [...answers(q, "released"), fold("details", "Details", () => details(q, released))];
     if (EXIT_QUESTIONS.includes(q.id)) parts.push(fold("exits", "Ways out, state by state", () => exits("released")));
     if (q.id === POWER_QUESTION) parts.push(fold("powers", "Who holds which power", powers));
     parts.push(fold("evidence", `Evidence, ${released.evidence.length} lines`, () => evidence(q, "released")));
     if (q.id === PROGRAMS_QUESTION) parts.push(comparison());
     parts.push(fold("next", [node("span", "", "Next version"), node("b", "pa-flag", "Not deployed")], () => [
-      node("p", "pa-notice", q.next.notice),
-      ...answers(q, "next"),
-      fold("next-details", "Details", () => details(q.next)),
+      node("p", "pa-notice", q.next.line),
+      fold("next-details", "Details", () => details(q, q.next, true)),
       ...(EXIT_QUESTIONS.includes(q.id) ? [fold("next-exits", "Ways out in the next version", () => exits("next"))] : []),
       fold("next-evidence", `Evidence, ${q.next.evidence.length} lines`, () => evidence(q, "next")),
     ]));
